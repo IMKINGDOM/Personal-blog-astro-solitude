@@ -38,27 +38,38 @@ for (let day = 1; day <= daysInMonth; day++) {
 const monthLabel = `${year}年${month + 1}月`;
 ---
 
-<div class="card-widget card-heatmap capsule-sheen tw:relative tw:[#aside-content_&]:overflow-hidden">
-  <div class="hm-head">
-    <span class="hm-title">发布记录</span>
-    <span class="hm-sub">{monthLabel} · {total} 篇</span>
+<div class="hm-wrap">
+  <div class="card-widget card-heatmap capsule-sheen tw:relative tw:[#aside-content_&]:overflow-hidden">
+    <div class="hm-head">
+      <span class="hm-title">发布记录</span>
+      <span class="hm-sub">{monthLabel} · {total} 篇</span>
+    </div>
+    <img class="hm-decor" src="/img/decor/robbet.png" alt="" aria-hidden="true" />
+    <div class="hm-grid" aria-label={`${monthLabel}每日发布篇数`}>
+      {cells.map((c) => (
+        c
+          ? <i class={`hm-cell lv-${c.level}`} title={`${c.key} · ${c.n} 篇`} />
+          : <i class="hm-cell hm-empty" aria-hidden="true" />
+      ))}
+    </div>
+    <div class="hm-legend">
+      <span>少</span>
+      {[0, 1, 2, 3, 4].map((l) => <i class={`hm-cell lv-${l}`} />)}
+      <span>多</span>
+    </div>
   </div>
-  <img class="hm-decor" src="/img/decor/robbet.png" alt="" aria-hidden="true" />
-  <div class="hm-grid" aria-label={`${monthLabel}每日发布篇数`}>
-    {cells.map((c) => (
-      c
-        ? <i class={`hm-cell lv-${c.level}`} title={`${c.key} · ${c.n} 篇`} />
-        : <i class="hm-cell hm-empty" aria-hidden="true" />
-    ))}
-  </div>
-  <div class="hm-legend">
-    <span>少</span>
-    {[0, 1, 2, 3, 4].map((l) => <i class={`hm-cell lv-${l}`} />)}
-    <span>多</span>
+
+  <!-- 机器人 hover 时浮现：外观与光栅特效复用发布记录卡片 -->
+  <div class="card-widget hm-quote capsule-sheen" aria-hidden="true">
+    <p class="hm-quote-text">
+      不必等候催促，主人并未怠惰，暂勿相催，他并非偷懒。千年隼号的离子引擎灼亮星海，轰鸣着冲破星雾，循着古老的超空间航线，乘着这艘传奇货船，在银河的万千星区之间远航，漫游广袤银河，于星光与暗影之中奔赴远方。愿原力与你同在！
+    </p>
+    <span class="hm-quote-by">—— Sphero Bot BB-8</span>
   </div>
 </div>
 
 <style>
+  .hm-wrap { position: relative; }
   .card-heatmap { position: relative; }
   /* 机器人点缀：置于网格左侧空白区，尺寸随卡片高度自适应 */
   .hm-decor {
@@ -69,8 +80,54 @@ const monthLabel = `${year}年${month + 1}月`;
     object-fit: contain;
     transform: translateY(-46%);
     opacity: .9;
+    cursor: pointer;
+    z-index: 2;
+    transition: transform .3s ease, filter .3s ease;
+  }
+  .hm-wrap:has(.hm-decor:hover) .hm-decor {
+    transform: translateY(-46%) scale(1.06);
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--efu-theme) 55%, transparent));
+  }
+
+  /* hover 机器人时浮现的文字板块：外观与特效复用发布记录卡片 */
+  .hm-quote {
+    border-radius: var(--radius);
+    border: var(--style-border);
+    background: linear-gradient(135deg,
+      color-mix(in srgb, var(--efu-card-bg) 94%, #b18a58 6%),
+      var(--efu-card-bg));
+    box-shadow: var(--efu-shadow-black);
+    padding: 0 16px;
+    margin-top: 0;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
     pointer-events: none;
-    z-index: 0;
+    transition: max-height .42s cubic-bezier(.22, 1, .36, 1),
+                opacity .32s ease,
+                padding .42s cubic-bezier(.22, 1, .36, 1),
+                margin-top .42s cubic-bezier(.22, 1, .36, 1);
+  }
+  .hm-wrap:has(.hm-decor:hover) .hm-quote {
+    max-height: 240px;
+    opacity: 1;
+    padding: 14px 16px;
+    margin-top: 10px;
+    pointer-events: auto;
+  }
+  .hm-quote-text {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.85;
+    color: var(--efu-fontcolor);
+    text-align: justify;
+  }
+  .hm-quote-by {
+    display: block;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--efu-theme);
+    text-align: right;
   }
   .card-heatmap {
     border-radius: var(--radius);

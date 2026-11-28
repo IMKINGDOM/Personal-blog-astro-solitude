@@ -43,6 +43,7 @@ const monthLabel = `${year}年${month + 1}月`;
     <span class="hm-title">发布记录</span>
     <span class="hm-sub">{monthLabel} · {total} 篇</span>
   </div>
+  <img class="hm-decor" src="/img/decor/robbet.png" alt="" aria-hidden="true" />
   <div class="hm-grid" aria-label={`${monthLabel}每日发布篇数`}>
     {cells.map((c) => (
       c
@@ -58,6 +59,19 @@ const monthLabel = `${year}年${month + 1}月`;
 </div>
 
 <style>
+  .card-heatmap { position: relative; }
+  /* 机器人点缀：置于网格左侧空白区，尺寸随卡片高度自适应 */
+  .hm-decor {
+    position: absolute;
+    left: 10px; top: 50%;
+    width: 32%; max-width: 86px;
+    height: auto; aspect-ratio: 1 / 1;
+    object-fit: contain;
+    transform: translateY(-46%);
+    opacity: .9;
+    pointer-events: none;
+    z-index: 0;
+  }
   .card-heatmap {
     border-radius: var(--radius);
     border: var(--style-border);

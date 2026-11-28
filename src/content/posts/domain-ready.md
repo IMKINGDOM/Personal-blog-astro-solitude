@@ -8,7 +8,7 @@ categories:
 tags:
 - 跬步
 - 原创
-cover: /img/demo/about/cover-blog-opening.jpg
+cover: /img/covers/paper-plane.jpg
 ---
 
 域名已就位，准备装载上线！

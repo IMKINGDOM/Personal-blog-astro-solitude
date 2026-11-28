@@ -201,7 +201,7 @@
   transition: color 0.3s;
   /* 缩放后用负右边距抵消空白；父级 items-end 保证右端基准一致 */
   zoom: .6;
-  margin-right: 0;
+  margin-right: 6px;
   align-self: flex-end;
 }
 #footer-bar .footer-bar-cc:hover {

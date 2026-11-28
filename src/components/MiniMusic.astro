@@ -43,7 +43,7 @@ const FALLBACK_TRACKS = [
   var pauseBtn = document.getElementById('mm-pause');
   var playBtn = document.getElementById('mm-play');
   var audio = new Audio();
-  audio.preload = 'metadata';
+  audio.preload = 'none';
   audio.volume = 0.8;
 
   var tracks = [];
@@ -57,7 +57,6 @@ const FALLBACK_TRACKS = [
     }
   }
 
-  // 解析 LRC 文本 → [[秒, 文本], ...]
   function parseLRC(text) {
     var out = [];
     var re = /\[(\d{1,3}):(\d{2}(?:\.\d+)?)\](.*)/g;
@@ -135,41 +134,23 @@ const FALLBACK_TRACKS = [
   audio.addEventListener('pause', function () { setTimeout(syncBtn, 120); });
   var errorCount = 0;
   audio.addEventListener('error', function () {
-    // 单曲失效时跳下一首；连续失败过多则停止，避免无限循环
     if (tracks.length && ++errorCount < 12) load(pos + 1);
     else { titleEl.textContent = '音频暂不可用'; lyricEl.textContent = '请稍后重试'; }
   });
   audio.addEventListener('loadedmetadata', function () {
     errorCount = 0;
-    // 网易云对部分歌曲只给 ~30 秒试听片段；用 duration 判断，短片段直接跳下一首。
-    // 不额外请求接口，避免耗尽公共 API 每日配额。
-    if (audio.duration && audio.duration < 60) {
-      load(pos + 1);
-    }
+    // 匿名接口对 VIP 歌曲只给试听片段（约30秒），直接跳过
+    if (audio.duration && audio.duration < 60) load(pos + 1);
   });
-
-  // 修复偶发"胶囊卡在展开横条"：PJAX 切页/窗口失焦时，浏览器 :hover 可能残留，
-  // 强制移除焦点并让指针状态复位。
-  function resetHover() {
-    if (document.activeElement && root.contains(document.activeElement)) {
-      document.activeElement.blur();
-    }
-    root.classList.remove('hover-lock');
-  }
-  document.addEventListener('astro:page-load', resetHover);
-  window.addEventListener('blur', resetHover);
 
   pauseBtn.addEventListener('click', function (e) { e.stopPropagation(); if (!pendingStart) audio.pause(); });
   playBtn.addEventListener('click', function (e) { e.stopPropagation(); tryPlay(); });
   document.getElementById('mm-next').addEventListener('click', function (e) { e.stopPropagation(); load(pos + 1); });
   document.getElementById('mm-prev').addEventListener('click', function (e) { e.stopPropagation(); load(pos - 1); });
 
-  // 拉取网易云歌单（带本地缓存）
-  // 注意：公共 Meting 接口有每日请求上限，严禁对每首歌做 HEAD 预检。
-  // 试听片段改由 loadedmetadata 的 duration 判断跳过，零额外请求。
+  // 拉取网易云歌单（带本地缓存，零额外请求）
   var CACHE_KEY = 'step-netease-playlist-' + PLAYLIST_ID;
-  var CACHE_TTL = 7 * 24 * 60 * 60 * 1000; // 7 天
-
+  var CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
   function start(data) {
     if (!Array.isArray(data) || !data.length) throw new Error('empty playlist');
     tracks = data.filter(function (t) { return t && t.url && t.name; });
@@ -177,7 +158,13 @@ const FALLBACK_TRACKS = [
     shuffle();
     load(0);
   }
-
+  function useFallback() {
+    tracks = FALLBACK_TRACKS.map(function (t) {
+      return { name: t.name, artist: t.artist, url: FALLBACK_BASE + t.file, pic: '', lrc: '' };
+    });
+    shuffle();
+    load(0);
+  }
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
   if (cached && cached.t && Date.now() - cached.t < CACHE_TTL && Array.isArray(cached.data)) {
@@ -191,116 +178,177 @@ const FALLBACK_TRACKS = [
         start(data);
       })
       .catch(function () {
-        // 接口限流时，即便过期缓存也比"加载失败"好
         if (cached && Array.isArray(cached.data)) start(cached.data);
-        else {
-          // 接口限流时切回自有 5 首，保证音乐始终可用
-          tracks = FALLBACK_TRACKS.map(function (t) {
-            return {
-              name: t.name, artist: t.artist,
-              url: FALLBACK_BASE + t.file,
-              pic: '', lrc: ''
-            };
-          });
-          shuffle();
-          load(0);
-        }
+        else useFallback();
       });
   }
 })();
 </script>
 
 <style>
-  /* 外观照搬参考站 quicer.top 的 #nav-music 胶囊：三态（静止/悬停未播放/播放中） */
+  /* 完整照搬参考站 quicer.top 的 #nav-music 三态胶囊 */
   .mm-root {
+    display: flex; align-items: center;
     position: fixed; left: 20px; bottom: 20px; z-index: 20;
+    width: fit-content; max-width: calc(100vw - 40px);
+    overflow: hidden; isolation: isolate; cursor: pointer;
+    border-radius: 40px; transform-origin: left bottom;
     font-family: inherit;
+    --efu-music: var(--efu-theme);
+    box-shadow: var(--efu-shadow-border);
+    transition: box-shadow .3s, opacity .3s, transform .4s cubic-bezier(.34,1.56,.64,1);
   }
   .mm-bar {
     display: flex; align-items: center;
     position: relative;
+    width: fit-content; min-width: 122px; max-width: calc(100vw - 40px);
     height: 46px; min-height: 46px; max-height: 46px;
-    padding: 8px 16px 8px 8px;
-    border-radius: 60px;
-    background: color-mix(in srgb, var(--efu-card-bg) 78%, transparent);
-    border: var(--style-border-always);
-    box-shadow: var(--efu-shadow-border);
-    -webkit-backdrop-filter: var(--glass-blur, blur(14px) saturate(1.4));
-    backdrop-filter: var(--glass-blur, blur(14px) saturate(1.4));
-    overflow: hidden; cursor: pointer;
-    transition: width .4s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s;
-    width: 122px;
+    margin: 0; padding: 0; box-sizing: border-box;
+    overflow: hidden; border-radius: 60px;
+    color: var(--efu-fontcolor);
+    background: linear-gradient(to bottom, var(--efu-maskbg), var(--efu-maskbgdeep));
+    border: var(--style-border);
+    box-shadow: var(--efu-shadow-glass-inset);
+    backdrop-filter: var(--glass-blur, saturate(180%) blur(20px));
+    -webkit-backdrop-filter: var(--glass-blur, saturate(180%) blur(20px));
+    transform: translateZ(0);
+    transition: background .28s, border-color .28s, box-shadow .28s, width .38s cubic-bezier(.34,1.56,.64,1);
   }
-  .mm-root:hover .mm-bar { width: 430px; max-width: calc(100vw - 40px); }
+  .mm-bar, .mm-bar * { box-sizing: border-box; user-select: none; }
+  /* 封面：静止暗色唱片，播放时旋转 */
   .mm-disc {
     position: relative; z-index: 1;
-    flex: 0 0 30px; width: 30px; height: 30px; margin-right: 8px;
-    border-radius: 50%; overflow: hidden;
-    border: var(--style-border-always);
-    border-color: var(--efu-card-bg);
-    box-shadow: 0 0 14px var(--efu-card-bg);
-    animation: capsuleCoverSpin 24s linear infinite;
+    flex: 0 0 30px; width: 30px; height: 30px;
+    margin: 0 0 0 8px; border-radius: 50%; overflow: hidden;
     background: radial-gradient(circle at 35% 30%, #6b5844, #1c1714 65%, #0d0b0a);
+    border: var(--style-border-always);
+    transform: rotate(0) scale(1);
+    transition: transform .28s, box-shadow .28s, border-color .28s;
+    animation: capsuleCoverSpin 24s linear infinite;
   }
   .mm-root:not(.is-playing) .mm-disc { animation-play-state: paused; }
   @keyframes capsuleCoverSpin { to { transform: rotate(360deg); } }
-  .mm-cover {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%; object-fit: cover;
-  }
+  .mm-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .mm-disc-hole {
     position: absolute; left: 50%; top: 50%;
-    width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
-    border-radius: 50%; background: rgba(255,255,255,.85);
-    z-index: 2; box-shadow: 0 0 4px rgba(0,0,0,.6);
+    width: 8px; height: 8px; margin: -4px 0 0 -4px;
+    border-radius: 50%; background: var(--efu-theme); z-index: 2;
   }
+  /* 歌曲信息 + 歌词：参考站为横向 flex */
   .mm-info {
-    display: flex; flex-direction: column; justify-content: center;
-    flex: 1 1 auto; min-width: 0; height: 30px;
-    position: relative; z-index: 1;
+    display: flex; align-items: center; align-self: center;
+    flex: 0 0 auto; width: max-content; max-width: 120px;
+    height: 30px; min-height: 30px;
+    margin: 0 16px 0 10px; padding: 0;
+    position: relative; z-index: 1; overflow: visible;
+    transition: max-width .28s, color .28s;
   }
-  .mm-music { display: block; height: 16px; min-height: 16px; overflow: hidden; line-height: 16px; }
+  .mm-music {
+    display: flex; align-items: center;
+    position: relative; z-index: 1; flex-shrink: 0;
+    height: 30px; min-height: 30px; margin: 0; padding: 0;
+    line-height: 30px; overflow: hidden;
+  }
   .mm-title {
-    display: block; max-width: 140px; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
-    color: var(--efu-fontcolor); font-size: 13px; font-weight: 700;
+    display: block; max-width: 120px; height: 30px; line-height: 30px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: var(--efu-fontcolor); font-size: 14px;
+    cursor: pointer; transition: color .28s;
   }
   .mm-lyric {
-    display: block; max-width: 0; height: 14px; min-height: 14px;
+    display: block; flex-shrink: 0; width: 230px; max-width: 0;
+    height: 18px; min-height: 18px;
     margin: 0; padding: 0; opacity: 0; overflow: hidden;
-    color: var(--efu-fontcolor); font-size: 11px; line-height: 14px;
+    color: var(--efu-white); font-size: 14px; line-height: 18px;
     white-space: nowrap; text-overflow: ellipsis;
     transition: max-width .28s, margin .28s, opacity .28s;
   }
-  .mm-root:hover .mm-lyric { max-width: 200px; margin-top: 1px; opacity: .55; }
+  /* 控制按钮浮层 */
   .mm-ctrl {
-    display: flex; align-items: center; gap: 2px;
-    flex: 0 0 auto; margin-left: 0; position: relative; z-index: 4;
-    opacity: 0; max-width: 0; overflow: hidden;
-    transition: opacity .28s, max-width .28s, margin .28s;
-  }
-  .mm-root:hover .mm-ctrl { opacity: 1; max-width: 120px; margin-left: 10px; }
-  .mm-control-btn {
     display: flex; align-items: center; justify-content: center;
-    width: 24px; height: 30px; padding: 0;
-    color: var(--efu-fontcolor); background: none; border: 0;
-    font-size: 14px; line-height: 30px; opacity: .8; cursor: pointer;
+    position: absolute; inset: 0; z-index: 4;
+    width: 100%; height: 100%; gap: 12px;
+    opacity: 0; pointer-events: none;
+    background: color-mix(in srgb, var(--efu-music) 50%, transparent);
+    transition: opacity .3s, background .3s, width .3s, padding .3s;
+  }
+  .mm-root:hover .mm-ctrl { opacity: 1; pointer-events: auto; }
+  .mm-control-btn {
+    display: none; align-items: center; justify-content: center;
+    width: 20px; height: 40px; padding: 0;
+    color: var(--efu-white); background: none; border: 0;
+    font-size: 16px; line-height: 40px; opacity: .8; cursor: pointer;
     transition: opacity .2s, transform .2s;
   }
-  .mm-control-btn:hover { opacity: 1; }
+  .mm-control-btn:hover, .mm-control-btn:focus-visible { opacity: 1; }
+  .mm-control-btn:focus-visible { outline: 2px solid var(--efu-white); outline-offset: -3px; border-radius: 20px; }
   .mm-control-btn:active { transform: scale(.85); }
+
+  /* 状态一：hover 未播放 —— 整条主题色 + 中间播放键 */
+  .mm-root:not(.is-playing):hover .mm-bar {
+    color: var(--efu-white);
+    background: color-mix(in srgb, var(--efu-music) 78%, transparent);
+    border-color: var(--efu-music);
+  }
+  .mm-root:not(.is-playing):hover .mm-title,
+  .mm-root:not(.is-playing):hover .mm-info { color: var(--efu-white); }
+  .mm-root:not(.is-playing):hover .mm-ctrl { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .mm-root:not(.is-playing):hover #mm-play { display: flex; }
+
+  /* 状态二：播放中 —— 主题色胶囊 + 呼吸发光 + 歌词 + 进度条 + 控制键 */
+  .mm-root.is-playing { animation: capsulePlayingShadow 5s linear infinite; }
+  .mm-root.is-playing .mm-bar {
+    color: var(--efu-white);
+    background: var(--efu-music);
+    border-color: var(--efu-music);
+    box-shadow: var(--efu-shadow-glass-inset), 0 0 26px color-mix(in srgb, var(--efu-music) 42%, transparent);
+  }
+  .mm-root.is-playing .mm-disc { border-color: var(--efu-card-bg); box-shadow: 0 0 14px var(--efu-card-bg); }
+  .mm-root.is-playing .mm-info { max-width: min(332px, calc(100vw - 120px)); color: var(--efu-white); }
+  .mm-root.is-playing .mm-title { color: var(--efu-white) !important; }
+  .mm-root.is-playing .mm-lyric { max-width: 230px; margin-left: 12px; opacity: 1; }
+  .mm-root.is-playing .mm-bar-track { opacity: 1; }
+  .mm-root.is-playing .mm-ctrl {
+    inset: 0 0 0 auto; left: auto; right: 0;
+    width: 180px; padding-right: 20px;
+    justify-content: flex-end;
+    background: linear-gradient(to left, var(--efu-music) 60%, transparent);
+  }
+  .mm-root.is-playing:hover #mm-prev,
+  .mm-root.is-playing:hover #mm-pause,
+  .mm-root.is-playing:hover #mm-next { display: flex; }
+
+  /* 进度条：播放中才显形 */
   .mm-bar-track {
-    position: absolute; left: 16px; right: 16px; bottom: 6px;
-    height: 3px; border-radius: 12px;
-    background: var(--efu-gray, rgba(128,128,128,.35));
-    overflow: hidden; z-index: 2;
+    position: absolute; inset: 0; z-index: 2;
+    width: 100%; height: 100%; opacity: 0;
+    transition: opacity .3s; pointer-events: none;
   }
   .mm-played {
-    display: block; height: 100%; width: 0; border-radius: 12px;
-    background: var(--efu-theme); opacity: .9;
+    position: absolute; top: 0; bottom: 0; left: 0;
+    height: 100%; width: 0;
+    background-color: var(--efu-white) !important; opacity: .15;
+  }
+  /* 光栅扫过：每次加载划一次 */
+  .mm-root::before {
+    content: ''; position: absolute; top: 0; left: 0; z-index: 3;
+    width: 42%; height: 100%; pointer-events: none; opacity: 0;
+    background: linear-gradient(100deg, transparent 0, rgba(255,255,255,.06) 26%, rgba(255,255,255,.42) 50%, rgba(255,255,255,.06) 74%, transparent 100%);
+  }
+  .mm-root:hover::before { animation: capsuleSheenSweep 1.05s cubic-bezier(.22, 1, .36, 1) 1 both; }
+  .mm-root.sheen-done::before { animation: none !important; opacity: 0 !important; }
+  @keyframes capsuleSheenSweep {
+    0% { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+    15% { opacity: .85; }
+    65% { opacity: .5; }
+    100% { transform: translateX(320%) skewX(-18deg); opacity: 0; }
+  }
+  @keyframes capsulePlayingShadow {
+    0%,100% { box-shadow: var(--efu-shadow-border), 0 0 18px color-mix(in srgb, var(--efu-music) 28%, transparent); }
+    50% { box-shadow: var(--efu-shadow-border), 0 0 30px color-mix(in srgb, var(--efu-music) 55%, transparent); }
   }
   @media (max-width: 600px) {
     .mm-root { left: 12px; bottom: 12px; }
-    .mm-root:hover .mm-bar { width: calc(100vw - 24px); }
+    .mm-root.is-playing .mm-info { max-width: min(240px, calc(100vw - 130px)); }
   }
 </style>

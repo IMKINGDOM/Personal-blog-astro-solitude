@@ -9,9 +9,9 @@
 #rightsideGlass.glass.on {
   color: var(--efu-white);
   opacity: 1;
-  background: #f5b301;
+  background: var(--efu-theme);
   border-radius: 50%;
-  box-shadow: 0 0 12px rgba(245, 179, 1, .5);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--efu-theme) 50%, transparent);
 }
 #rightsideGlass.glass.on i { color: var(--efu-white); }
 #rightsideGlass.glass:hover { opacity: 1; }

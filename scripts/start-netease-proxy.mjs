@@ -1,7 +1,8 @@
 // 本地网易云代理 —— 读取 .env.local 的 Cookie，提供与 Meting 兼容的接口
 // 输出格式与 api.injahow.cn/meting 一致，前端只需把 API 地址切到本地即可。
 // Cookie 只在本机进程内存中使用，不写入代码、不进 Git、不随静态站部署。
-import { readFileSync, existsSync, createServer } from 'node:http';
+import { readFileSync, existsSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -45,16 +46,16 @@ function toMeting(song) {
   return {
     name: song.name || '',
     artist: (song.ar || song.artists || []).map((a) => a.name).join(' / '),
-    url: API_BASE + '/song/url?id=' + id + '&cookie=' + encodeURIComponent(cookie),
-    pic: song.al?.picUrl || song.album?.picUrl || '',
-    lrc: API_BASE + '/lyric?id=' + id,
+    url: 'http://127.0.0.1:' + LISTEN_PORT + '/meting/?server=netease&type=url&id=' + id,
+    pic: 'http://127.0.0.1:' + LISTEN_PORT + '/meting/?server=netease&type=pic&id=' + id,
+    lrc: 'http://127.0.0.1:' + LISTEN_PORT + '/meting/?server=netease&type=lrc&id=' + id,
   };
 }
 
 const server = createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   const u = new URL(req.url, 'http://localhost');
-  if (u.pathname !== '/meting' && u.pathname !== '/') {
+  if (u.pathname !== '/meting' && u.pathname !== '/meting/' && u.pathname !== '/') {
     res.writeHead(404); res.end('not found'); return;
   }
   const type = u.searchParams.get('type') || 'playlist';

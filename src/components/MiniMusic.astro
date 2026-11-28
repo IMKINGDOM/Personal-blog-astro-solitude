@@ -167,21 +167,26 @@ const FALLBACK_TRACKS = [
   }
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
-  if (cached && cached.t && Date.now() - cached.t < CACHE_TTL && Array.isArray(cached.data)) {
-    start(cached.data);
-  } else {
-    fetch(API + '?server=netease&type=playlist&id=' + PLAYLIST_ID)
+  var LOCAL_PROXY = 'http://127.0.0.1:3100/meting/?server=netease&type=playlist&id=' + PLAYLIST_ID;
+
+  function fetchPlaylist(url) {
+    return fetch(url)
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function (data) {
-        if (!Array.isArray(data)) throw new Error('bad response');
+        if (!Array.isArray(data) || !data.length) throw new Error('bad response');
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data: data })); } catch (e) {}
-        start(data);
-      })
-      .catch(function () {
-        if (cached && Array.isArray(cached.data)) start(cached.data);
-        else useFallback();
+        return data;
       });
   }
+
+  // 优先级：本地代理（带会员 Cookie）→ 公共接口 → 缓存 → 自有兜底
+  fetchPlaylist(LOCAL_PROXY)
+    .catch(function () { return fetchPlaylist(API + '?server=netease&type=playlist&id=' + PLAYLIST_ID); })
+    .then(start)
+    .catch(function () {
+      if (cached && Array.isArray(cached.data)) start(cached.data);
+      else useFallback();
+    });
 })();
 </script>
 

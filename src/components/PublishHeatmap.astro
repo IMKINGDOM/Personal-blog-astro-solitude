@@ -68,6 +68,62 @@ const monthLabel = `${year}年${month + 1}月`;
   </div>
 </div>
 
+<script is:inline>
+(function () {
+  var wrap = document.querySelector('.hm-wrap');
+  var decor = wrap && wrap.querySelector('.hm-decor');
+  var quote = wrap && wrap.querySelector('.hm-quote');
+  var card = wrap && wrap.querySelector('.card-heatmap');
+  if (!wrap || !decor || !quote || !card) return;
+
+  var timer = null;
+
+  // 浮层用 fixed 定位，按卡片视口坐标放置；完全脱离文档流，
+  // 因此浮层展开不会挤压 .hm-wrap、不会触发滚动锚定上移，机器人始终停在原地。
+  function place() {
+    var r = card.getBoundingClientRect();
+    // scrollHeight 不受 max-height 限制，直接读内容真实高度
+    var h = quote.scrollHeight + 28;
+    var top = r.bottom + 10;
+    // 视口底部空间不足时，改为贴在卡片上方，确保浮层完整可见
+    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 10);
+    quote.style.top = Math.round(top) + 'px';
+    quote.style.left = Math.round(r.left) + 'px';
+    quote.style.width = Math.round(r.width) + 'px';
+  }
+
+  function open() {
+    clearTimeout(timer);
+    if (wrap.classList.contains('is-quote-open')) return;
+    place();
+    wrap.classList.add('is-quote-open');
+  }
+  function close() {
+    clearTimeout(timer);
+    // 延迟收起，给鼠标从机器人移到浮层的时间
+    timer = setTimeout(function () {
+      wrap.classList.remove('is-quote-open');
+    }, 220);
+  }
+
+  decor.addEventListener('pointerenter', open);
+  decor.addEventListener('pointerleave', close);
+  quote.addEventListener('pointerenter', function () { clearTimeout(timer); });
+  quote.addEventListener('pointerleave', close);
+
+  // 视口变化时重新定位已展开的浮层
+  window.addEventListener('scroll', function () {
+    if (wrap.classList.contains('is-quote-open')) place();
+  }, { passive: true });
+
+  // 切页清理残留状态
+  document.addEventListener('astro:before-swap', function () {
+    clearTimeout(timer);
+    wrap.classList.remove('is-quote-open');
+  });
+})();
+</script>
+
 <style>
   .hm-wrap { position: relative; }
   .card-heatmap { position: relative; }
@@ -84,36 +140,43 @@ const monthLabel = `${year}年${month + 1}月`;
     z-index: 2;
     transition: transform .3s ease, filter .3s ease;
   }
-  .hm-wrap:has(.hm-decor:hover) .hm-decor {
+  .hm-wrap.is-quote-open .hm-decor {
     transform: translateY(-46%) scale(1.06);
     filter: drop-shadow(0 0 10px color-mix(in srgb, var(--efu-theme) 55%, transparent));
   }
 
-  /* hover 机器人时浮现的文字板块：外观与特效复用发布记录卡片 */
+  /* hover 机器人时浮现的文字板块：外观与特效复用发布记录卡片。
+     用 fixed 脱离文档流：展开不挤压 .hm-wrap、不触发滚动锚定，
+     机器人始终停在原地，彻底消除页面到底时的 hover 反复触发闪烁。
+     视口坐标由 JS 按卡片位置计算，空间不足时自动贴到卡片上方。 */
   .hm-quote {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 240px;
+    z-index: 9999;
     border-radius: var(--radius);
     border: var(--style-border);
-    background: linear-gradient(135deg,
-      color-mix(in srgb, var(--efu-card-bg) 94%, #b18a58 6%),
-      var(--efu-card-bg));
+    /* 浮层盖在页脚之上，用实色底避免透出下方动物条。
+       需 !important 覆盖全局玻璃规则(background:var(--glass-bg))。 */
+    background: var(--efu-card-bg) !important;
     box-shadow: var(--efu-shadow-black);
     padding: 0 16px;
-    margin-top: 0;
     max-height: 0;
     opacity: 0;
     overflow: hidden;
     pointer-events: none;
+    visibility: hidden;
     transition: max-height .42s cubic-bezier(.22, 1, .36, 1),
                 opacity .32s ease,
-                padding .42s cubic-bezier(.22, 1, .36, 1),
-                margin-top .42s cubic-bezier(.22, 1, .36, 1);
+                padding .42s cubic-bezier(.22, 1, .36, 1);
   }
-  .hm-wrap:has(.hm-decor:hover) .hm-quote {
+  .hm-wrap.is-quote-open .hm-quote {
     max-height: 240px;
     opacity: 1;
     padding: 14px 16px;
-    margin-top: 10px;
     pointer-events: auto;
+    visibility: visible;
   }
   .hm-quote-text {
     margin: 0;

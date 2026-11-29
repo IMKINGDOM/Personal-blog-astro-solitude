@@ -3,6 +3,7 @@ import about from '../../data/about.json';
 import { url, json, t } from '../../lib/site';
 import { marked } from 'marked';
 import ResidenceStats from './ResidenceStats.astro';
+import HelloThere from '../HelloThere.astro';
 interface Props {
   data?: import('../../lib/about-types').AboutData;
 }
@@ -40,6 +41,7 @@ for (const section of data.sections)
   >
     {data.title}
   </h1>
+  <HelloThere />
   <div class="author-page-content tw:[#about-page_&]:flex tw:[#about-page_&]:flex-col">
     {data.sections
       .filter((s) => s.enabled !== false)

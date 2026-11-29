@@ -199,9 +199,10 @@
   gap: 8px;
   color: var(--efu-secondtext);
   transition: color 0.3s;
-  /* 缩放后用负右边距抵消空白；父级 items-end 保证右端基准一致 */
+  /* 以"声明"可见字形右端为基准：zoom:.6 下每 1px margin 仅移动 0.6px，
+     a 盒比字形宽约 13px，故右边距取 21px 使 CC 文字右端贴合字形右端 */
   zoom: .6;
-  margin-right: 6px;
+  margin-right: 21px;
   align-self: flex-end;
 }
 #footer-bar .footer-bar-cc:hover {

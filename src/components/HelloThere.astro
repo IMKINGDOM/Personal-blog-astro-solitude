@@ -1,0 +1,117 @@
+---
+// 照搬时光博客 about 页的 Hello there 板块：深蓝底 + 三层圆形视差 + 巨型挖空文字。
+// 视差用原生 rAF 实现错峰跟随，等价于参考站 GSAP stagger -0.1，无外部依赖。
+---
+
+<div class="hello-about" id="hello-about" aria-label="Hello there!">
+  <div class="shapes" aria-hidden="true">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+  <div class="content" aria-hidden="true"><h1>Hello there!</h1></div>
+</div>
+
+<script is:inline>
+(function () {
+  var root = document.getElementById('hello-about');
+  if (!root || root.dataset.helloInit) return;
+  root.dataset.helloInit = '1';
+
+  var shapes = [].slice.call(root.querySelectorAll('.shape'));
+  var tx = 0, ty = 0;
+  var cur = shapes.map(function () { return { x: 0, y: 0 }; });
+  var raf = null;
+
+  function tick() {
+    var moving = false;
+    for (var i = 0; i < shapes.length; i++) {
+      // 错峰跟随：越靠后的圆形滞后越多（等价 GSAP stagger -0.1）
+      var ease = 0.18 - i * 0.04;
+      var c = cur[i];
+      c.x += (tx - c.x) * ease;
+      c.y += (ty - c.y) * ease;
+      if (Math.abs(tx - c.x) > 0.1 || Math.abs(ty - c.y) > 0.1) moving = true;
+      shapes[i].style.transform = 'translate3d(' + c.x.toFixed(2) + 'px,' + c.y.toFixed(2) + 'px,0)';
+    }
+    raf = moving ? requestAnimationFrame(tick) : null;
+  }
+  root.addEventListener('mousemove', function (e) {
+    var r = root.getBoundingClientRect();
+    tx = e.clientX - r.left;
+    ty = e.clientY - r.top;
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
+  root.addEventListener('mouseleave', function () {
+    tx = 0; ty = 0;
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
+  document.addEventListener('astro:before-swap', function () {
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+  });
+})();
+</script>
+
+<style>
+  .hello-about {
+    width: 100%;
+    align-self: stretch;
+    box-sizing: border-box;
+    margin: 20px auto;
+    border-radius: 24px;
+    background: var(--efu-card-bg);
+    border: var(--style-border-always);
+    box-shadow: var(--efu-shadow-border);
+    position: relative;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: crosshair;
+  }
+  .shapes {
+    position: relative;
+    height: 315px;
+    width: 100%;
+    background: #2128bd;
+    overflow: hidden;
+  }
+  .shape {
+    will-change: transform;
+    position: absolute;
+    border-radius: 50%;
+    left: 50%;
+    top: 50%;
+  }
+  .shape.shape-1 { background: #005ffe; width: 650px; height: 650px; margin: -325px 0 0 -325px; }
+  .shape.shape-2 { background: #ffe5e3; width: 440px; height: 440px; margin: -220px 0 0 -220px; }
+  .shape.shape-3 { background: #ffcc57; width: 270px; height: 270px; margin: -135px 0 0 -135px; }
+  .hello-about .content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+  .hello-about h1 {
+    margin: 0;
+    text-align: center;
+    font-size: calc(0.0989119683 * 100vw + 58.5558852621px);
+    line-height: 1;
+    color: #fff;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  @media screen and (max-width: 768px) {
+    .shapes { height: 180px; }
+    .shape.shape-1 { width: 400px; height: 400px; margin: -200px 0 0 -200px; }
+    .shape.shape-2 { width: 270px; height: 270px; margin: -135px 0 0 -135px; }
+    .shape.shape-3 { width: 165px; height: 165px; margin: -82.5px 0 0 -82.5px; }
+    .hello-about h1 { font-size: calc(0.14 * 100vw + 20px); }
+  }
+</style>

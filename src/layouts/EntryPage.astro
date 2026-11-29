@@ -16,6 +16,7 @@ import { pageData } from '../lib/data';
 import { components } from '../components/mdx';
 import Aside from '../components/Aside.astro';
 import HomeTop from '../components/HomeTop.astro';
+import HelloThere from '../components/HelloThere.astro';
 import CategoryBar from '../components/CategoryBar.astro';
 import PostCard from '../components/PostCard.astro';
 import Pagination from '../components/Pagination.astro';
@@ -125,6 +126,7 @@ const commentsEnabled =
   >
     {route.kind === 'home' ? (
       <div class="home-main-flow tw:flex tw:flex-col">
+        {route.current === 1 && <HelloThere />}
         {cfg.hometop.enable && route.current === 1 && (
           <div id="home_top">
             <HomeTop posts={posts} />

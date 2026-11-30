@@ -3,7 +3,7 @@
 /* 右下角开关按钮：开=主题色高亮，关=普通 */
 #rightsideGlass.glass {
   color: var(--efu-fontcolor);
-  opacity: .75;
+  opacity: 1;
   transition: color .2s ease, opacity .2s ease;
 }
 #rightsideGlass.glass.on {
@@ -76,7 +76,7 @@ html.no-glass {
 /* 右下设置面板 LIVE2D 开关：与液态玻璃按钮同一观感 */
 #rightsideLive2d.live2d {
   color: var(--efu-fontcolor);
-  opacity: .75;
+  opacity: 1;
   transition: color .2s ease, opacity .2s ease;
 }
 #rightsideLive2d.live2d.on { color: var(--efu-theme); opacity: 1; }

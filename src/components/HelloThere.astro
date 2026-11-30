@@ -3,14 +3,14 @@
 // 混合模式按用户提供的目标图：content 透明 + 橙色实字 + 深蓝底三层圆。
 ---
 
-<div class="hello-about" id="hello-about" aria-label="Hello there!">
+<div class="hello-about" id="hello-about" aria-label="Hello World!">
   <div class="cursor" aria-hidden="true"></div>
   <div class="shapes" aria-hidden="true">
     <div class="shape shape-1"></div>
     <div class="shape shape-2"></div>
     <div class="shape shape-3"></div>
   </div>
-  <div class="content"><h1>Hello there!</h1></div>
+  <div class="content"><h1>Hello World!</h1></div>
 </div>
 
 <script is:inline src="/js/vendor/gsap.min.js"></script>
@@ -26,16 +26,18 @@ function initHelloAbout() {
     var r = helloAboutEl.getBoundingClientRect();
     var cx = r.width / 2, cy = r.height / 2;
     gsap.set(cursor, { x: cx, y: cy });
-    gsap.to(shapes, { x: 0, y: 0, stagger: -0.1 });
+    gsap.to(shapes, { x: 0, y: 0 });
   }
   center();
-  // hover：蓝点精确跟随鼠标（用 clientX 相对容器计算，避免 offsetX 相对子元素失真）
+  // hover：三圆与蓝点同步移动到鼠标位置，蓝点始终落在同心圆圆心。
+  // 圆心默认在容器中心，故位移量 = 鼠标坐标 - 容器中心（而非鼠标绝对坐标）。
   helloAboutEl.addEventListener('mousemove', function (evt) {
     var r = helloAboutEl.getBoundingClientRect();
-    var mouseX = evt.clientX - r.left;
-    var mouseY = evt.clientY - r.top;
-    gsap.set(cursor, { x: mouseX, y: mouseY });
-    gsap.to(shapes, { x: mouseX, y: mouseY, stagger: -0.1 });
+    var cx = r.width / 2, cy = r.height / 2;
+    var mx = evt.clientX - r.left;
+    var my = evt.clientY - r.top;
+    gsap.set(cursor, { x: mx, y: my });
+    gsap.to(shapes, { x: mx - cx, y: my - cy });
   });
   // 移出：蓝点回中心
   helloAboutEl.addEventListener('mouseleave', center);

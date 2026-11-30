@@ -156,14 +156,14 @@ const FALLBACK_TRACKS = [
     tracks = data.filter(function (t) { return t && t.url && t.name; });
     if (!tracks.length) throw new Error('no playable tracks');
     shuffle();
-    load(0);
+    load(0, false); // 默认不自动播放
   }
   function useFallback() {
     tracks = FALLBACK_TRACKS.map(function (t) {
       return { name: t.name, artist: t.artist, url: FALLBACK_BASE + t.file, pic: '', lrc: '' };
     });
     shuffle();
-    load(0);
+    load(0, false); // 默认不自动播放
   }
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}

@@ -19,14 +19,26 @@ function initHelloAbout() {
   var helloAboutEl = document.querySelector('.hello-about');
   if (!helloAboutEl || helloAboutEl.dataset.helloInit) return;
   helloAboutEl.dataset.helloInit = '1';
-  // 参考站原文：gsap.set 光标 + gsap.to 三层圆形错峰跟随
+  var cursor = helloAboutEl.querySelector('.cursor');
+  var shapes = helloAboutEl.querySelectorAll('.shape');
+  // 默认：蓝点处于三层同心圆中心（容器中心）
+  function center() {
+    var r = helloAboutEl.getBoundingClientRect();
+    var cx = r.width / 2, cy = r.height / 2;
+    gsap.set(cursor, { x: cx, y: cy });
+    gsap.to(shapes, { x: 0, y: 0, stagger: -0.1 });
+  }
+  center();
+  // hover：蓝点精确跟随鼠标（用 clientX 相对容器计算，避免 offsetX 相对子元素失真）
   helloAboutEl.addEventListener('mousemove', function (evt) {
-    var mouseX = evt.offsetX;
-    var mouseY = evt.offsetY;
-    if (typeof gsap === 'undefined') return;
-    gsap.set('.hello-about .cursor', { x: mouseX, y: mouseY });
-    gsap.to('.hello-about .shape', { x: mouseX, y: mouseY, stagger: -0.1 });
+    var r = helloAboutEl.getBoundingClientRect();
+    var mouseX = evt.clientX - r.left;
+    var mouseY = evt.clientY - r.top;
+    gsap.set(cursor, { x: mouseX, y: mouseY });
+    gsap.to(shapes, { x: mouseX, y: mouseY, stagger: -0.1 });
   });
+  // 移出：蓝点回中心
+  helloAboutEl.addEventListener('mouseleave', center);
 }
 if (typeof gsap === 'object') {
   initHelloAbout();

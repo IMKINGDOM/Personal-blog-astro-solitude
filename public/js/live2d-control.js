@@ -6,10 +6,8 @@
   var root = document.documentElement;
   var BTN_IDS = ['rightsideLive2d'];
   var TOGGLE_SEL = '#rightsideLive2d';
-  var RUNTIME = '/live2d/runtime/l2d-widget.min.js';
-  var MODEL = '/live2d/date/model.json';
-  var widget = null;
-  var loading = null;
+  // 挂件实现已替换为 Gantzert & Felixander（Cubism + pixi），由 GantzertWidget.astro 提供
+  var MODEL = '/live2d/gantzert/runtime/Gantzert_Felixander.model3.json';
 
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function write(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -27,35 +25,22 @@
       }
     } catch (e) {}
   }
-  function loadRuntime() {
-    if (window.L2D_WIDGET && window.L2D_WIDGET.createWidget) return Promise.resolve();
-    if (loading) return loading;
-    loading = new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = RUNTIME;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { reject(new Error('LIVE2D runtime load failed')); };
-      document.head.appendChild(s);
-    });
-    return loading;
-  }
   function start() {
-    if (widget) return;
-    loadRuntime().then(function () {
-      if (!isOn()) return; // 加载期间被关闭
-      widget = window.L2D_WIDGET.createWidget({
-        model: { path: MODEL, scale: 0.75, tips: false },
-        position: 'bottom-right',
-        size: 260,
-        transitionDuration: 600,
-        menus: { items: [] },   // 禁用默认菜单，避免 iconify 外网请求
-        primaryColor: 'rgba(66, 90, 239, 0.9)'
-      });
-    }).catch(function () { toast('LIVE2D 加载失败'); });
+    var g = window.GantzertWidget;
+    if (g && typeof g.show === 'function') g.show();
+    else {
+      // 组件脚本可能尚未就绪，等它挂上来
+      var tries = 0;
+      var timer = setInterval(function () {
+        g = window.GantzertWidget;
+        if (g && typeof g.show === 'function') { clearInterval(timer); g.show(); }
+        else if (++tries > 30) clearInterval(timer);
+      }, 200);
+    }
   }
   function stop() {
-    if (!widget) return;
-    try { var w = widget; widget = null; w.destroy(); } catch (e) { widget = null; }
+    var g = window.GantzertWidget;
+    if (g && typeof g.hide === 'function') g.hide();
   }
   function apply(on) {
     root.classList.toggle('no-live2d', !on);

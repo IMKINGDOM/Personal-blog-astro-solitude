@@ -1,5 +1,5 @@
 // 液态玻璃开关 —— 照搬参考站 blog.quicer.top 的完整控制逻辑
-// 状态 100% 依赖 localStorage['liquid-glass']，无记录 = 默认开
+// 状态 100% 依赖 localStorage['liquid-glass']，无记录 = 默认关（用户要求）
 (function () {
   'use strict';
   if (window.__quiGlassControl) return;
@@ -13,7 +13,7 @@
   var TOGGLE_SEL = '#rightsideGlass';
 
   function isOn() {
-    try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; }
+    try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; }
   }
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function write(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }

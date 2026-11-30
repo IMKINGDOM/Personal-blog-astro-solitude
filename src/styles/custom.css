@@ -355,11 +355,7 @@ html:not(.no-glass) .category-bar-item.select a {
   background: linear-gradient(105deg, transparent 0, rgba(255,255,255,.5) 50%, transparent 100%);
 }
 .capsule-sheen:hover::before { animation: capsuleSheenSweep 1.05s cubic-bezier(.22, 1, .36, 1) 1 both; }
-/* 光栅每次页面加载只划过一次：播放完成后由 JS 加 sheen-done 标记，此后不再重播
-   （含发布记录卡、音乐胶囊、文章卡片，速度恢复为快速闪过 1.05s；分类栏已移除光栅） */
-.capsule-sheen.sheen-done::before,
-.mm-root.sheen-done::before,
-.recent-post-item.sheen-done::after { animation: none !important; opacity: 0 !important; }
+/* 光栅：hover 时每次划过（不再限制只播一次） */
 
 /* ============ 液态玻璃：照搬 blog.quicer.top 的完整变量体系 ============
    --glass-blur 由 liquid-glass.js 升级为 url(#liquid-glass)+blur+saturate（边缘折射）；

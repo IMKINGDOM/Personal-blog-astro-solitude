@@ -1,0 +1,140 @@
+---
+// Gantzert & Felixander 全站挂件（替换原 date 模型 l2d-widget）
+// 按 INSTALL-gantzert.md 的踩坑要点实现：单例守卫 / definitions 复数 / 三行注册 /
+// 用 internalModel 尺寸缩放 / 单个 PIXI.Application / 延迟加载。
+---
+
+<div id="gantzert-widget" class="gantzert-widget" aria-hidden="true"></div>
+
+<script>
+  import * as PIXI from 'pixi.js';
+  (window as any).PIXI = PIXI;
+
+  (function () {
+    'use strict';
+    var W = window as any;
+    if (W.__gantzertInited) return;
+    W.__gantzertInited = true;
+
+    var host = document.getElementById('gantzert-widget');
+    if (!host) return;
+
+    var model: any = null;
+    var app: any = null;
+    var started = false;
+    var Live2DModel: any = null;
+
+    function fit() {
+      if (!app || !model || !host) return;
+      var w = host.clientWidth, h = host.clientHeight;
+      if (!w || !h) return;
+      app.renderer.resize(w, h);
+      var mw = model.internalModel?.width || model.width;
+      var mh = model.internalModel?.height || model.height;
+      var s = Math.min((w * 0.96) / mw, (h * 0.96) / mh);
+      model.scale.set(s);
+      model.x = w / 2;
+      model.y = h / 2;
+    }
+
+    function loadCore() {
+      return new Promise<void>(function (resolve, reject) {
+        if (W.Live2DCubismCore) return resolve();
+        var s = document.createElement('script');
+        s.src = '/live2d/core/live2dcubismcore.min.js';
+        s.onload = function () { resolve(); };
+        s.onerror = function () { reject(new Error('Cubism Core load failed')); };
+        document.head.appendChild(s);
+      });
+    }
+
+    async function init() {
+      if (started) return;
+      started = true;
+      try {
+        await loadCore();
+      } catch (e) {
+        console.error('[gantzert] core failed', e);
+        return;
+      }
+      if (!W.Live2DCubismCore) return;
+
+      // Core 就绪后再动态加载 cubism4 插件，避免 import 时插件找不到 runtime
+      if (!Live2DModel) {
+        var mod = await import('pixi-live2d-display/cubism4');
+        Live2DModel = mod.Live2DModel;
+        Live2DModel.registerTicker(PIXI.Ticker);
+        PIXI.extensions.add(PIXI.InteractionManager);
+      }
+
+      app = new PIXI.Application({
+        view: document.createElement('canvas'),
+        width: host.clientWidth || 260,
+        height: host.clientHeight || 320,
+        backgroundAlpha: 0,
+        antialias: true
+      });
+      host.appendChild(app.view as HTMLCanvasElement);
+
+      try {
+        model = await Live2DModel.from('/live2d/gantzert/runtime/Gantzert_Felixander.model3.json', { autoInteract: true });
+        model.anchor.set(0.5, 0.5);
+        model.on('hit', function () {
+          var def = model.internalModel?.motionManager?.definitions ?? {};
+          var taps = def.Tap ?? [];
+          if (taps.length) model.motion('Tap', Math.floor(Math.random() * taps.length));
+        });
+        app.stage.addChild(model);
+        fit();
+        requestAnimationFrame(function () { requestAnimationFrame(fit); });
+        setTimeout(fit, 500);
+        new ResizeObserver(fit).observe(host);
+      } catch (e) {
+        console.error('[gantzert] model load failed', e);
+      }
+    }
+
+    W.GantzertWidget = {
+      show: function () {
+        document.documentElement.classList.remove('gantzert-hidden');
+        setTimeout(init, 1200); // 延迟加载，避免首屏 54MB 模型阻塞
+      },
+      hide: function () {
+        document.documentElement.classList.add('gantzert-hidden');
+      }
+    };
+  })();
+</script>
+
+<style>
+  .gantzert-widget {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    width: 260px;
+    height: 320px;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity .4s ease, transform .4s ease;
+  }
+  .gantzert-widget :global(canvas) { display: block; }
+  :global(html.no-live2d) .gantzert-widget,
+  :global(html.gantzert-hidden) .gantzert-widget {
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+  }
+  @media screen and (max-width: 768px) {
+    .gantzert-widget { width: 180px; height: 220px; }
+  }
+  /* Live2D 官方版权声明（页面底部小字） */
+  .gantzert-widget::after {
+    content: 'This content uses sample data owned and copyrighted by Live2D Inc.';
+    position: absolute;
+    bottom: 2px; right: 6px;
+    font-size: 8px;
+    color: rgba(128, 128, 128, .55);
+    white-space: nowrap;
+  }
+</style>

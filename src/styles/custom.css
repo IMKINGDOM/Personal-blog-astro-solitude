@@ -358,8 +358,8 @@ html:not(.no-glass) .category-bar-item.select a {
 /* 光栅：hover 时每次划过（不再限制只播一次） */
 
 /* ============ 液态玻璃：照搬 blog.quicer.top 的完整变量体系 ============
-   --glass-blur 由 liquid-glass.js 升级为 url(#liquid-glass)+blur+saturate（边缘折射）；
-   下列初值为 JS 未加载时的毛玻璃回退。开关=html.no-glass（关态回退实色）。 */
+   --glass-blur 为纯毛玻璃 blur+saturate（用户要求：去掉 SVG 边缘折射，避免卡片内出现矩形方框）；
+   liquid-glass.js 已改为空实现。开关=html.no-glass（关态回退实色）。 */
 :root {
   --glass-bg: rgba(255, 255, 255, 0.22);
   --glass-bg-fixed: rgba(255, 255, 255, 0.16);

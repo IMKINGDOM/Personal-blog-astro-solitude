@@ -1,6 +1,8 @@
 ---
-// 阅序拾遗 —— 读书记录。书单数据在此维护；封面用 CSS 渐变书脊，无需图片资源。
+// 阅序拾遗 —— 读书记录。本地书单用 CSS 渐变书脊；豆瓣书用真实封面 + 星级评分。
 const books = [
+  { title: '司马迁的记忆之野', author: '刘勃', status: '正在阅读', cover: '/img/books/simaqian.jpg', douban: 'https://book.douban.com/subject/35230273/', rating: 8.7, color: '#6b4a2f' },
+  { title: '埃及神话', author: '[英] 布鲁克斯班克', status: '正在阅读', cover: '/img/books/egypt-myth.jpg', douban: 'https://book.douban.com/subject/36437499/', rating: 7.0, color: '#b8862f' },
   { title: '剑来', author: '烽火戏诸侯', status: '正在阅读', progress: '卷一·二十五章', note: '道理全在书上，做人却在书外。', color: '#3b5b8c' },
   { title: '红楼梦', author: '曹雪芹', status: '历史已读', progress: '全本', note: '假作真时真亦假，无为有处有还无。', color: '#8c3b5b' },
   { title: '人类简史', author: '尤瓦尔·赫拉利', status: '历史已读', progress: '全本', note: '虚构故事让陌生人得以大规模协作。', color: '#5b8c3b' },
@@ -9,6 +11,11 @@ const books = [
   { title: '置身时代', author: '吴晓波', status: '计划要读', progress: '—', note: '在时代洪流中理解商业与个人。', color: '#3b8c8c' },
 ];
 const filters = ['全部', '历史已读', '正在阅读', '计划要读'];
+// 10 分制评分 → 5 星制（四舍五入到半星）：8.7→4.5★，7.0→3.5★
+const starParts = (rating: number) => {
+  const half = Math.round(rating) / 2; // 半星数换算后的星数
+  return { full: Math.floor(half), half: half % 1 === 0.5, off: 5 - Math.ceil(half) };
+};
 ---
 
 <div class="reading-page">
@@ -33,18 +40,42 @@ const filters = ['全部', '历史已读', '正在阅读', '计划要读'];
 
   <div class="reading-grid">
     {books.map((book, i) => (
-      <article class="reading-item" style={`--delay:${i * 50}ms;--book-color:${book.color}`} data-category={book.status}>
-        <div class="book-cover">
-          <span class="book-spine"></span>
-          <span class="book-title">{book.title}</span>
-          <span class="book-author">{book.author}</span>
-        </div>
-        <div class="book-info">
-          <div class="book-status">{book.status}</div>
-          <div class="book-progress">{book.progress}</div>
-          <p class="book-note">{book.note}</p>
-        </div>
-      </article>
+      book.douban ? (
+        <a
+          class="reading-item reading-item--douban"
+          href={book.douban}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={`--delay:${i * 50}ms;--book-color:${book.color}`}
+          data-category={book.status}
+          aria-label={`${book.title} · 查看豆瓣介绍`}
+        >
+          <div class="book-cover book-cover--real">
+            <img src={book.cover} alt={`${book.title} 封面`} loading="lazy" />
+          </div>
+          <div class="book-info book-info--douban">
+            <div class="book-title">{book.title}</div>
+            <div class="book-author">{book.author}</div>
+            <div class="book-rating" aria-label={`豆瓣评分 ${book.rating}`}>
+              <span class="stars" aria-hidden="true">{'★'.repeat(starParts(book.rating).full)}{starParts(book.rating).half ? '½' : ''}<span class="stars-off">{'★'.repeat(starParts(book.rating).off)}</span></span>
+              <span class="rating-num">{book.rating.toFixed(1)}</span>
+            </div>
+          </div>
+        </a>
+      ) : (
+        <article class="reading-item" style={`--delay:${i * 50}ms;--book-color:${book.color}`} data-category={book.status}>
+          <div class="book-cover">
+            <span class="book-spine"></span>
+            <span class="book-title">{book.title}</span>
+            <span class="book-author">{book.author}</span>
+          </div>
+          <div class="book-info">
+            <div class="book-status">{book.status}</div>
+            <div class="book-progress">{book.progress}</div>
+            <p class="book-note">{book.note}</p>
+          </div>
+        </article>
+      )
     ))}
   </div>
 </div>
@@ -112,6 +143,33 @@ const filters = ['全部', '历史已读', '正在阅读', '计划要读'];
   }
   .book-progress { font-size: 12px; color: var(--efu-secondtext); }
   .book-note { font-size: 13px; line-height: 1.6; margin: 4px 0 0; color: var(--efu-fontcolor); }
+
+  /* 豆瓣书：真实封面 + 三行文字（书名 / 作者 / 星级评分） */
+  a.reading-item--douban { color: inherit; text-decoration: none; }
+  .book-cover--real {
+    width: 84px; min-height: 116px; padding: 0;
+    background: #222; overflow: hidden;
+  }
+  .book-cover--real img {
+    display: block; width: 100%; height: 100%; min-height: 116px;
+    object-fit: cover; object-position: top center;
+  }
+  .book-info--douban { justify-content: center; gap: 8px; padding: 4px 0; }
+  .book-info--douban .book-title {
+    font-size: 16px; font-weight: 700; line-height: 1.4;
+    color: var(--efu-fontcolor); word-break: break-all;
+  }
+  .book-info--douban .book-author {
+    font-size: 12px; margin: 0; opacity: 1;
+    color: var(--efu-secondtext);
+  }
+  .book-rating { display: flex; align-items: center; gap: 8px; }
+  .book-rating .stars {
+    font-size: 15px; line-height: 1; letter-spacing: 1px;
+    color: #ffb400;
+  }
+  .book-rating .stars-off { color: color-mix(in srgb, var(--efu-fontcolor) 22%, transparent); }
+  .book-rating .rating-num { font-size: 12px; color: var(--efu-secondtext); }
   @keyframes reading-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
   @media (max-width: 600px) {
     .reading-title { font-size: 32px; }

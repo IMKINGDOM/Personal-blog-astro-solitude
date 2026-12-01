@@ -82,3 +82,37 @@ html.no-glass {
 #rightsideLive2d.live2d.on { color: var(--efu-theme); opacity: 1; }
 #rightsideLive2d.live2d:hover { opacity: 1; }
 #rightsideLive2d .live2d-icon { width: 18px; height: 18px; display: block; }
+
+/* 四枚右侧图标统一状态：hover 白字 + 主题色底；开启态常亮主题色圆底，关闭态透明。
+   玻璃/看板娘由各自 .on 类驱动；主题按钮由 data-theme=dark 驱动（暗夜=开启态）。
+   设置按钮为动作按钮，无持续状态，仅 hover 高亮（由 rightside.css 提供）。 */
+#rightsideLive2d.live2d.on {
+  color: var(--efu-white);
+  opacity: 1;
+  background: var(--efu-theme);
+  border-radius: 50%;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--efu-theme) 50%, transparent);
+}
+#rightsideLive2d.live2d.on .live2d-icon { color: var(--efu-white); }
+#rightside button:hover i,
+#rightside button:hover .live2d-icon { color: var(--efu-white) !important; }
+[data-theme="dark"] #rightside .mode.darkmode_switchbutton {
+  color: var(--efu-white);
+  background: var(--efu-theme);
+  border-radius: 50%;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--efu-theme) 50%, transparent);
+}
+[data-theme="dark"] #rightside .mode.darkmode_switchbutton i { color: var(--efu-white); }
+
+/* hover 态优先级提升：覆盖 #rightsideGlass.glass / #rightsideLive2d.live2d 的默认色 */
+#rightside button#rightsideGlass.glass:hover,
+#rightside button#rightsideLive2d.live2d:hover {
+  color: #fff !important;
+  background: var(--efu-theme) !important;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--efu-theme) 45%, transparent);
+}
+#rightside button#rightsideGlass.glass:hover i,
+#rightside button#rightsideLive2d.live2d:hover .live2d-icon {
+  color: #fff !important;
+}

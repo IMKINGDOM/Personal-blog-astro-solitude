@@ -63,7 +63,7 @@
     e.stopPropagation();
     var next = !isOn();
     set(next);
-    toast(next ? '已开启液态玻璃效果' : '已关闭液态玻璃效果');
+    toast(next ? '已开启毛玻璃效果' : '已关闭毛玻璃效果');
   }, true);
 
   document.addEventListener('pjax:complete', syncUI);
@@ -102,7 +102,7 @@
       requestAnimationFrame(tick);
     });
   }
-  var EV_TEXT = '您的设备性能不足，建议关闭液态玻璃以获得更好的阅读体验';
+  var EV_TEXT = '您的设备性能不足，建议关闭毛玻璃以获得更好的阅读体验';
   function buildModal() {
     if (document.getElementById('glass-tip')) return;
     var el = document.createElement('div');
@@ -116,7 +116,7 @@
         '<div class="gc-text">' + EV_TEXT + '</div>' +
         '<div class="gc-actions">' +
           '<button type="button" class="gc-btn gc-btn-ghost" data-gc="later">暂不关闭</button>' +
-          '<button type="button" class="gc-btn gc-btn-primary" data-gc="off">关闭液态玻璃</button>' +
+          '<button type="button" class="gc-btn gc-btn-primary" data-gc="off">关闭毛玻璃</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(el);

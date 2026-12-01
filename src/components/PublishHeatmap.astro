@@ -94,7 +94,7 @@ const monthLabel = `${year}年${month + 1}月`;
 
   function open() {
     clearTimeout(timer);
-    if (wrap.classList.contains('is-quote-open')) return;
+    // 每次进入都重新定位并显示，不再用 is-open 守卫（守卫会导致重复 hover 时不刷新）
     place();
     wrap.classList.add('is-quote-open');
   }
@@ -103,11 +103,16 @@ const monthLabel = `${year}年${month + 1}月`;
     // 延迟收起，给鼠标从机器人移到浮层的时间
     timer = setTimeout(function () {
       wrap.classList.remove('is-quote-open');
-    }, 220);
+    }, 320);
   }
 
-  decor.addEventListener('pointerenter', open);
-  decor.addEventListener('pointerleave', close);
+  // 用 pointerover/pointerout 事件委托，避免 decorations 被重渲染后监听丢失
+  wrap.addEventListener('pointerover', function (e) {
+    if (e.target.closest && e.target.closest('.hm-decor')) open();
+  });
+  wrap.addEventListener('pointerout', function (e) {
+    if (e.target.closest && e.target.closest('.hm-decor')) close();
+  });
   quote.addEventListener('pointerenter', function () { clearTimeout(timer); });
   quote.addEventListener('pointerleave', close);
 

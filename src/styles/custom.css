@@ -547,3 +547,24 @@ html:not(.no-glass) #aside-content .card-info::before,
 html:not(.no-glass) #aside-content .card-heatmap {
   background-image: none !important;
 }
+
+/* 玻璃开启时：给三类小浮层补齐毛玻璃质感（与卡片一致）。
+   ① 返回首页下拉菜单 ② tooltip（随机文章等）③ 机器人 hover 原力文字浮层 ④ 音乐胶囊展开态 */
+html:not(.no-glass) :is(
+  .back-home-button .back-menu-list-groups,
+  .custom-tooltip,
+  .hm-quote,
+  .mm-bar
+) {
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  backdrop-filter: var(--glass-blur) !important;
+}
+html:not(.no-glass) :is(
+  .back-home-button .back-menu-list-groups,
+  .custom-tooltip,
+  .hm-quote
+) {
+  background: var(--glass-bg) !important;
+  border: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+}

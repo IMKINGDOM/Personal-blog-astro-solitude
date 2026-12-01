@@ -1,21 +1,17 @@
 ---
-// 阅序拾遗 —— 读书记录。本地书单用 CSS 渐变书脊；豆瓣书用真实封面 + 星级评分。
+// 阅序拾遗 —— 读书记录。全部用豆瓣真实封面 + 三行信息 + 星级评分。
+// 数据来自豆瓣书页实测（评分/作者/封面），封面图本地化避免防盗链。
 const books = [
-  { title: '司马迁的记忆之野', author: '刘勃', status: '正在阅读', cover: '/img/books/simaqian.jpg', douban: 'https://book.douban.com/subject/35230273/', rating: 8.7, color: '#6b4a2f' },
-  { title: '埃及神话', author: '[英] 布鲁克斯班克', status: '正在阅读', cover: '/img/books/egypt-myth.jpg', douban: 'https://book.douban.com/subject/36437499/', rating: 7.0, color: '#b8862f' },
-  { title: '剑来', author: '烽火戏诸侯', status: '正在阅读', progress: '卷一·二十五章', note: '道理全在书上，做人却在书外。', color: '#3b5b8c' },
-  { title: '红楼梦', author: '曹雪芹', status: '历史已读', progress: '全本', note: '假作真时真亦假，无为有处有还无。', color: '#8c3b5b' },
-  { title: '人类简史', author: '尤瓦尔·赫拉利', status: '历史已读', progress: '全本', note: '虚构故事让陌生人得以大规模协作。', color: '#5b8c3b' },
-  { title: '置身事内', author: '兰小欢', status: '正在阅读', progress: '第三章', note: '理解地方政府的运作逻辑。', color: '#8c6b3b' },
-  { title: '万历十五年', author: '黄仁宇', status: '计划要读', progress: '—', note: '从一个平淡年份看制度之困。', color: '#4a4a8c' },
-  { title: '置身时代', author: '吴晓波', status: '计划要读', progress: '—', note: '在时代洪流中理解商业与个人。', color: '#3b8c8c' },
+  { title: '司马迁的记忆之野', author: '刘勃', status: '正在阅读', cover: '/img/books/simaqian.jpg', douban: 'https://book.douban.com/subject/35230273/', rating: 8.7 },
+  { title: '埃及神话', author: '[英] 布鲁克斯班克', status: '正在阅读', cover: '/img/books/egypt-myth.jpg', douban: 'https://book.douban.com/subject/36437499/', rating: 7.0 },
+  { title: '剑来', author: '烽火戏诸侯', status: '历史已读', cover: '/img/books/jianlai.jpg', douban: 'https://book.douban.com/subject/36421882/', rating: null },
+  { title: '红楼梦', author: '[清] 曹雪芹', status: '历史已读', cover: '/img/books/hongloumeng.jpg', douban: 'https://book.douban.com/subject/1007305/', rating: 9.7 },
+  { title: '人类简史', author: '[以色列] 尤瓦尔·赫拉利', status: '历史已读', cover: '/img/books/renlei.jpg', douban: 'https://book.douban.com/subject/25985021/', rating: 9.1 },
+  { title: '置身事内', author: '兰小欢', status: '计划要读', cover: '/img/books/zhishen.jpg', douban: 'https://book.douban.com/subject/35546622/', rating: 9.1 },
+  { title: '万历十五年', author: '[美] 黄仁宇', status: '计划要读', cover: '/img/books/wanli.jpg', douban: 'https://book.douban.com/subject/1041482/', rating: 9.0 },
+  { title: '滚雪球（上）', author: '[美] 艾丽斯·施罗德', status: '历史已读', cover: '/img/books/xueqiu.jpg', douban: 'https://book.douban.com/subject/3291970/', rating: 8.1 },
 ];
 const filters = ['全部', '历史已读', '正在阅读', '计划要读'];
-// 10 分制评分 → 5 星制（四舍五入到半星）：8.7→4.5★，7.0→3.5★
-const starParts = (rating: number) => {
-  const half = Math.round(rating) / 2; // 半星数换算后的星数
-  return { full: Math.floor(half), half: half % 1 === 0.5, off: 5 - Math.ceil(half) };
-};
 ---
 
 <div class="reading-page">
@@ -40,42 +36,32 @@ const starParts = (rating: number) => {
 
   <div class="reading-grid">
     {books.map((book, i) => (
-      book.douban ? (
-        <a
-          class="reading-item reading-item--douban"
-          href={book.douban}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={`--delay:${i * 50}ms;--book-color:${book.color}`}
-          data-category={book.status}
-          aria-label={`${book.title} · 查看豆瓣介绍`}
-        >
-          <div class="book-cover book-cover--real">
-            <img src={book.cover} alt={`${book.title} 封面`} loading="lazy" />
-          </div>
-          <div class="book-info book-info--douban">
-            <div class="book-title">{book.title}</div>
-            <div class="book-author">{book.author}</div>
+      <a
+        class="reading-item reading-item--douban"
+        href={book.douban}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={`--delay:${i * 50}ms`}
+        data-category={book.status}
+        aria-label={`${book.title} · 查看豆瓣介绍`}
+      >
+        <div class="book-cover book-cover--real">
+          <img src={book.cover} alt={`${book.title} 封面`} loading="lazy" />
+        </div>
+        <div class="book-info book-info--douban">
+          <div class="book-status">{book.status}</div>
+          <div class="book-title">{book.title}</div>
+          <div class="book-author">{book.author}</div>
+          {book.rating !== null ? (
             <div class="book-rating" aria-label={`豆瓣评分 ${book.rating}`}>
-              <span class="stars" aria-hidden="true">{'★'.repeat(starParts(book.rating).full)}{starParts(book.rating).half ? '½' : ''}<span class="stars-off">{'★'.repeat(starParts(book.rating).off)}</span></span>
+              <span class="stars" style={`--fill:${(book.rating / 10 * 100).toFixed(1)}%`} aria-hidden="true">★★★★★</span>
               <span class="rating-num">{book.rating.toFixed(1)}</span>
             </div>
-          </div>
-        </a>
-      ) : (
-        <article class="reading-item" style={`--delay:${i * 50}ms;--book-color:${book.color}`} data-category={book.status}>
-          <div class="book-cover">
-            <span class="book-spine"></span>
-            <span class="book-title">{book.title}</span>
-            <span class="book-author">{book.author}</span>
-          </div>
-          <div class="book-info">
-            <div class="book-status">{book.status}</div>
-            <div class="book-progress">{book.progress}</div>
-            <p class="book-note">{book.note}</p>
-          </div>
-        </article>
-      )
+          ) : (
+            <div class="book-rating book-rating--none">豆瓣暂无评分</div>
+          )}
+        </div>
+      </a>
     ))}
   </div>
 </div>
@@ -154,7 +140,11 @@ const starParts = (rating: number) => {
     display: block; width: 100%; height: 100%; min-height: 116px;
     object-fit: cover; object-position: top center;
   }
-  .book-info--douban { justify-content: center; gap: 8px; padding: 4px 0; }
+  .book-info--douban { justify-content: center; gap: 6px; padding: 4px 0; }
+  .book-info--douban .book-status {
+    align-self: flex-start; font-size: 11px; padding: 2px 10px; border-radius: 999px;
+    color: #fff; background: var(--efu-theme); font-weight: 600;
+  }
   .book-info--douban .book-title {
     font-size: 16px; font-weight: 700; line-height: 1.4;
     color: var(--efu-fontcolor); word-break: break-all;
@@ -164,11 +154,21 @@ const starParts = (rating: number) => {
     color: var(--efu-secondtext);
   }
   .book-rating { display: flex; align-items: center; gap: 8px; }
+  /* CSS 半星填充：底层灰色星 + 上层金色星按 --fill 百分比裁切，支持任意小数评分 */
   .book-rating .stars {
+    position: relative; display: inline-block;
     font-size: 15px; line-height: 1; letter-spacing: 1px;
+    color: color-mix(in srgb, var(--efu-fontcolor) 22%, transparent);
+    white-space: nowrap;
+  }
+  .book-rating .stars::before {
+    content: '★★★★★';
+    position: absolute; inset: 0;
+    width: var(--fill);
+    overflow: hidden;
     color: #ffb400;
   }
-  .book-rating .stars-off { color: color-mix(in srgb, var(--efu-fontcolor) 22%, transparent); }
+  .book-rating--none { font-size: 12px; color: var(--efu-secondtext); }
   .book-rating .rating-num { font-size: 12px; color: var(--efu-secondtext); }
   @keyframes reading-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
   @media (max-width: 600px) {

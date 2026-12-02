@@ -68,6 +68,10 @@
 
   document.addEventListener('pjax:complete', syncUI);
   document.addEventListener('pageshow', syncUI);
+  // Astro ViewTransitions 换页后 html 元素可能被替换、no-glass 类丢失，
+  // 导致毛玻璃在用户未手动开启时"自动打开"。每次换页后强制按 localStorage 重设。
+  document.addEventListener('astro:after-swap', syncUI);
+  document.addEventListener('astro:page-load', syncUI);
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) syncUI();
   });

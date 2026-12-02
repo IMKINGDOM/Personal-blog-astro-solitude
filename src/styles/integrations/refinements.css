@@ -26,13 +26,18 @@
 .recent-post-item .article-meta-wrap:has(> .post-card-commenters:not([hidden])) { flex-wrap: nowrap; }
 .recent-post-item .article-meta-wrap > .post-card-commenters:not([hidden]) { flex: 0 0 auto; }
 .recent-post-item:focus-within { border-color: var(--efu-theme); }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--efu-theme); outline-offset: 3px; }
+/* 全局焦点兜底放进 utilities layer：让各组件在更靠后 layer 里的精细 outline-offset
+   （圆角胶囊/圆形按钮的内嵌焦点框 -2/-3px）重新生效，避免被裁切导致键盘用户看不到焦点。 */
+@layer solitude.utilities {
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--efu-theme); outline-offset: 3px; }
+}
 button:disabled { cursor: default; opacity: .45; }
 #pagination .pagination { flex-wrap: wrap; align-items: center; }
 .page-gap { display: inline-flex; align-items: center; justify-content: center; min-width: 12px; color: var(--efu-secondtext); }
 
 #local-search .search-dialog { width: min(640px, calc(100vw - 32px)); gap: var(--efu-space-3); border: var(--style-border-always); }
-#local-search .search-dialog:hover { border-color: var(--efu-card-border); box-shadow: var(--efu-shadow-border); }
+/* 恢复主题 hover 光晕：主题色边框 + 主题色柔光阴影，而非中性阴影 */
+#local-search .search-dialog:hover { border-color: var(--efu-theme); box-shadow: var(--efu-shadow-theme); }
 #local-search .search-nav, #local-search .search-box, #local-search #search-pagination, #local-search #search-tips { flex-shrink: 0; }
 #local-search .search-close-button { flex-basis: 44px; width: 44px; height: 44px; }
 #local-search .search-box input { font-size: 16px; border: var(--style-border-always); }
@@ -43,7 +48,7 @@ button:disabled { cursor: default; opacity: .45; }
   border-radius: var(--efu-radius-sm);
   white-space: normal;
   line-height: 1.5;
-  transition: background var(--efu-motion-fast);
+  transition: background var(--efu-motion-fast), color var(--efu-motion-fast);
   overflow-wrap: anywhere;
 }
 #local-search #search-results .search-result-title:hover,
@@ -62,7 +67,6 @@ button:disabled { cursor: default; opacity: .45; }
 .toc-close { display: none; }
 #toc-mask { position: fixed; inset: 0; z-index: 1100; background: var(--efu-maskbgdeep); backdrop-filter: blur(4px); }
 #toc-mask[hidden] { display: none; }
-#card-toc .toc-content .toc-link:not(.active) span { filter: none; opacity: 1; }
 .article-container :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 80px; }
 @media (max-width: 1200px) {
   #card-toc {
@@ -81,7 +85,12 @@ button:disabled { cursor: default; opacity: .45; }
   #card-toc .toc-content { overflow-y: auto; min-height: 0; max-height: none; overscroll-behavior: contain; }
   #card-toc .toc-content .toc-child { display: block; }
   #card-toc .toc-content .toc-link { min-height: 44px; font-size: 15px; border-radius: var(--efu-radius-sm); overflow-wrap: anywhere; }
-  #card-toc .toc-content .toc-link.active { background: var(--efu-theme-op-light); }
+  /* 恢复主题 active 项放大强调（20px/700），避免被上方 15px 抹平层级 */
+  #card-toc .toc-content .toc-link.active {
+    background: var(--efu-theme-op-light);
+    font-size: 20px;
+    font-weight: 700;
+  }
   html.toc-open #nav-music { opacity: 0; pointer-events: none; }
   /* 齿轮常驻可点，不随 TOC 状态禁用 */
 }

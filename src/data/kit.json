@@ -12,10 +12,10 @@
           "link": "https://astro.build/"
         },
         {
-          "name": "电子书阅读器",
+          "name": "Kindle Oasis 3",
           "specification": "日常阅读",
-          "description": "阅读、思考，留住值得重温的想法。",
-          "image": "/img/demo/cover-pagination-v2.webp"
+          "description": "一座移动的书籍之城，也是灵魂的粮仓，始终源源不断的输送着养分",
+          "image": "/img/kit/kindle-oasis.png"
         }
       ]
     }

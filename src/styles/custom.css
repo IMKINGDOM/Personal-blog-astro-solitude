@@ -568,3 +568,25 @@ html:not(.no-glass) :is(
   border: var(--glass-border) !important;
   box-shadow: var(--glass-shadow) !important;
 }
+
+/* 文章目录虚化（所有带目录的文章页统一）：非当前章节明显虚化，
+   鼠标悬停整块目录时全部变清晰。比主题默认 blur(1px) 更醒目。 */
+#card-toc .toc-content .toc-link:not(.active) span {
+  filter: blur(2px) !important;
+  opacity: .45 !important;
+}
+#card-toc:hover .toc-content .toc-link:not(.active) span {
+  filter: blur(0) !important;
+  opacity: 1 !important;
+}
+
+/* 文章目录虚化（所有带目录的文章页统一）：非当前章节明显虚化，
+   鼠标悬停整块目录时全部变清晰。比主题默认 blur(1px) 更醒目。 */
+#card-toc .toc-content .toc-link:not(.active) span {
+  filter: blur(2px) !important;
+  opacity: .45 !important;
+}
+#card-toc:hover .toc-content .toc-link:not(.active) span {
+  filter: blur(0) !important;
+  opacity: 1 !important;
+}

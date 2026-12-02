@@ -81,6 +81,22 @@ const inlineVars = Object.entries(vars)
           document.documentElement.classList.add('no-live2d');
         }
       } catch (e) {}
+      /* 换页后 html 元素被替换时，head 脚本不再重跑；在此补监听，
+         按 localStorage 重新加回 no-glass/no-live2d，避免毛玻璃/角色"自动开启" */
+      document.addEventListener('astro:after-swap', function () {
+        try {
+          if (localStorage.getItem('liquid-glass') !== 'on') {
+            document.documentElement.classList.add('no-glass');
+          } else {
+            document.documentElement.classList.remove('no-glass');
+          }
+          if (localStorage.getItem('live2d') !== 'on') {
+            document.documentElement.classList.add('no-live2d');
+          } else {
+            document.documentElement.classList.remove('no-live2d');
+          }
+        } catch (e) {}
+      });
     </script>
     {type === 'about' && <link rel="stylesheet" href={aboutStyle} />}
     {type === 'brevity' && <link rel="stylesheet" href={brevityStyle} />}

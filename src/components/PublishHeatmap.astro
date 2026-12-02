@@ -82,11 +82,11 @@ const monthLabel = `${year}年${month + 1}月`;
   // 因此浮层展开不会挤压 .hm-wrap、不会触发滚动锚定上移，机器人始终停在原地。
   function place() {
     var r = card.getBoundingClientRect();
-    // scrollHeight 不受 max-height 限制，直接读内容真实高度
-    var h = quote.scrollHeight + 28;
+    // 浮层只许在「发布记录」卡片下方显现，绝不翻到上方遮挡正文。
+    // 视口底部空间不足时收缩浮层高度并允许内部滚动。
     var top = r.bottom + 10;
-    // 视口底部空间不足时，改为贴在卡片上方，确保浮层完整可见
-    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 10);
+    var maxH = Math.max(120, window.innerHeight - top - 12);
+    quote.style.maxHeight = Math.round(maxH) + 'px';
     quote.style.top = Math.round(top) + 'px';
     quote.style.left = Math.round(r.left) + 'px';
     quote.style.width = Math.round(r.width) + 'px';
@@ -182,6 +182,7 @@ const monthLabel = `${year}年${month + 1}月`;
     padding: 14px 16px;
     pointer-events: auto;
     visibility: visible;
+    overflow-y: auto; /* 底部空间不足时由 JS 收缩高度，内部可滚动 */
   }
   .hm-quote-text {
     margin: 0;

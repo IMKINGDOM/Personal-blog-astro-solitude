@@ -41,16 +41,6 @@ const { comment = true, data = kit } = Astro.props;
                 {item.description}
               </div>
               <div class="equipment-item-content-item-toolbar tw:[#equipment_.equipment-item_.equipment-item-content-item_.equipment-item-content-item-info_&]:flex tw:[#equipment_.equipment-item_.equipment-item-content-item_.equipment-item-content-item-info_&]:justify-between tw:[#equipment_.equipment-item_.equipment-item-content-item_.equipment-item-content-item-info_&]:absolute">
-                {item.link && (
-                  <a
-                    class="equipment-item-content-item-link tw:[#equipment_.equipment-item_.equipment-item-content-item_.equipment-item-content-item-info_.equipment-item-content-item-toolbar_&]:cursor-pointer"
-                    href={item.link}
-                    rel="external nofollow noreferrer"
-                    target="_blank"
-                  >
-                    {t('details')}
-                  </a>
-                )}
                 {cfg.comment.use && comment && (
                   <a
                     class="bber-reply tw:cursor-pointer"

@@ -1,10 +1,22 @@
 /* Links, equipment, and site-card presentation. */
 #equipment {
-  margin-top: 26px;
+  margin-top: 10px;
+}
+
+/* 装备页组标题：与「阅序拾遗」hero 同款——居中大标题 + 下方灰色小字。
+   仅标题区居中，卡片信息区保持左对齐。 */
+#equipment .equipment-item .equipment-item-title,
+#equipment .equipment-item .equipment-item-description {
+  text-align: center;
 }
 
 #equipment .equipment-item .equipment-item-title {
-  line-height: 1;
+  color: var(--efu-fontcolor);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .08em;
+  margin: 0 0 8px;
 }
 
 #equipment .equipment-item + .equipment-item .equipment-item-title {
@@ -12,9 +24,14 @@
 }
 
 #equipment .equipment-item .equipment-item-description {
-  line-height: 1;
-  margin: 4px 0 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 22px;
   color: var(--efu-secondtext);
+}
+
+@media screen and (max-width: 600px) {
+  #equipment .equipment-item .equipment-item-title { font-size: 32px; }
 }
 
 #equipment .equipment-item .equipment-item-content {
@@ -66,6 +83,7 @@
 #equipment .equipment-item .equipment-item-content-item .equipment-item-content-item-info {
   padding: 8px 16px 16px 16px;
   margin-top: 12px;
+  text-align: left; /* 规格与描述文字左对齐 */
 }
 
 #equipment .equipment-item .equipment-item-content-item .equipment-item-content-item-info .equipment-item-content-item-name {

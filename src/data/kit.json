@@ -1,14 +1,14 @@
 {
   "groups": [
     {
-      "name": "创作工具",
-      "description": "示例装备，替换成你自己的日常工具。",
+      "name": "器以载光",
+      "description": "器物为用，亦是同路，是工具，亦是旧友。藏过往，照来路，人与物，自有一段温情",
       "items": [
         {
-          "name": "笔记本电脑",
+          "name": "荣耀笔记本 X14 锐龙版",
           "specification": "便携工作站",
-          "description": "写代码、整理照片、记录灵感。",
-          "image": "/img/demo/cover-getting-started-v2.webp",
+          "description": "专为出差配备的便携生产力工具，日常用的少，但一旦涉及远程差旅，已是必不可少的得力助手",
+          "image": "/img/kit/honor-laptop.png",
           "link": "https://astro.build/"
         },
         {

@@ -510,7 +510,7 @@ html:not(.no-glass) #aside-content .card-widget:hover {
 /* card-info 内层不再自带背景，避免与渐变/光晕叠加成多层 */
 #aside-content .card-widget.card-info .card-content { background: none !important; }
 html:not(.no-glass) #aside-content .card-widget.card-info::before {
-  opacity: .85;
+  /* 不设 opacity，保留 309/316 行的 0.3 渐变透明度与 banner 取色联动 */
   -webkit-backdrop-filter: blur(12px) saturate(1.5);
   backdrop-filter: blur(12px) saturate(1.5);
 }
@@ -543,7 +543,8 @@ html:not(.no-glass) :is(
 ) {
   box-shadow: var(--glass-shadow) !important;
 }
-html:not(.no-glass) #aside-content .card-info::before,
+/* 注意：card-info::before 的渐变是 banner 取色联动的载体，绝不能清掉 background-image，
+   否则个人信息卡不再随首页 banner 变色。只对发布记录卡去渐变。 */
 html:not(.no-glass) #aside-content .card-heatmap {
   background-image: none !important;
 }
@@ -589,4 +590,70 @@ html:not(.no-glass) :is(
 #card-toc:hover .toc-content .toc-link:not(.active) span {
   filter: blur(0) !important;
   opacity: 1 !important;
+}
+
+/* ============ 装备页卡片：四状态规则 ============
+   第三行描述文字：暗夜=白、浅色=黑；图片区与文字区背景按状态区分；
+   毛玻璃开启时两块都加本站统一玻璃变量 --glass-blur。 */
+.equipment-item-content-item { background: transparent !important; border-color: rgba(255,255,255,.18); }
+.equipment-item-content-item-cover,
+.equipment-item-content-item-info { margin-top: 0 !important; }
+.equipment-item-content-item-info { padding-bottom: 70px !important; }
+#equipment .equipment-item .equipment-item-content-item .equipment-item-content-item-info {
+  margin-bottom: -12px !important; padding-bottom: 82px !important;
+  border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;
+}
+
+/* 第三行描述文字颜色 */
+html[data-theme="dark"] .equipment-item-content-item-description { color: var(--efu-white) !important; }
+html[data-theme="light"] .equipment-item-content-item-description { color: var(--efu-black) !important; }
+
+/* --- 暗夜 + 未开毛玻璃：文字区 80%，图片区全透明，无玻璃 --- */
+html[data-theme="dark"].no-glass .equipment-item-content-item-cover {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html[data-theme="dark"].no-glass .equipment-item-content-item-info {
+  background: color-mix(in srgb, var(--efu-card-bg) 80%, transparent) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+
+/* --- 暗夜 + 开毛玻璃：图片区+文字区都加玻璃，文字区 80% --- */
+html[data-theme="dark"]:not(.no-glass) .equipment-item-content-item-cover {
+  background: color-mix(in srgb, var(--efu-card-btn-bg) 30%, transparent) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important; backdrop-filter: var(--glass-blur) !important;
+}
+html[data-theme="dark"]:not(.no-glass) .equipment-item-content-item-info {
+  background: color-mix(in srgb, var(--efu-card-bg) 80%, transparent) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important; backdrop-filter: var(--glass-blur) !important;
+}
+
+/* --- 浅色 + 未开毛玻璃：文字区 50%，图片区全透明，无玻璃 --- */
+html[data-theme="light"].no-glass .equipment-item-content-item-cover {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html[data-theme="light"].no-glass .equipment-item-content-item-info {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+
+/* --- 浅色 + 开毛玻璃：图片区+文字区都加玻璃，文字区 50% --- */
+html[data-theme="light"]:not(.no-glass) .equipment-item-content-item-cover {
+  background: color-mix(in srgb, var(--efu-card-btn-bg) 30%, transparent) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important; backdrop-filter: var(--glass-blur) !important;
+}
+html[data-theme="light"]:not(.no-glass) .equipment-item-content-item-info {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important; backdrop-filter: var(--glass-blur) !important;
+}
+
+/* 装备页文字区整体下移 15px */
+#equipment .equipment-item .equipment-item-content-item .equipment-item-content-item-info {
+  padding-top: 23px !important; /* 原 8px + 15px */
+}
+
+/* 装备页文字区整体下移 15px */
+#equipment .equipment-item .equipment-item-content-item .equipment-item-content-item-info {
+  padding-top: 23px !important; /* 原 8px + 15px */
 }

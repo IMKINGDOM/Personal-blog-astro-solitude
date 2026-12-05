@@ -40,6 +40,8 @@ export default defineSolitudeConfig({
       name: { class: 'text', custom: 'STEP 跬步' },
       icon: '/img/logo-favicon.png',
     },
+    // 首屏加载过渡：全屏 loader + 顶部进度条（参照時光博客的 Anzhiyu 加载层）
+    loading: { fullpage: true, pace: true },
     lightbox: 'fancybox',
     nav: {
       group: {

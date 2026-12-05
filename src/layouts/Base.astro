@@ -230,10 +230,20 @@ const inlineVars = Object.entries(vars)
     <div id="galaxy-bg" transition:persist="galaxy-bg" aria-hidden="true"><canvas id="galaxy-canvas"></canvas></div>
     {cfg.loading.fullpage && (
       <div id="loading-box" aria-hidden="true">
-        <img src={url(cfg.site.icon)} alt="" />
+        <div class="loading-bg">
+          <img class="loading-img nolazyload" src={url(cfg.site.icon)} alt="" />
+          <div class="loading-image-dot"></div>
+        </div>
       </div>
     )}
     {cfg.loading.pace && <div id="navigation-progress" aria-hidden="true" />}
+    <script is:inline>
+      /* 兜底：若主脚本异常，8 秒后也让首屏 loader 退场，避免永久遮挡页面 */
+      window.setTimeout(function () {
+        var box = document.getElementById('loading-box');
+        if (box) box.classList.add('loaded');
+      }, 8000);
+    </script>
     <a class="skip-link" href="#content-inner">
       {t('startReading')}
     </a>

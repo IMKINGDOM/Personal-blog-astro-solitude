@@ -94,10 +94,15 @@ const inlineVars = Object.entries(vars)
           document.documentElement.classList.add('no-glass');
         }
       } catch (e) {}
-      /* LIVE2D 默认关，首屏同步防止闪烁 */
+      /* LIVE2D 默认关，首屏同步防止闪烁；已开启时提前并行加载 Cubism Core */
       try {
         if (localStorage.getItem('live2d') !== 'on') {
           document.documentElement.classList.add('no-live2d');
+        } else {
+          var coreScript = document.createElement('script');
+          coreScript.src = '/live2d/core/live2dcubismcore.min.js';
+          coreScript.async = true;
+          document.head.appendChild(coreScript);
         }
       } catch (e) {}
       /* 换页后 html 元素被替换时，head 脚本不再重跑；在此补监听，

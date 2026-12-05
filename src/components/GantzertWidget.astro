@@ -1,28 +1,46 @@
 ---
 // Gantzert & Felixander 全站挂件（替换原 date 模型 l2d-widget）
-// 按 INSTALL-gantzert.md 的踩坑要点实现：单例守卫 / definitions 复数 / 三行注册 /
-// 用 internalModel 尺寸缩放 / 单个 PIXI.Application / 延迟加载。
+// 按 INSTALL-gantzert.md 的踩坑要点实现：definitions 复数 / 三行注册 /
+// 单个 PIXI.Application / Cubism Core 就绪后再动态 import cubism4。
+// 2026-12-05：修复 ClientRouter 换页后宿主被替换导致模型消失；
+// 去掉 1200ms 人为延迟、加加载指示与点击/双击/拖拽交互。
 ---
 
-<div id="gantzert-widget" class="gantzert-widget" aria-hidden="true"></div>
+<div
+  id="gantzert-widget"
+  class="gantzert-widget"
+  aria-hidden="true"
+>
+  <div class="gantzert-loading" data-role="loading"></div>
+  <div class="gantzert-hint" data-role="hint">点我 · 双击 · 拖拽</div>
+  <div class="gantzert-hit" data-role="hit"></div>
+</div>
 
 <script>
-  import * as PIXI from 'pixi.js';
-  (window as any).PIXI = PIXI;
-
   (function () {
     'use strict';
     var W = window as any;
-    if (W.__gantzertInited) return;
-    W.__gantzertInited = true;
+    // 不再顶层静态 import pixi.js——它会拖慢整个组件脚本的执行。
+    // 改为开启挂件时并行加载 pixi 与 Cubism Core。
+    var PIXI: any = null;
 
-    var host = document.getElementById('gantzert-widget');
-    if (!host) return;
-
-    var model: any = null;
+    var host: HTMLElement | null = null;
     var app: any = null;
-    var started = false;
+    var model: any = null;
     var Live2DModel: any = null;
+    var resizeObserver: any = null;
+    var state: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
+    var wantShow = false;
+    var timer: any = null;
+    var lastMotion = '';
+    var interactionsBound = false;
+
+    function setLoading(on: boolean) {
+      if (host) {
+        host.classList.toggle('is-loading', on);
+        host.classList.toggle('is-ready', !on && state === 'ready');
+      }
+    }
 
     function fit() {
       if (!app || !model || !host) return;
@@ -31,78 +49,223 @@
       app.renderer.resize(w, h);
       var mw = model.internalModel?.width || model.width;
       var mh = model.internalModel?.height || model.height;
+      if (!mw || !mh) return;
       var s = Math.min((w * 0.96) / mw, (h * 0.96) / mh);
       model.scale.set(s);
       model.x = w / 2;
       model.y = h / 2;
     }
 
+    // ClientRouter 换页会替换 body，#gantzert-widget 会被换成新节点。
+    // PIXI 的 canvas 仍由 JS 引用持有，重新挂到新宿主即可，无需重新下载 13MB 贴图。
+    function bindHost() {
+      var h = document.getElementById('gantzert-widget');
+      if (!h) return false;
+      if (h === host) return true;
+      host = h;
+      interactionsBound = false;
+      if (app && app.view && app.view.parentNode !== h) h.appendChild(app.view);
+      host.classList.toggle('is-loading', state === 'loading');
+      host.classList.toggle('is-ready', state === 'ready');
+      bindInteractions();
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver.observe(h);
+      }
+      fit();
+      return true;
+    }
+
+    var corePromise: Promise<void> | null = null;
     function loadCore() {
-      return new Promise<void>(function (resolve, reject) {
-        if (W.Live2DCubismCore) return resolve();
+      if (corePromise) return corePromise;
+      if (W.Live2DCubismCore) return Promise.resolve();
+      // Base.astro 可能在首屏已插入同一个 core script，复用它而不是重复注入
+      var existing = document.querySelector<HTMLScriptElement>('script[src="/live2d/core/live2dcubismcore.min.js"]');
+      if (existing) {
+        var coreScript = existing;
+        corePromise = new Promise<void>(function (resolve, reject) {
+          if (W.Live2DCubismCore) return resolve();
+          coreScript.addEventListener('load', function () { resolve(); }, { once: true });
+          coreScript.addEventListener('error', function () { corePromise = null; reject(new Error('Cubism Core load failed')); }, { once: true });
+        });
+        return corePromise;
+      }
+      corePromise = new Promise<void>(function (resolve, reject) {
         var s = document.createElement('script');
         s.src = '/live2d/core/live2dcubismcore.min.js';
         s.onload = function () { resolve(); };
-        s.onerror = function () { reject(new Error('Cubism Core load failed')); };
+        s.onerror = function () { corePromise = null; reject(new Error('Cubism Core load failed')); };
         document.head.appendChild(s);
       });
+      return corePromise;
     }
 
-    async function init() {
-      if (started) return;
-      started = true;
-      try {
-        await loadCore();
-      } catch (e) {
-        console.error('[gantzert] core failed', e);
-        return;
-      }
-      if (!W.Live2DCubismCore) return;
+    function play(group: string) {
+      if (!model) return;
+      var defs = model.internalModel?.motionManager?.definitions ?? {};
+      var taps: any[] = defs[group] ?? [];
+      if (!taps.length) return;
+      model.motion(group, Math.floor(Math.random() * taps.length));
+      lastMotion = group;
+    }
 
-      // Core 就绪后再动态加载 cubism4 插件，避免 import 时插件找不到 runtime
-      if (!Live2DModel) {
-        var mod = await import('pixi-live2d-display/cubism4');
-        Live2DModel = mod.Live2DModel;
-        Live2DModel.registerTicker(PIXI.Ticker);
-        PIXI.extensions.add(PIXI.InteractionManager);
-      }
+    function bounce() {
+      if (!host) return;
+      host.classList.remove('is-bounce');
+      void host.offsetWidth;
+      host.classList.add('is-bounce');
+      window.setTimeout(function () { host?.classList.remove('is-bounce'); }, 420);
+    }
 
-      app = new PIXI.Application({
-        view: document.createElement('canvas'),
-        width: host.clientWidth || 260,
-        height: host.clientHeight || 320,
-        backgroundAlpha: 0,
-        antialias: true
+    function bindInteractions() {
+      var hitEl = host?.querySelector<HTMLElement>('[data-role="hit"]');
+      if (!hitEl || interactionsBound) return;
+      var hit: HTMLElement = hitEl;
+      interactionsBound = true;
+
+      var down: { x: number; y: number } | null = null;
+      var moved = false;
+      var clickTimer: any = null;
+
+      hit.addEventListener('pointerenter', function () { host?.classList.add('is-hint'); });
+      hit.addEventListener('pointerleave', function () {
+        host?.classList.remove('is-hint');
+        down = null;
       });
-      host.appendChild(app.view as HTMLCanvasElement);
+      hit.addEventListener('pointerdown', function (e) {
+        down = { x: e.clientX, y: e.clientY };
+        moved = false;
+        try { hit.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      hit.addEventListener('pointermove', function (e) {
+        if (!down) return;
+        if (Math.abs(e.clientX - down.x) > 18 || Math.abs(e.clientY - down.y) > 18) moved = true;
+      });
+      hit.addEventListener('pointerup', function (e) {
+        if (!down) return;
+        var dx = e.clientX - down.x;
+        var dy = e.clientY - down.y;
+        down = null;
+        if (Math.abs(dx) > 28) { play('FlickRight'); bounce(); return; }
+        if (dy < -28) { play('FlickUp'); bounce(); return; }
+        if (moved) return;
+        window.clearTimeout(clickTimer);
+        clickTimer = window.setTimeout(function () { play('Tap'); bounce(); }, 220);
+      });
+      hit.addEventListener('dblclick', function () {
+        window.clearTimeout(clickTimer);
+        play('FlickUp');
+        bounce();
+      });
+      // 首次互动后收起提示气泡
+      hit.addEventListener('pointerdown', function () { host?.classList.remove('is-hint'); }, { once: true });
+    }
+
+    async function ensureModel() {
+      if (state === 'ready' || state === 'loading') return;
+      state = 'loading';
+      bindHost();
+      setLoading(true);
 
       try {
-        model = await Live2DModel.from('/live2d/gantzert/runtime/Gantzert_Felixander.model3.json', { autoInteract: true });
-        model.anchor.set(0.5, 0.5);
-        model.on('hit', function () {
-          var def = model.internalModel?.motionManager?.definitions ?? {};
-          var taps = def.Tap ?? [];
-          if (taps.length) model.motion('Tap', Math.floor(Math.random() * taps.length));
-        });
-        app.stage.addChild(model);
+        // pixi 与 Core 并行加载，避免串行等待
+        await Promise.all([
+          loadCore(),
+          (async function () {
+            if (!PIXI) {
+              PIXI = await import('pixi.js');
+              W.PIXI = PIXI;
+            }
+          })()
+        ]);
+        if (!W.Live2DCubismCore) throw new Error('Cubism Core missing');
+
+        // Core 就绪后再动态加载 cubism4 插件，避免 import 时插件找不到 runtime
+        if (!Live2DModel) {
+          var mod = await import('pixi-live2d-display/cubism4');
+          Live2DModel = mod.Live2DModel;
+          Live2DModel.registerTicker(PIXI.Ticker);
+          PIXI.extensions.add(PIXI.InteractionManager);
+        }
+
+        if (!app) {
+          app = new PIXI.Application({
+            view: document.createElement('canvas'),
+            width: host?.clientWidth || 260,
+            height: host?.clientHeight || 320,
+            backgroundAlpha: 0,
+            antialias: true
+          });
+          // 此处 host 已绑定，bindHost 会提前返回，必须显式把 canvas 挂进 DOM
+          if (host && app.view.parentNode !== host) host.appendChild(app.view);
+        }
+
+        if (!model) {
+          model = await Live2DModel.from('/live2d/gantzert/runtime/Gantzert_Felixander.model3.json', { autoInteract: true });
+          model.anchor.set(0.5, 0.5);
+          app.stage.addChild(model);
+        }
+
+        state = 'ready';
+        setLoading(false);
         fit();
         requestAnimationFrame(function () { requestAnimationFrame(fit); });
-        setTimeout(fit, 500);
-        new ResizeObserver(fit).observe(host);
+        window.setTimeout(fit, 300);
+        if (!resizeObserver && typeof ResizeObserver !== 'undefined') {
+          resizeObserver = new ResizeObserver(fit);
+          if (host) resizeObserver.observe(host);
+        }
       } catch (e) {
-        console.error('[gantzert] model load failed', e);
+        console.error('[gantzert] load failed', e);
+        state = 'error';
+        setLoading(false);
+        host?.classList.remove('is-ready');
+        // 失败后允许自动重试，不再像旧版那样一次性锁死
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () {
+          state = 'idle';
+          if (wantShow) ensureModel();
+        }, 5000);
       }
     }
 
     W.GantzertWidget = {
       show: function () {
+        wantShow = true;
         document.documentElement.classList.remove('gantzert-hidden');
-        setTimeout(init, 1200); // 延迟加载，避免首屏 54MB 模型阻塞
+        if (!bindHost()) return;
+        if (state === 'ready') { fit(); return; }
+        if (state === 'loading' || state === 'error') return;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(ensureModel, 150);
       },
       hide: function () {
+        wantShow = false;
         document.documentElement.classList.add('gantzert-hidden');
+      },
+      status: function () {
+        return { state: state, host: !!host, canvas: !!(app && app.view), model: !!model, lastMotion: lastMotion };
       }
     };
+
+    // ClientRouter（SPA）换页：宿主节点会被替换，重新绑定并复用已有 canvas
+    document.addEventListener('astro:after-swap', function () {
+      bindHost();
+      if (wantShow) W.GantzertWidget.show();
+    });
+    document.addEventListener('astro:page-load', function () {
+      bindHost();
+      if (wantShow && state === 'ready') fit();
+    });
+
+    if (wantShow || document.documentElement.classList.contains('no-live2d') === false) {
+      bindHost();
+    }
+    // 已开启时立刻启动，不再等 astro:page-load，缩短首屏等待
+    try {
+      if (localStorage.getItem('live2d') === 'on') W.GantzertWidget.show();
+    } catch (e) {}
   })();
 </script>
 
@@ -118,7 +281,67 @@
     opacity: 1;
     transition: opacity .4s ease, transform .4s ease;
   }
-  .gantzert-widget :global(canvas) { display: block; }
+  .gantzert-widget :global(canvas) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    transition: transform .25s ease;
+  }
+  .gantzert-widget:hover :global(canvas) { transform: scale(1.03); }
+  .gantzert-widget.is-bounce :global(canvas) { animation: gantzert-bounce .4s ease; }
+  @keyframes gantzert-bounce {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.06) translateY(-6px); }
+    100% { transform: scale(1); }
+  }
+
+  /* 交互热区：右侧留出 64px，避免遮挡右下角工具栏 */
+  .gantzert-hit {
+    position: absolute;
+    inset: 0 64px 0 0;
+    z-index: 2;
+    pointer-events: auto;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .gantzert-hint {
+    position: absolute;
+    left: 12px;
+    bottom: 18px;
+    z-index: 3;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, .62);
+    color: #ffffff !important;
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .gantzert-widget.is-hint .gantzert-hint { opacity: 1; transform: translateY(0); }
+
+  .gantzert-loading {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    z-index: 3;
+    border: 2px solid rgba(255, 255, 255, .22);
+    border-top-color: var(--efu-theme, #ffc848);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity .2s ease;
+    animation: gantzert-spin .9s linear infinite;
+  }
+  .gantzert-widget.is-loading .gantzert-loading { opacity: 1; }
+  @keyframes gantzert-spin { to { transform: rotate(360deg); } }
+
   :global(html.no-live2d) .gantzert-widget,
   :global(html.gantzert-hidden) .gantzert-widget {
     opacity: 0;
@@ -127,14 +350,6 @@
   }
   @media screen and (max-width: 768px) {
     .gantzert-widget { width: 180px; height: 220px; }
-  }
-  /* Live2D 官方版权声明（页面底部小字） */
-  .gantzert-widget::after {
-    content: 'This content uses sample data owned and copyrighted by Live2D Inc.';
-    position: absolute;
-    bottom: 2px; right: 6px;
-    font-size: 8px;
-    color: rgba(128, 128, 128, .55);
-    white-space: nowrap;
+    .gantzert-hit { inset: 0 52px 0 0; }
   }
 </style>

@@ -284,11 +284,18 @@ html[data-theme="dark"] .card-heatmap { background-image: none !important; }
 /* 站点信息卡文字：日间黑色、夜间白色，均强制覆盖 home.ts 的 banner 取色（内联 style），
    避免日间白字看不清 / 夜间取色异常变黑 */
 html[data-theme="light"] #aside-content .card-info {
-  --profile-card-text-color: var(--efu-black) !important;
+  --profile-card-text-color: var(--efu-fontcolor) !important;
 }
-/* 浅色模式 sayhi 问候语：主题默认是白字，浅灰卡片上不可读 → 强制黑字 */
+/* 浅色模式 sayhi 问候语：与左侧正文同色（--efu-fontcolor），不再用纯黑 */
 html[data-theme="light"] .card-info .sayhi {
-  color: var(--efu-black) !important;
+  color: var(--efu-fontcolor) !important;
+}
+/* 文章页卡片：主题 #body-wrap.post 规则会把诗句/署名/副标题强制成白字，
+   浅色模式下覆盖为正文同色；暗夜模式保留白色 */
+html[data-theme="light"] #body-wrap.post #aside-content .card-info .description,
+html[data-theme="light"] #body-wrap.post #aside-content .card-info .bottom-group .name,
+html[data-theme="light"] #body-wrap.post #aside-content .card-info .bottom-group .desc {
+  color: var(--efu-fontcolor) !important;
 }
 
 /* 浅色模式顶部导航：SVG 位移折射会在白底产生不规则灰斑，
@@ -568,6 +575,11 @@ html:not(.no-glass) :is(
   background: var(--glass-bg) !important;
   border: var(--glass-border) !important;
   box-shadow: var(--glass-shadow) !important;
+}
+/* 浅色 + 未开毛玻璃时：主题 .card-widget 把浮框底渲染成 50% 透明白，
+   会透出下方文字造成重叠。此处强制纯白实底；暗夜与毛玻璃开启态不受影响。 */
+html[data-theme="light"].no-glass .hm-quote {
+  background: #ffffff !important;
 }
 
 /* 文章目录虚化（所有带目录的文章页统一）：非当前章节明显虚化，
@@ -928,11 +940,25 @@ html[data-theme="dark"] #post-comment .comment-head .count * {
   --at-color-main: var(--efu-theme) !important;
 }
 
-/* 「N 条评论」文字保持白色，不跟随主题黄 */
-#post-comment .atk-text { color: var(--efu-white) !important; }
+/* 「N 条评论」文字：浅色跟随正文色（与「评论」标题一致），暗夜保持白色 */
+#post-comment .atk-comment-count .atk-text,
+#post-comment .atk-comment-count-num {
+  color: var(--efu-fontcolor) !important;
+}
+html[data-theme="dark"] #post-comment .atk-comment-count .atk-text,
+html[data-theme="dark"] #post-comment .atk-comment-count-num {
+  color: var(--efu-white) !important;
+}
 
-/* 「N 条评论」文字保持白色，不跟随主题黄 */
-#post-comment .atk-text { color: var(--efu-white) !important; }
+/* 「N 条评论」文字：浅色跟随正文色（与「评论」标题一致），暗夜保持白色 */
+#post-comment .atk-comment-count .atk-text,
+#post-comment .atk-comment-count-num {
+  color: var(--efu-fontcolor) !important;
+}
+html[data-theme="dark"] #post-comment .atk-comment-count .atk-text,
+html[data-theme="dark"] #post-comment .atk-comment-count-num {
+  color: var(--efu-white) !important;
+}
 
 /* 文章页隐藏 header 的主题色取色层（::before 纯黄 rgb(255,200,72)），
    它会透过半透明星轨图把整个横幅染成棕黄。星轨+galaxy 星空已是背景，不需要它。 */
@@ -1007,6 +1033,25 @@ html[data-theme="light"] #page-header.post-bg #post-info {
 html[data-theme="light"] #page-header.post-bg #post-info a,
 html[data-theme="light"] #page-header.post-bg #post-info span { color: #fff !important; }
 
+/* 浅色模式：文章头部胶囊 hover 改半透明深底 + 白字，覆盖主题的白底白字 */
+html[data-theme="light"] .post #post-info #post-meta .meta-secondline > span:not(.post-meta-separator):hover,
+html[data-theme="light"] .post #post-info #post-meta .meta-secondline > a.post-meta-pv:hover,
+html[data-theme="light"] .post #post-info #post-firstinfo .meta-firstline .post-meta-original:hover,
+html[data-theme="light"] .post #post-info #post-firstinfo .meta-firstline span.post-meta-categories:hover,
+html[data-theme="light"] .post #post-info #post-firstinfo .meta-firstline .post-meta__tags:hover {
+  background: rgba(0, 0, 0, .35) !important;
+  color: var(--efu-white) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55) !important;
+  transition: background-color .25s ease, color .25s ease !important;
+}
+html[data-theme="light"] .post #post-info #post-meta .meta-secondline > span:not(.post-meta-separator):hover a,
+html[data-theme="light"] .post #post-info #post-meta .meta-secondline > a.post-meta-pv:hover a,
+html[data-theme="light"] .post #post-info #post-firstinfo .meta-firstline span.post-meta-categories:hover a,
+html[data-theme="light"] .post #post-info #post-firstinfo .meta-firstline .post-meta__tags:hover span {
+  color: var(--efu-white) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55) !important;
+}
+
 /* logo 下拉菜单项：暗夜模式默认白、hover 变主题黄 */
 html[data-theme="dark"] .back-menu-item .back-menu-item-text {
   color: var(--efu-white) !important;
@@ -1162,6 +1207,11 @@ html[data-theme="dark"] .back-menu-item:hover .back-menu-item-text {
   padding-left: 4px !important;
 }
 
+/* 编辑器底部留白：输入胶囊行与外框底边至少 15px */
+#post-comment .atk-main-editor {
+  padding-bottom: 15px !important;
+}
+
 /* 输入框 wrapper：承载加粗标签，参考站「昵称 必填」同框效果 */
 #post-comment .atk-field-wrap {
   position: relative;
@@ -1189,4 +1239,9 @@ html[data-theme="dark"] .back-menu-item:hover .back-menu-item-text {
   border: 0 !important;
   background: transparent !important;
   padding-left: 4px !important;
+}
+
+/* 编辑器底部留白：输入胶囊行与外框底边至少 15px */
+#post-comment .atk-main-editor {
+  padding-bottom: 15px !important;
 }

@@ -211,19 +211,46 @@ export const initHomeCenter = () => {
     container.style.setProperty('--current-theme', color);
     container.style.setProperty('--current-theme-op', colorOp);
     container.style.setProperty('--current-theme-op-deep', colorDeep);
+    // 浅色模式下个人信息卡跟随全局主题色（--efu-main），不再被首页 banner 取色锁死；
+    // 暗夜模式保留原有的 banner 取色联动。
+    const isLight = document.documentElement.dataset.theme === 'light';
     [categoryBar, profileCard].forEach((target) => {
-      target?.style.setProperty('--current-banner-theme', color);
-      target?.style.setProperty('--current-banner-theme-op', colorOp);
-      target?.style.setProperty('--current-banner-theme-op-deep', colorDeep);
+      if (!target) return;
+      if (target === profileCard && isLight) {
+        target.style.removeProperty('--current-banner-theme');
+        target.style.removeProperty('--current-banner-theme-op');
+        target.style.removeProperty('--current-banner-theme-op-deep');
+        target.style.removeProperty('--profile-card-text-color');
+        return;
+      }
+      target.style.setProperty('--current-banner-theme', color);
+      target.style.setProperty('--current-banner-theme-op', colorOp);
+      target.style.setProperty('--current-banner-theme-op-deep', colorDeep);
     });
-    const profileTextColor = getReadableProfileTextColor(color);
-    if (profileTextColor) {
-      profileCard?.style.setProperty(
-        '--profile-card-text-color',
-        profileTextColor,
-      );
+    if (isLight) {
+      profileCard?.style.removeProperty('--profile-card-text-color');
+    } else {
+      const profileTextColor = getReadableProfileTextColor(color);
+      if (profileTextColor) {
+        profileCard?.style.setProperty(
+          '--profile-card-text-color',
+          profileTextColor,
+        );
+      }
     }
   };
+  // 切换日/夜主题后重新应用：从暗夜切回浅色时清掉 banner 取色留下的内联变量
+  lifecycle.add(
+    lifecycle.on('themeChange', () => {
+      if (document.documentElement.dataset.theme === 'light') {
+        profileCard?.style.removeProperty('--current-banner-theme');
+        profileCard?.style.removeProperty('--current-banner-theme-op');
+        profileCard?.style.removeProperty('--current-banner-theme-op-deep');
+        profileCard?.style.removeProperty('--profile-card-text-color');
+      }
+      select(activeIndex);
+    }),
+  );
   items.forEach((item, index) => {
     lifecycle.listen(item, 'mouseenter', () => select(index));
     lifecycle.listen(item, 'focusin', () => select(index));

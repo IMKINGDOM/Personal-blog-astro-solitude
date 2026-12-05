@@ -68,6 +68,25 @@ const inlineVars = Object.entries(vars)
 <html lang={config.locale} data-theme="light" style={inlineVars}>
   <head>
     <style is:inline set:html={layerOrder}></style>
+    {post?.data.cover && (
+      <script is:inline define:vars={{ coverSrc: post.data.cover }}>
+        /* 首屏同步封面取色：从 localStorage 缓存立即套用主题色，避免 banner 默认蓝一闪而过。
+           缓存未命中时保持默认，JS 取色完成后再覆盖。 */
+        try {
+          var store = JSON.parse(localStorage.getItem('Solitude') || '{}');
+          var pc = store.postcolor || {};
+          var item = pc[coverSrc] || pc[location.origin + coverSrc];
+          var cached = item && item.value;
+          if (cached && (!item.expiration || item.expiration > Date.now()) && /^#[0-9a-f]{6}$/i.test(cached)) {
+            var root = document.documentElement;
+            root.style.setProperty('--efu-main', cached);
+            root.style.setProperty('--efu-main-op', cached + '23');
+            root.style.setProperty('--efu-main-op-deep', cached + 'dd');
+            root.style.setProperty('--efu-main-none', cached + '00');
+          }
+        } catch (e) {}
+      </script>
+    )}
     <script is:inline>
       /* 首屏同步玻璃状态，避免闪烁（照搬参考站 head 内联脚本） */
       try {

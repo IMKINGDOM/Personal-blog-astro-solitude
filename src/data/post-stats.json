@@ -1,0 +1,78 @@
+{
+  "/p/about/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/accessibility/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/comments/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/components/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/configuration/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/deployment/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/domain-ready/": {
+    "views": 38,
+    "comments": 1
+  },
+  "/p/draft/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/getting-started/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/hidden-example/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/homepage-and-aside/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/legacy/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/migration/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/music/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/blog-opening/": {
+    "views": 62,
+    "comments": 2
+  },
+  "/p/search-and-rss/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/themes/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/writing/": {
+    "views": 0,
+    "comments": 0
+  },
+  "/p/your-article-name/": {
+    "views": 0,
+    "comments": 0
+  }
+}

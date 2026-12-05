@@ -10,7 +10,7 @@
   "packageManager": "pnpm@11.24.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/fetch-post-stats.mjs && astro build",
     "preview": "astro preview",
     "check": "pnpm check:scripts && pnpm check:astro",
     "test": "tsx --test tests/*.test.ts",

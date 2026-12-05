@@ -2,6 +2,7 @@ import { Solitude } from '../core/api';
 import { lifecycle } from '../core/lifecycle';
 import type { CommentProvider } from '../types';
 import { commentText, setStatus } from './shared';
+import { enhanceArtalkSkin } from './artalk-skin';
 export const initializeOtherProviders = async (enabled: CommentProvider[]) => {
   const cdn = Solitude.config.cdn || {};
   const signal = lifecycle.signal;
@@ -81,12 +82,20 @@ export const initializeOtherProviders = async (enabled: CommentProvider[]) => {
       let instance: { destroy?(): void } | undefined;
       if (provider === 'twikoo') instance = await window.twikoo!.init(options);
       if (provider === 'waline') instance = window.Waline!.init(options);
-      if (provider === 'artalk')
+      if (provider === 'artalk') {
         instance = window.Artalk!.init({
           ...options,
           pageKey: location.pathname,
           pageTitle: document.title,
         });
+        // Artalk 异步渲染编辑器，等 DOM 就绪后套用仿 Twikoo 皮肤
+        const applySkin = () => enhanceArtalkSkin(mount);
+        applySkin();
+        const skinTimer = window.setInterval(() => {
+          applySkin();
+          if (mount.querySelector('.atk-main-editor')) window.clearInterval(skinTimer);
+        }, 100);
+      }
       if (signal.aborted) instance?.destroy?.();
       else Solitude.onPageCleanup(() => instance?.destroy?.());
     } catch {

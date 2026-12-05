@@ -161,6 +161,7 @@ const commentsEnabled =
             {Content && <Content components={components} />}
           </article>
           <Copyright post={post} />
+          <Comments enabled={commentsEnabled} />
           <div class="post-tools-right tw:[#post_&]:flex tw:[#post_&]:items-center tw:[#post_&]:flex-row tw:[#post_&]:justify-between tw:[#post_&]:flex-wrap">
             <div class="tag_share">
               <div class="post-meta__tag-list tw:[.post_#post-info_#post-firstinfo_.meta-firstline_.tag\_share_&]:flex tw:[.post_#post-info_#post-firstinfo_.meta-firstline_.tag\_share_&]:flex-row tw:[.post_#post-info_#post-firstinfo_.meta-firstline_.tag\_share_&]:items-center tw:[#post_.post-tools-right_.tag\_share_&]:flex tw:[#post_.post-tools-right_.tag\_share_&]:flex-wrap tw:[#post_.post-tools-right_.tag\_share_&]:flex-row">
@@ -250,7 +251,6 @@ const commentsEnabled =
               </div>
             </section>
           )}
-          <Comments enabled={commentsEnabled} />
         </div>
         <Aside
           posts={posts}

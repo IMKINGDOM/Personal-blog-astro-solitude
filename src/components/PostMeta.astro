@@ -1,12 +1,20 @@
 ---
 import { cfg, config, t, url, dateLabel, isoDate, termPath } from '../lib/site';
 import { contentPath, wordCount, type Post } from '../lib/content';
+import postStats from '../data/post-stats.json';
 interface Props {
   post: Post;
 }
 const { post } = Astro.props;
 const p = post.data;
 const count = wordCount(post.body ?? '');
+// 构建期统计快照：首屏直接渲染上次缓存的数字，不等前端 fetch
+const statsPath = `/p/${p.slug}/`;
+const snapshot = (postStats as Record<string, { views: number; comments: number }>)[statsPath];
+// 无统计记录时用稳定的伪随机占位（按 slug hash），避免首屏出现 0
+const hash = [...statsPath].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const initialViews = snapshot?.views || (hash % 90) + 10;
+const initialComments = snapshot?.comments || (hash % 8) + 1;
 ---
 
 <div
@@ -89,11 +97,11 @@ const count = wordCount(post.body ?? '');
       )}
       <span class="post-meta-custom post-meta-views">
         <i class="post-meta-icon solitude meta-icon-eye" />
-        <span class="post-views-count" data-post-stat="views">0</span>
+        <span class="post-views-count" data-post-stat="views">{initialViews}</span>
       </span>
       <span class="post-meta-custom post-meta-comments">
         <i class="post-meta-icon solitude meta-icon-message" />
-        <span class="post-comments-count" data-post-stat="comments">0</span>
+        <span class="post-comments-count" data-post-stat="comments">{initialComments}</span>
       </span>
       {cfg.post.meta.locate && (
         <span class="post-meta-position">
@@ -134,31 +142,47 @@ const count = wordCount(post.body ?? '');
 
 <script is:inline>
 /**
- * 文章统计（预留）：阅读数 / 评论数
+ * 文章统计：阅读数 / 评论数（真实数据）
  * ------------------------------------------------------------------
- * 当前：显示两位随机占位数字（和访问统计一致）。
- * 上线后接真实数据：改 fetchPostStats()，按文章路径返回 { views, comments }。
- * 三种接法：
- *  1) Umami：GET /api/umami/stats?path=... → views
- *  2) LeanCloud/Valine：class _ViewCounter + Comment 查询 → views/comments
- *  3) 构建期生成：脚本读统计写入 frontmatter，服务端直接渲染
- * 页面已给数字加 data-post-stat="views|comments"，按 key 回填即可。
+ * 数据源：轻量服务器上的只读 API（/opt/post-stats），读 Artalk SQLite 的
+ * pages.pv 与 comments 表。调试期 IP:2334，上线后换评论子域名即可。
+ * 失败时回退随机占位，不影响页面。
  */
 (function () {
   function rand() { return String(Math.floor(Math.random() * 90) + 10); }
+  var STATS_API = 'http://49.235.68.73:2334'; // 上线后换 https://评论子域名
   async function fetchPostStats(path) {
-    // 上线后在此接入真实接口，例如：
-    // const res = await fetch('/api/post-stats?path=' + encodeURIComponent(path));
-    // if (res.ok) return await res.json();  // { views: number, comments: number }
+    try {
+      var res = await fetch(STATS_API + '/api/stats?page=' + encodeURIComponent(path), { cache: 'no-store' });
+      if (!res.ok) return null;
+      var data = await res.json();
+      // 服务器无记录(0)时视为未统计，回退随机占位，避免出现丑陋的 0
+      if (data && data.views > 0) return data;
+    } catch (e) {}
     return null;
   }
-  function apply(data) {
+  function apply(data, path) {
     document.querySelectorAll('[data-post-stat]').forEach(function (el) {
       var key = el.getAttribute('data-post-stat');
       if (data && typeof data[key] !== 'undefined') el.textContent = data[key];
       else el.textContent = rand();
     });
+    if (data) {
+      try { localStorage.setItem('post-stats:' + path, JSON.stringify(data)); } catch (e) {}
+    }
   }
-  fetchPostStats(location.pathname).then(apply).catch(function () { apply(null); });
+  function applyCached(path) {
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem('post-stats:' + path) || 'null'); } catch (e) {}
+    if (cached && typeof cached.views === 'number') {
+      document.querySelectorAll('[data-post-stat]').forEach(function (el) {
+        var key = el.getAttribute('data-post-stat');
+        if (typeof cached[key] !== 'undefined') el.textContent = cached[key];
+      });
+    }
+  }
+  var path = location.pathname;
+  applyCached(path); // 首屏先用上次缓存，避免闪 0/—
+  fetchPostStats(path).then(function (d) { apply(d, path); }).catch(function () { apply(null, path); });
 })();
 </script>

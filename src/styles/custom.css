@@ -241,7 +241,7 @@ img[src*="logo.svg"] {
 #global_bg::before {
   content: ''; position: absolute; inset: 0;
   background-image: url('/img/rainy-city.webp');
-  background-size: cover; background-position: center; background-repeat: no-repeat;
+  background-size: cover; background-position: center 58%; background-repeat: no-repeat;
   opacity: .32; pointer-events: none;
 }
 #global_bg::after {
@@ -656,4 +656,537 @@ html[data-theme="light"]:not(.no-glass) .equipment-item-content-item-info {
 /* 装备页文字区整体下移 15px */
 #equipment .equipment-item .equipment-item-content-item .equipment-item-content-item-info {
   padding-top: 23px !important; /* 原 8px + 15px */
+}
+
+/* ============ Artalk 评论区：跟随本站主题配色 + 毛玻璃联动 ============
+   Artalk 全靠 --at-color-* 变量着色，这里按本站 token 映射，
+   日夜模式、毛玻璃开关四状态全部对应。 */
+#post-comment {
+  --at-color-font: var(--efu-fontcolor);
+  --at-color-main: var(--efu-theme);
+  --at-color-bg: transparent;
+  --at-color-border: var(--efu-card-border);
+  --at-color-sub: var(--efu-secondtext);
+  --at-color-meta: var(--efu-secondtext);
+  --at-color-grey: var(--efu-secondtext);
+  --at-color-deep: var(--efu-card-bg);
+  --at-color-gradient: var(--efu-theme-op);
+}
+/* 编辑器：透明底 + 主题边框，文字跟随主题 */
+#post-comment .atk-main-editor {
+  background: transparent !important;
+  border-color: var(--efu-card-border) !important;
+  color: var(--efu-fontcolor) !important;
+}
+/* 昵称/邮箱输入框：透明底 + 主题文字（暗夜白、浅色黑） */
+#post-comment .atk-main-editor input {
+  background: transparent !important;
+  color: var(--efu-fontcolor) !important;
+  border-bottom-color: var(--efu-card-border) !important;
+}
+#post-comment .atk-main-editor input::placeholder { color: var(--efu-secondtext) !important; }
+/* 评论输入框本体 */
+#post-comment .atk-textarea-wrap,
+#post-comment .atk-textarea {
+  background: transparent !important;
+  color: var(--efu-fontcolor) !important;
+}
+/* 评论区整体文字 */
+#post-comment .atk-comment,
+#post-comment .atk-content { color: var(--efu-fontcolor) !important; }
+
+/* 开毛玻璃：评论区容器与编辑器加本站玻璃 */
+html:not(.no-glass) #post-comment .atk-main-editor,
+html:not(.no-glass) #post-comment .atk-comment {
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  background: color-mix(in srgb, var(--efu-card-bg) 30%, transparent) !important;
+  border-radius: 12px;
+}
+
+/* ============ Artalk 评论区：跟随本站主题配色 + 毛玻璃联动 ============
+   Artalk 全靠 --at-color-* 变量着色，这里按本站 token 映射，
+   日夜模式、毛玻璃开关四状态全部对应。 */
+#post-comment {
+  --at-color-font: var(--efu-fontcolor);
+  --at-color-main: var(--efu-theme);
+  --at-color-bg: transparent;
+  --at-color-border: var(--efu-card-border);
+  --at-color-sub: var(--efu-secondtext);
+  --at-color-meta: var(--efu-secondtext);
+  --at-color-grey: var(--efu-secondtext);
+  --at-color-deep: var(--efu-card-bg);
+  --at-color-gradient: var(--efu-theme-op);
+}
+/* 编辑器：透明底 + 主题边框，文字跟随主题 */
+#post-comment .atk-main-editor {
+  background: transparent !important;
+  border-color: var(--efu-card-border) !important;
+  color: var(--efu-fontcolor) !important;
+}
+/* 昵称/邮箱输入框：透明底 + 主题文字（暗夜白、浅色黑） */
+#post-comment .atk-main-editor input {
+  background: transparent !important;
+  color: var(--efu-fontcolor) !important;
+  border-bottom-color: var(--efu-card-border) !important;
+}
+#post-comment .atk-main-editor input::placeholder { color: var(--efu-secondtext) !important; }
+/* 评论输入框本体 */
+#post-comment .atk-textarea-wrap,
+#post-comment .atk-textarea {
+  background: transparent !important;
+  color: var(--efu-fontcolor) !important;
+}
+/* 评论区整体文字 */
+#post-comment .atk-comment,
+#post-comment .atk-content { color: var(--efu-fontcolor) !important; }
+
+/* 开毛玻璃：评论区容器与编辑器加本站玻璃 */
+html:not(.no-glass) #post-comment .atk-main-editor,
+html:not(.no-glass) #post-comment .atk-comment {
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  background: color-mix(in srgb, var(--efu-card-bg) 30%, transparent) !important;
+  border-radius: 12px;
+}
+
+
+/* ============ 文章头部动态背景（照搬 Anzhiyu：封面高斯模糊 + 4 层波浪） ============ */
+#page-header.post-bg { overflow: hidden; }
+
+/* 封面高斯模糊层：放大旋转避免模糊露边 */
+#post-top-cover {
+  position: absolute; inset: 0; z-index: 0;
+  overflow: hidden; pointer-events: none;
+  filter: blur(3px); /* 只模糊，星轨保持本色 */
+  opacity: .55; /* 本色 + 低透明，底层 galaxy 透出 */
+  transform: none; /* 不放大，完整星轨构图 */
+  background-size: cover; background-position: center 58%; background-repeat: no-repeat;
+}
+/* 无遮罩：星轨图保持本色；标题可读性靠文字投影解决 */
+#post-top-cover::after { display: none; }
+/* 标题与元信息加投影，保证在星轨本色上清晰 */
+#page-header.post-bg #post-info { text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 3px rgba(0,0,0,.9); }
+
+/* 4 层波浪：定位在 header 底部，颜色跟随主题/日夜间切换 */
+.main-hero-waves-area.waves-area {
+  position: absolute; bottom: -11px; left: 0; right: 0;
+  height: 70px; z-index: 5; pointer-events: none;
+}
+.waves-svg { width: 100%; height: 60px; display: block; }
+.waves-svg .parallax use { animation: move-forever 7s cubic-bezier(.55,.5,.45,.5) -2s infinite; }
+.waves-svg .parallax use:nth-child(1) { animation-duration: 7s;  animation-delay: -2s; fill: color-mix(in srgb, var(--efu-card-bg) 74%, transparent); }
+.waves-svg .parallax use:nth-child(2) { animation-duration: 10s; animation-delay: -3s; fill: color-mix(in srgb, var(--efu-card-bg) 51%, transparent); }
+.waves-svg .parallax use:nth-child(3) { animation-duration: 13s; animation-delay: -4s; fill: color-mix(in srgb, var(--efu-card-bg) 21%, transparent); }
+.waves-svg .parallax use:nth-child(4) { animation-duration: 20s; animation-delay: -5s; fill: var(--efu-card-bg); }
+@keyframes move-forever {
+  0% { transform: translate3d(-90px, 0, 0); }
+  100% { transform: translate3d(85px, 0, 0); }
+}
+/* header 内容（标题/元信息）浮在模糊层之上 */
+#page-header.post-bg > :not(#post-top-cover):not(.waves-area) { z-index: 10; }
+
+/* ============ 文章页卡片 50% 透明，透出背后星空/背景 ============ */
+/* 主栏：版权卡、分页、相关文章等 */
+#post .post-copyright,
+#post #pagination,
+#post .related-posts,
+#post .post-tools-right .tag_share > * {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border-radius: 12px;
+}
+/* 侧栏卡片 */
+#aside-content .card-widget {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+}
+
+/* ============ 文章页卡片 50% 透明，透出背后星空/背景 ============ */
+/* 主栏：版权卡、分页、相关文章等 */
+#post .post-copyright,
+#post #pagination,
+#post .related-posts,
+#post .post-tools-right .tag_share > * {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border-radius: 12px;
+}
+/* 侧栏卡片 */
+#aside-content .card-widget {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+}
+
+/* ============ 文章页观感协同（12:57 批次） ============ */
+/* 1. 评论区头部「N 条评论」文字：暗夜白色 */
+html[data-theme="dark"] #post-comment .comment-head,
+html[data-theme="dark"] #post-comment .comment-head .count,
+html[data-theme="dark"] #post-comment .comment-head .count * {
+  color: var(--efu-white) !important;
+}
+
+/* 2. 文章主体卡片 50% 透明，透出星空 */
+.post #post .post-content > :is(blockquote, pre, .note, .card, .tabs, .fold, .details),
+.post-content :is(blockquote, .note, .callout, .tabs, .fold) {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border-radius: 10px;
+}
+/* 文章内引用块（blockquote）默认实底也处理 */
+.post-content blockquote { background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important; }
+
+/* 3. Artalk 蓝色元素统一为主题色（暗夜黄），覆盖默认蓝 */
+#post-comment .atk-main-editor .atk-btn,
+#post-comment .atk-btn-primary,
+#post-comment .atk-copyright a,
+#post-comment .atk-name a,
+#post-comment a {
+  color: var(--at-color-main, var(--efu-theme)) !important;
+}
+#post-comment .atk-btn-primary,
+#post-comment .atk-main-editor .atk-send-btn,
+#post-comment button.atk-btn:not(.atk-cancel) {
+  background: var(--at-color-main, var(--efu-theme)) !important;
+  border-color: var(--at-color-main, var(--efu-theme)) !important;
+  color: var(--efu-white) !important;
+}
+
+/* ============ 文章页观感协同（12:57 批次） ============ */
+/* 1. 评论区头部「N 条评论」文字：暗夜白色 */
+html[data-theme="dark"] #post-comment .comment-head,
+html[data-theme="dark"] #post-comment .comment-head .count,
+html[data-theme="dark"] #post-comment .comment-head .count * {
+  color: var(--efu-white) !important;
+}
+
+/* 2. 文章主体卡片 50% 透明，透出星空 */
+.post #post .post-content > :is(blockquote, pre, .note, .card, .tabs, .fold, .details),
+.post-content :is(blockquote, .note, .callout, .tabs, .fold) {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border-radius: 10px;
+}
+/* 文章内引用块（blockquote）默认实底也处理 */
+.post-content blockquote { background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important; }
+
+/* 3. Artalk 蓝色元素统一为主题色（暗夜黄），覆盖默认蓝 */
+#post-comment .atk-main-editor .atk-btn,
+#post-comment .atk-btn-primary,
+#post-comment .atk-copyright a,
+#post-comment .atk-name a,
+#post-comment a {
+  color: var(--at-color-main, var(--efu-theme)) !important;
+}
+#post-comment .atk-btn-primary,
+#post-comment .atk-main-editor .atk-send-btn,
+#post-comment button.atk-btn:not(.atk-cancel) {
+  background: var(--at-color-main, var(--efu-theme)) !important;
+  border-color: var(--at-color-main, var(--efu-theme)) !important;
+  color: var(--efu-white) !important;
+}
+
+/* Artalk 蓝色精准覆盖（实测默认蓝 rgb(0,131,255)）：暗夜统一为主题黄 */
+#post-comment .atk-send-btn {
+  background: var(--at-color-main, var(--efu-theme)) !important;
+  border-color: var(--at-color-main, var(--efu-theme)) !important;
+  color: var(--efu-white) !important;
+}
+#post-comment .atk-nick,
+#post-comment .atk-text,
+#post-comment .atk-copyright a,
+#post-comment .atk-hide.atk-on,
+#post-comment a[href*="artalk"] {
+  color: var(--at-color-main, var(--efu-theme)) !important;
+}
+
+/* Artalk 蓝色精准覆盖（实测默认蓝 rgb(0,131,255)）：暗夜统一为主题黄 */
+#post-comment .atk-send-btn {
+  background: var(--at-color-main, var(--efu-theme)) !important;
+  border-color: var(--at-color-main, var(--efu-theme)) !important;
+  color: var(--efu-white) !important;
+}
+#post-comment .atk-nick,
+#post-comment .atk-text,
+#post-comment .atk-copyright a,
+#post-comment .atk-hide.atk-on,
+#post-comment a[href*="artalk"] {
+  color: var(--at-color-main, var(--efu-theme)) !important;
+}
+
+/* 强制覆盖 Artalk 默认蓝变量（它在内层重设 --at-color-main:#0083ff） */
+#post-comment,
+#post-comment * {
+  --at-color-main: var(--efu-theme) !important;
+}
+
+/* 强制覆盖 Artalk 默认蓝变量（它在内层重设 --at-color-main:#0083ff） */
+#post-comment,
+#post-comment * {
+  --at-color-main: var(--efu-theme) !important;
+}
+
+/* 「N 条评论」文字保持白色，不跟随主题黄 */
+#post-comment .atk-text { color: var(--efu-white) !important; }
+
+/* 「N 条评论」文字保持白色，不跟随主题黄 */
+#post-comment .atk-text { color: var(--efu-white) !important; }
+
+/* 文章页隐藏 header 的主题色取色层（::before 纯黄 rgb(255,200,72)），
+   它会透过半透明星轨图把整个横幅染成棕黄。星轨+galaxy 星空已是背景，不需要它。 */
+#page-header.post-bg::before { display: none !important; }
+
+/* 文章页隐藏 header 的主题色取色层（::before 纯黄 rgb(255,200,72)），
+   它会透过半透明星轨图把整个横幅染成棕黄。星轨+galaxy 星空已是背景，不需要它。 */
+#page-header.post-bg::before { display: none !important; }
+
+/* 元信息胶囊与原创/随笔标签 hover：仅暗夜模式生效（浅色恢复主题原生逻辑）。
+   暗夜：椭圆底透明度 0.2→0.34、字恒白、平滑过渡，无白底黄字。 */
+html[data-theme="dark"] .post #post-info #post-meta .meta-secondline > span:not(.post-meta-separator):hover,
+html[data-theme="dark"] .post #post-info #post-meta .meta-secondline > a.post-meta-pv:hover {
+  background: rgba(255, 255, 255, .34) !important;
+  color: var(--efu-white) !important;
+}
+html[data-theme="dark"] .post #post-info #post-meta .meta-secondline > span:not(.post-meta-separator):hover a,
+html[data-theme="dark"] .post #post-info #post-meta .meta-secondline > a.post-meta-pv:hover a {
+  color: var(--efu-white) !important;
+}
+html[data-theme="dark"] .post #post-info #post-firstinfo .meta-firstline .post-meta-original,
+html[data-theme="dark"] .post #post-info #post-firstinfo .meta-firstline span.post-meta-categories {
+  transition: background-color .25s ease !important;
+}
+html[data-theme="dark"] .post #post-info #post-firstinfo .meta-firstline .post-meta-original:hover,
+html[data-theme="dark"] .post #post-info #post-firstinfo .meta-firstline span.post-meta-categories:hover {
+  background: rgba(255, 255, 255, .34) !important;
+}
+html[data-theme="dark"] .post #post-info #post-firstinfo .meta-firstline .post-meta-original:hover,
+html[data-theme="dark"] .post #post-info #post-firstinfo .meta-firstline span.post-meta-categories:hover a.post-meta-categories {
+  color: var(--efu-white) !important;
+}
+
+/* 导航点击修复：#post-info 整体不拦截指针，仅内部可交互元素恢复（日夜通用） */
+#page-header.post-bg #post-info { pointer-events: none; }
+#page-header.post-bg #post-info a,
+#page-header.post-bg #post-info button,
+#page-header.post-bg #post-info [role="button"],
+.post #post-info #post-meta .meta-secondline > span { pointer-events: auto !important; }
+
+/* 修复文章页导航被侧栏卡片（天气/日历等 z-index:100）盖住：
+   导航必须在所有页面内容之上，统一提到 999（低于 rightside 控件 1000+）。 */
+#page-header #nav,
+#nav { z-index: 999 !important; }
+
+/* 修复文章页导航被侧栏卡片（天气/日历等 z-index:100）盖住：
+   导航必须在所有页面内容之上，统一提到 999（低于 rightside 控件 1000+）。 */
+#page-header #nav,
+#nav { z-index: 999 !important; }
+
+/* 浅色模式：横幅去掉模糊与遮罩、全实显示封面本色，清爽干净（暗夜保持模糊半透明） */
+html[data-theme="light"] #post-top-cover {
+  filter: none !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] #page-header.post-bg #post-info {
+  text-shadow: none !important;
+  color: #fff !important;
+}
+html[data-theme="light"] #page-header.post-bg #post-info a,
+html[data-theme="light"] #page-header.post-bg #post-info span { color: #fff !important; }
+
+/* 浅色模式：横幅去掉模糊与遮罩、全实显示封面本色，清爽干净（暗夜保持模糊半透明） */
+html[data-theme="light"] #post-top-cover {
+  filter: none !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] #page-header.post-bg #post-info {
+  text-shadow: none !important;
+  color: #fff !important;
+}
+html[data-theme="light"] #page-header.post-bg #post-info a,
+html[data-theme="light"] #page-header.post-bg #post-info span { color: #fff !important; }
+
+/* logo 下拉菜单项：暗夜模式默认白、hover 变主题黄 */
+html[data-theme="dark"] .back-menu-item .back-menu-item-text {
+  color: var(--efu-white) !important;
+}
+html[data-theme="dark"] .back-menu-item:hover .back-menu-item-text {
+  color: var(--efu-theme) !important;
+}
+
+/* logo 下拉菜单项：暗夜模式默认白、hover 变主题黄 */
+html[data-theme="dark"] .back-menu-item .back-menu-item-text {
+  color: var(--efu-white) !important;
+}
+html[data-theme="dark"] .back-menu-item:hover .back-menu-item-text {
+  color: var(--efu-theme) !important;
+}
+
+/* ============ Artalk 评论区版式：仿 Twikoo（文本框在上，输入框+发送横排在下） ============ */
+#post-comment .atk-main-editor {
+  display: grid !important;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+#post-comment .atk-textarea-wrap { grid-column: 1 / -1; }
+#post-comment .atk-header { grid-column: 1; flex-wrap: wrap; }
+#post-comment .atk-bottom { grid-column: 2; align-self: end; }
+/* 文本框加大、圆角，贴近参考站观感 */
+#post-comment .atk-textarea {
+  min-height: 130px !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+}
+/* 三个输入框圆角胶囊 */
+#post-comment .atk-header input {
+  border-radius: 20px !important;
+  padding: 6px 14px !important;
+}
+
+/* ============ Artalk 评论区版式：仿 Twikoo（文本框在上，输入框+发送横排在下） ============ */
+#post-comment .atk-main-editor {
+  display: grid !important;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+#post-comment .atk-textarea-wrap { grid-column: 1 / -1; }
+#post-comment .atk-header { grid-column: 1; flex-wrap: wrap; }
+#post-comment .atk-bottom { grid-column: 2; align-self: end; }
+/* 文本框加大、圆角，贴近参考站观感 */
+#post-comment .atk-textarea {
+  min-height: 130px !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+}
+/* 三个输入框圆角胶囊 */
+#post-comment .atk-header input {
+  border-radius: 20px !important;
+  padding: 6px 14px !important;
+}
+
+/* Grid 顺序：文本框优先占首行，输入框与发送按钮次行 */
+#post-comment .atk-textarea-wrap { order: -1 !important; }
+#post-comment .atk-header { order: 0 !important; }
+#post-comment .atk-bottom { order: 1 !important; }
+
+/* Grid 顺序：文本框优先占首行，输入框与发送按钮次行 */
+#post-comment .atk-textarea-wrap { order: -1 !important; }
+#post-comment .atk-header { order: 0 !important; }
+#post-comment .atk-bottom { order: 1 !important; }
+
+/* ============ Artalk 仿 Twikoo 输入区皮肤 ============ */
+#post-comment .atk-header input {
+  padding-left: 62px !important; /* 给 ::before 标签留位置 */
+  position: relative;
+}
+/* 标签「昵称/邮箱/网址」 */
+#post-comment .atk-header input[data-label]::before {
+  content: attr(data-label);
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--efu-fontcolor);
+  font-weight: 700;
+  font-size: 14px;
+  pointer-events: none;
+}
+/* 字数统计 N/500，贴文本框右下 */
+#post-comment .atk-char-count {
+  position: absolute; right: 16px; bottom: 14px;
+  color: var(--efu-secondtext);
+  font-size: 12px;
+  pointer-events: none;
+}
+#post-comment .atk-textarea-wrap { position: relative; }
+/* 发送按钮：未填时灰色（Artalk 默认已有，统一圆角） */
+#post-comment .atk-send-btn {
+  border-radius: 20px !important;
+  min-width: 88px;
+  height: 40px;
+}
+
+/* ============ Artalk 仿 Twikoo 输入区皮肤 ============ */
+#post-comment .atk-header input {
+  padding-left: 62px !important; /* 给 ::before 标签留位置 */
+  position: relative;
+}
+/* 标签「昵称/邮箱/网址」 */
+#post-comment .atk-header input[data-label]::before {
+  content: attr(data-label);
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--efu-fontcolor);
+  font-weight: 700;
+  font-size: 14px;
+  pointer-events: none;
+}
+/* 字数统计 N/500，贴文本框右下 */
+#post-comment .atk-char-count {
+  position: absolute; right: 16px; bottom: 14px;
+  color: var(--efu-secondtext);
+  font-size: 12px;
+  pointer-events: none;
+}
+#post-comment .atk-textarea-wrap { position: relative; }
+/* 发送按钮：未填时灰色（Artalk 默认已有，统一圆角） */
+#post-comment .atk-send-btn {
+  border-radius: 20px !important;
+  min-width: 88px;
+  height: 40px;
+}
+
+/* 输入框 wrapper：承载加粗标签，参考站「昵称 必填」同框效果 */
+#post-comment .atk-field-wrap {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--efu-card-border);
+  border-radius: 20px;
+  background: transparent;
+  min-width: 0;
+}
+#post-comment .atk-field-wrap::before {
+  content: attr(data-label);
+  flex: 0 0 auto;
+  padding: 0 4px 0 14px;
+  color: var(--efu-fontcolor);
+  font-weight: 700;
+  font-size: 14px;
+  pointer-events: none;
+}
+#post-comment .atk-field-wrap input {
+  flex: 1 1 auto;
+  width: 100% !important;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  padding-left: 4px !important;
+}
+
+/* 输入框 wrapper：承载加粗标签，参考站「昵称 必填」同框效果 */
+#post-comment .atk-field-wrap {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--efu-card-border);
+  border-radius: 20px;
+  background: transparent;
+  min-width: 0;
+}
+#post-comment .atk-field-wrap::before {
+  content: attr(data-label);
+  flex: 0 0 auto;
+  padding: 0 4px 0 14px;
+  color: var(--efu-fontcolor);
+  font-weight: 700;
+  font-size: 14px;
+  pointer-events: none;
+}
+#post-comment .atk-field-wrap input {
+  flex: 1 1 auto;
+  width: 100% !important;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  padding-left: 4px !important;
 }

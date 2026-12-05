@@ -218,19 +218,21 @@ const cover =
   </nav>
   {cover && post && (
     <>
-      <div class="post-cover-aside tw:[.post_&]:absolute tw:[.post_&]:block tw:[.post_&]:overflow-hidden">
-        <a
-          class="post-cover-aside-link fancybox tw:[.post_.post-cover-aside_&]:block"
-          href={url(cover)}
-        >
-          <img
-            id="post-cover"
-            class="post-cover-aside-img nolazyload tw:[.post_.post-cover-aside_&]:block tw:[.post_.post-cover-aside_&]:object-cover"
-            src={url(cover)}
-            alt={post.data.title}
-          />
-        </a>
-      </div>
+      {/* 文章头部动态背景：主题背景图高斯模糊层 + 底部 4 层波浪（照搬 Anzhiyu 效果） */}
+      <div id="post-top-cover" aria-hidden="true" style={`background-image:url('${url(cover)}')`}></div>
+      <section class="main-hero-waves-area waves-area" aria-hidden="true">
+        <svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+          <defs>
+            <path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z" />
+          </defs>
+          <g class="parallax">
+            <use href="#gentle-wave" x="48" y="0" />
+            <use href="#gentle-wave" x="48" y="3" />
+            <use href="#gentle-wave" x="48" y="5" />
+            <use href="#gentle-wave" x="48" y="7" />
+          </g>
+        </svg>
+      </section>
       <PostMeta post={post} />
     </>
   )}

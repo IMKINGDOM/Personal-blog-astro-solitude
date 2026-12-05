@@ -132,7 +132,19 @@ export default defineSolitudeConfig({
       },
     },
     capsule: { enable: false, id: '7298728834454061071', type: 'playlist', server: 'qishui' },
-    // See docs/integrations.md to configure a playlist or enable comments.
+    // 评论：Artalk 自建后端（轻量服务器），调试期用 IP:2333，上线后换评论子域名
+    comment: { use: 'artalk', lazyload: true },
+    artalk: {
+      server: 'http://49.235.68.73:2333',
+      site: 'STEP 跬步',
+      option: {
+        placeholder: '山高路远，下一次再见已不知何时，留下些文字吧，不要让此地荒芜 (つ﹏⊂)',
+      },
+    },
+    cdn: {
+      artalk: 'https://cdn.jsdelivr.net/npm/artalk@2.10.1/dist/Artalk.js',
+      artalk_css: 'https://cdn.jsdelivr.net/npm/artalk@2.10.1/dist/Artalk.css',
+    },
     post: {
       meta: { locate: false },
       covercolor: { enable: true, mode: 'local' },

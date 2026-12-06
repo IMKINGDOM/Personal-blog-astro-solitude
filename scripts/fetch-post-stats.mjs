@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const postsDir = join(root, 'src/content/posts');
-const API = 'http://49.235.68.73:2334/api/stats'; // 上线后换评论子域名
+const API = 'https://api.step-forward.cn/stats/api/stats'; // 自建 HTTPS 反代，构建期也能拉到真实快照
 const OUT = join(root, 'src/data/post-stats.json');
 
 const files = (await readdir(postsDir)).filter((f) => /\.mdx?$/.test(f));

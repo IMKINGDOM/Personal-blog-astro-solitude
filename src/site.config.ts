@@ -141,6 +141,7 @@ export default defineSolitudeConfig({
       site: 'STEP 跬步',
       option: {
         placeholder: '山高路远，下一次再见已不知何时，留下些文字吧，不要让此地荒芜 (つ﹏⊂)',
+        noComment: '授人玫瑰，手有余香',
       },
     },
     cdn: {

@@ -1,7 +1,7 @@
 ---
-// 音源：网易云歌单 492312774，经 Meting 公共接口读取
+// 音源：网易云歌单 492312774，经自建云端接口读取（带会员凭证，全员可听全曲，全站 HTTPS）
 const PLAYLIST_ID = '492312774';
-const API = 'https://api.injahow.cn/meting/';
+const API = 'https://api.step-forward.cn/meting';
 // 兜底音源：接口限流时仍可播放（自有 GitHub 仓库，不受第三方配额影响）
 const FALLBACK_BASE = 'https://cdn.jsdelivr.net/gh/IMKINGDOM/Music-Storage@main/';
 const FALLBACK_TRACKS = [
@@ -167,7 +167,6 @@ const FALLBACK_TRACKS = [
   }
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
-  var LOCAL_PROXY = 'http://127.0.0.1:3100/meting/?server=netease&type=playlist&id=' + PLAYLIST_ID;
 
   function fetchPlaylist(url) {
     return fetch(url)
@@ -179,9 +178,8 @@ const FALLBACK_TRACKS = [
       });
   }
 
-  // 优先级：本地代理（带会员 Cookie）→ 公共接口 → 缓存 → 自有兜底
-  fetchPlaylist(LOCAL_PROXY)
-    .catch(function () { return fetchPlaylist(API + '?server=netease&type=playlist&id=' + PLAYLIST_ID); })
+  // 优先级：自建云端接口（全员全曲，HTTPS）→ 缓存 → 自有兜底
+  fetchPlaylist(API + '?server=netease&type=playlist&id=' + PLAYLIST_ID)
     .then(start)
     .catch(function () {
       if (cached && Array.isArray(cached.data)) start(cached.data);

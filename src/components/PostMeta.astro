@@ -150,7 +150,7 @@ const initialComments = snapshot?.comments || (hash % 8) + 1;
  */
 (function () {
   function rand() { return String(Math.floor(Math.random() * 90) + 10); }
-  var STATS_API = 'http://49.235.68.73:2334'; // 上线后换 https://评论子域名
+  var STATS_API = 'https://api.step-forward.cn/stats'; // 自建HTTPS反代，无混合内容警告
   async function fetchPostStats(path) {
     try {
       var res = await fetch(STATS_API + '/api/stats?page=' + encodeURIComponent(path), { cache: 'no-store' });

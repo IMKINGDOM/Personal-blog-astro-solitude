@@ -135,10 +135,10 @@ export default defineSolitudeConfig({
       },
     },
     capsule: { enable: false, id: '7298728834454061071', type: 'playlist', server: 'qishui' },
-    // 评论：Artalk 自建后端（轻量服务器），调试期用 IP:2333，上线后换评论子域名
+    // 评论：Artalk 自建后端，经 api.step-forward.cn/artalk 的 HTTPS 反代访问（全员可用，无混合内容警告）
     comment: { use: 'artalk', lazyload: true },
     artalk: {
-      server: 'http://49.235.68.73:2333',
+      server: 'https://api.step-forward.cn/artalk',
       site: 'STEP 跬步',
       option: {
         placeholder: '山高路远，下一次再见已不知何时，留下些文字吧，不要让此地荒芜 (つ﹏⊂)',

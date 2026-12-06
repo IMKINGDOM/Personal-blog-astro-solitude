@@ -168,8 +168,10 @@
 
 #footer-bar .footer-bar-left .beian-group .beian-icon {
   height: 14px;
-  min-width: 13px;
+  width: auto;
   min-height: 14px;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 #footer-bar .footer-bar-left .beian-group .footer-bar-link {
@@ -200,8 +202,10 @@
 }
 #footer-bar .footer-bar-center .beian-icon {
   height: 14px;
-  min-width: 13px;
+  width: auto;
   min-height: 14px;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 @media screen and (max-width: 768px) {
   #footer-bar .footer-bar-center {

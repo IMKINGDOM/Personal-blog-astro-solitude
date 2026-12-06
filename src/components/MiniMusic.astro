@@ -149,11 +149,27 @@ const FALLBACK_TRACKS = [
   document.getElementById('mm-prev').addEventListener('click', function (e) { e.stopPropagation(); load(pos - 1); });
 
   // 拉取网易云歌单（带本地缓存，零额外请求）
-  var CACHE_KEY = 'step-netease-playlist-' + PLAYLIST_ID;
+  // v2：旧缓存可能含 http:// 图片/音频，会触发浏览器"不安全"警告，升级键名使其失效
+  var CACHE_KEY = 'step-netease-playlist-v2-' + PLAYLIST_ID;
   var CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+  try { localStorage.removeItem('step-netease-playlist-' + PLAYLIST_ID); } catch (e) {}
+  // 兜底：任何来源的链接都强制 HTTPS，杜绝混合内容
+  function toHttps(u) { return typeof u === 'string' ? u.replace(/^http:\/\//i, 'https://') : ''; }
+  function normalize(data) {
+    return data.map(function (t) {
+      return {
+        id: t.id,
+        name: t.name,
+        artist: t.artist,
+        url: toHttps(t.url),
+        pic: toHttps(t.pic),
+        lrc: toHttps(t.lrc)
+      };
+    });
+  }
   function start(data) {
     if (!Array.isArray(data) || !data.length) throw new Error('empty playlist');
-    tracks = data.filter(function (t) { return t && t.url && t.name; });
+    tracks = normalize(data.filter(function (t) { return t && t.url && t.name; }));
     if (!tracks.length) throw new Error('no playable tracks');
     shuffle();
     load(0, false); // 默认不自动播放
@@ -173,8 +189,9 @@ const FALLBACK_TRACKS = [
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function (data) {
         if (!Array.isArray(data) || !data.length) throw new Error('bad response');
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data: data })); } catch (e) {}
-        return data;
+        var safe = normalize(data);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data: safe })); } catch (e) {}
+        return safe;
       });
   }
 

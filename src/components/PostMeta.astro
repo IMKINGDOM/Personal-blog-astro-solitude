@@ -8,13 +8,12 @@ interface Props {
 const { post } = Astro.props;
 const p = post.data;
 const count = wordCount(post.body ?? '');
-// 构建期统计快照：首屏直接渲染上次缓存的数字，不等前端 fetch
+// 构建期统计快照：首屏直接渲染上次缓存的真实数字，不等前端 fetch
 const statsPath = `/p/${p.slug}/`;
 const snapshot = (postStats as Record<string, { views: number; comments: number }>)[statsPath];
-// 无统计记录时用稳定的伪随机占位（按 slug hash），避免首屏出现 0
-const hash = [...statsPath].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-const initialViews = snapshot?.views || (hash % 90) + 10;
-const initialComments = snapshot?.comments || (hash % 8) + 1;
+// 无快照时显示占位符，绝不用伪随机数冒充真实统计
+const initialViews = snapshot ? snapshot.views : '—';
+const initialComments = snapshot ? snapshot.comments : '—';
 ---
 
 <div
@@ -140,49 +139,40 @@ const initialComments = snapshot?.comments || (hash % 8) + 1;
 </div>
 <div class="post-radius-bottom" />
 
-<script is:inline>
+<script is:inline define:vars={{ STATS_PATH: statsPath }}>
 /**
- * 文章统计：阅读数 / 评论数（真实数据）
+ * 文章统计：阅读数 / 评论数（真实数据，来源 Artalk）
  * ------------------------------------------------------------------
- * 数据源：轻量服务器上的只读 API（/opt/post-stats），读 Artalk SQLite 的
- * pages.pv 与 comments 表。调试期 IP:2334，上线后换评论子域名即可。
- * 失败时回退随机占位，不影响页面。
+ * 数据源：轻量服务器只读 API，读 Artalk SQLite 的 pages.pv 与 comments 表。
+ * 接口不可用时保留构建期快照或占位符，绝不用随机数冒充真实统计。
  */
 (function () {
-  function rand() { return String(Math.floor(Math.random() * 90) + 10); }
-  var STATS_API = 'https://api.step-forward.cn/stats'; // 自建HTTPS反代，无混合内容警告
-  async function fetchPostStats(path) {
-    try {
-      var res = await fetch(STATS_API + '/api/stats?page=' + encodeURIComponent(path), { cache: 'no-store' });
-      if (!res.ok) return null;
-      var data = await res.json();
-      // 服务器无记录(0)时视为未统计，回退随机占位，避免出现丑陋的 0
-      if (data && data.views > 0) return data;
-    } catch (e) {}
-    return null;
-  }
-  function apply(data, path) {
+  var STATS_API = 'https://api.step-forward.cn/stats'; // 自建 HTTPS 反代，无混合内容警告
+  var CACHE_KEY = 'post-stats:v2:' + STATS_PATH;
+  // 清理旧版会写入随机数的缓存键，避免刷新后仍显示假数字
+  try { localStorage.removeItem('post-stats:' + STATS_PATH); } catch (e) {}
+
+  function apply(data) {
+    if (!data) return;
     document.querySelectorAll('[data-post-stat]').forEach(function (el) {
       var key = el.getAttribute('data-post-stat');
-      if (data && typeof data[key] !== 'undefined') el.textContent = data[key];
-      else el.textContent = rand();
+      if (typeof data[key] !== 'undefined') el.textContent = data[key];
     });
-    if (data) {
-      try { localStorage.setItem('post-stats:' + path, JSON.stringify(data)); } catch (e) {}
-    }
   }
-  function applyCached(path) {
+  function applyCached() {
     var cached = null;
-    try { cached = JSON.parse(localStorage.getItem('post-stats:' + path) || 'null'); } catch (e) {}
-    if (cached && typeof cached.views === 'number') {
-      document.querySelectorAll('[data-post-stat]').forEach(function (el) {
-        var key = el.getAttribute('data-post-stat');
-        if (typeof cached[key] !== 'undefined') el.textContent = cached[key];
-      });
-    }
+    try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
+    if (cached && typeof cached.views === 'number') apply(cached);
   }
-  var path = location.pathname;
-  applyCached(path); // 首屏先用上次缓存，避免闪 0/—
-  fetchPostStats(path).then(function (d) { apply(d, path); }).catch(function () { apply(null, path); });
+
+  applyCached(); // 首屏先用上次真实缓存，避免闪占位符
+  fetch(STATS_API + '/api/stats?page=' + encodeURIComponent(location.pathname), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data || typeof data.views !== 'number') return;
+      apply(data);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+    })
+    .catch(function () {});
 })();
 </script>

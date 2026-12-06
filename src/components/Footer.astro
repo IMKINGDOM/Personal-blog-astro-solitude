@@ -114,15 +114,6 @@ const start = new Date(cfg.aside.siteinfo.runtime).getFullYear();
           </a>
         </div>
         <div class="beian-group tw:[#footer-bar_.footer-bar-left_&]:flex tw:[#footer-bar_.footer-bar-left_&]:flex-wrap">
-          {f.beian.map((l) => (
-            <a
-              class="footer-bar-link tw:[#footer-bar_.footer-bar-left_.beian-group_&]:flex tw:[#footer-bar_.footer-bar-left_.beian-group_&]:items-center tw:[#footer-bar_&]:whitespace-nowrap tw:[#footer-bar_&]:flex tw:[#footer-bar_&]:items-center"
-              href={l.url}
-            >
-              {l.icon && <img class="beian-icon" src={url(l.icon)} alt="" />}
-              <span class="beian-name">{l.name}</span>
-            </a>
-          ))}
           <span class="footer-powered tw:[#footer-bar_&]:whitespace-nowrap">Powered by&nbsp;
             <a
               class="footer-bar-link tw:[#footer-bar_&]:inline-flex tw:[#footer-bar_&]:items-center"
@@ -145,6 +136,19 @@ const start = new Date(cfg.aside.siteinfo.runtime).getFullYear();
             </a>
           </span>
         </div>
+      </div>
+      <div class="footer-bar-center tw:[#footer-bar_&]:flex tw:[#footer-bar_&]:flex-col tw:[#footer-bar_&]:items-center tw:[#footer-bar_&]:justify-center">
+        {f.beian.map((l) => (
+          <a
+            class="footer-bar-link beian-center-link tw:[#footer-bar_&]:whitespace-nowrap tw:[#footer-bar_&]:flex tw:[#footer-bar_&]:items-center"
+            href={l.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {l.icon && <img class="beian-icon" src={url(l.icon)} alt="" />}
+            <span class="beian-name">{l.name}</span>
+          </a>
+        ))}
       </div>
       <div class="footer-bar-right tw:[#footer-bar_&]:flex tw:[#footer-bar_&]:flex-col tw:[#footer-bar_&]:items-end tw:[#footer-bar_&]:gap-2">
         <div class="footer-bar-right-links tw:[#footer-bar_&]:flex tw:[#footer-bar_&]:flex-row tw:[#footer-bar_&]:flex-wrap tw:[#footer-bar_&]:items-center tw:[#footer-bar_&]:justify-end">

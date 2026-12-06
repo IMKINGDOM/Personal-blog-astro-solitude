@@ -117,6 +117,7 @@ export default defineSolitudeConfig({
         { name: '反馈', url: '#' },
         { name: '声明', url: '/statement/' },
       ],
+      beian: [{ name: '苏ICP备2026094195号', url: 'https://beian.miit.gov.cn/' }],
       group: {
         探索: [
           { name: '文章', url: '/archives/' },

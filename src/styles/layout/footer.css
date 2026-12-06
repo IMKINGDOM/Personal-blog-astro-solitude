@@ -181,6 +181,36 @@
   gap: 4px;
 }
 
+/* 页脚中间栏：ICP 备案号居中显示，左右分别与版权、订阅留言保持留白 */
+#footer-bar .footer-bar-center {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#footer-bar .footer-bar-center .beian-center-link {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--efu-secondtext);
+  padding: 0;
+  margin: 0;
+  gap: 4px;
+}
+#footer-bar .footer-bar-center .beian-center-link:hover {
+  background: 0 0;
+  color: var(--efu-main);
+}
+#footer-bar .footer-bar-center .beian-icon {
+  height: 14px;
+  min-width: 13px;
+  min-height: 14px;
+}
+@media screen and (max-width: 768px) {
+  #footer-bar .footer-bar-center {
+    flex: 1 1 100%;
+    order: 3;
+    margin-top: 6px;
+  }
+}
+
 #footer-bar .footer-bar-link {
   margin: 0 4px;
   color: var(--efu-fontcolor);

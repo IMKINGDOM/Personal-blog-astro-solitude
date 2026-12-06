@@ -1,5 +1,5 @@
 ---
-title: Blog更新日志
+title: 更新日志
 slug: changelog
 type: page
 description: STEP 跬步博客的更新日志，记录每一次功能与视觉的调整。

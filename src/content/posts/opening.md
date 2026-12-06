@@ -6,8 +6,9 @@ description: 借助 Agent 不断摸索而创建的个人博客网站，今天起
 categories:
 - 随笔
 tags:
+- 'STEP 跬步'
+- 随笔
 - 原创
-- 观省
 cover: /img/demo/about/cover-blog-opening.jpg
 ---
 

@@ -72,6 +72,44 @@ const monthLabel = `${year}年${month + 1}月`;
 /* 机器人浮现框：document 级事件委托 + 换页重绑，确保任何含「发布记录」卡的页面都生效 */
 (function () {
   var timer = null;
+
+  // 2026-12-06：浮框底按主题/毛玻璃状态强制为不透明或玻璃态。
+  // 用 inline style（最高优先级）绕开主题 scoped 样式的 !important 与全局过渡。
+  function syncQuoteBg() {
+    var root = document.documentElement;
+    var q = document.querySelector('.hm-quote');
+    if (!q) return;
+    var light = root.dataset.theme === 'light';
+    var glass = !root.classList.contains('no-glass');
+    q.style.setProperty('transition', 'max-height .42s cubic-bezier(.22,1,.36,1), opacity .32s ease, padding .42s cubic-bezier(.22,1,.36,1)', 'important');
+    if (glass) {
+      q.style.setProperty('background', 'rgba(255,255,255,.22)', 'important');
+      q.style.setProperty('backdrop-filter', 'blur(20px) saturate(180%)', 'important');
+      q.style.setProperty('-webkit-backdrop-filter', 'blur(20px) saturate(180%)', 'important');
+      q.style.setProperty('box-shadow', '0 8px 24px rgba(0,0,0,.18)', 'important');
+    } else {
+      q.style.setProperty('background', light ? '#ffffff' : '#1f2024', 'important');
+      q.style.setProperty('backdrop-filter', 'none', 'important');
+      q.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
+      q.style.setProperty('box-shadow', 'var(--efu-shadow-black)', 'important');
+    }
+  }
+  // 组件脚本可能先于 DOM 执行：等元素出现后再同步（最多重试若干帧）
+  var _syncTries = 0;
+  function syncWhenReady() {
+    if (document.querySelector('.hm-quote')) syncQuoteBg();
+    else if (_syncTries++ < 120) requestAnimationFrame(syncWhenReady);
+  }
+  syncWhenReady();
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', syncWhenReady);
+  document.addEventListener('astro:page-load', syncWhenReady);
+  var _themeObs = new MutationObserver(syncQuoteBg);
+  _themeObs.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-theme'],
+  });
+
   function ctx(el) {
     var wrap = el && el.closest('.hm-wrap');
     if (!wrap) return null;
@@ -165,9 +203,9 @@ const monthLabel = `${year}年${month + 1}月`;
     z-index: 9999;
     border-radius: var(--radius);
     border: var(--style-border);
-    /* 浮层盖在页脚之上，用实色底避免透出下方动物条。
-       需 !important 覆盖全局玻璃规则(background:var(--glass-bg))。 */
-    background: var(--efu-card-bg) !important;
+    /* 浮层盖在页脚之上：未开毛玻璃用不透明实底；开启毛玻璃时用玻璃底。
+       需 !important 覆盖全局玻璃规则。2026-12-06 修缮。 */
+    background: #1f2024 !important;
     box-shadow: var(--efu-shadow-black);
     padding: 0 16px;
     max-height: 0;
@@ -177,7 +215,19 @@ const monthLabel = `${year}年${month + 1}月`;
     visibility: hidden;
     transition: max-height .42s cubic-bezier(.22, 1, .36, 1),
                 opacity .32s ease,
-                padding .42s cubic-bezier(.22, 1, .36, 1);
+                padding .42s cubic-bezier(.22, 1, .36, 1),
+                background-color 0s,
+                backdrop-filter 0s;
+  }
+  :global(html[data-theme="light"] .hm-quote) {
+    background: #ffffff !important;
+  }
+  :global(html:not(.no-glass) .hm-quote) {
+    background: var(--glass-bg) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    backdrop-filter: var(--glass-blur) !important;
+    border: var(--glass-border) !important;
+    box-shadow: var(--glass-shadow) !important;
   }
   .hm-wrap.is-quote-open .hm-quote {
     max-height: 240px;

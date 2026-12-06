@@ -6,7 +6,8 @@ description: step-forward.cn 终于通过 ICP 审核。从 .xyz 到 .com 再到 
 categories:
 - 随笔
 tags:
-- 跬步
+- 'STEP 跬步'
+- 随笔
 - 原创
 cover: /img/covers/paper-plane.jpg
 ---

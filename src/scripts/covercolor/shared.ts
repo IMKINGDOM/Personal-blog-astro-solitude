@@ -35,11 +35,16 @@ export const cacheColor = (source: string, color: string) => {
 };
 export const getCoverSource = (music = false) => {
   if (!music) {
-    return (
-      Solitude.page.color ||
-      document.querySelector<HTMLImageElement>('#post-cover')?.src ||
-      ''
-    );
+    // 文章封面可能是 <img id="post-cover"> 或 #post-top-cover 的 CSS background。
+    // 本主题使用后者，需解析 background-image 里的 url() 才能取到主色。
+    const coverImg = document.querySelector<HTMLImageElement>('#post-cover')?.src;
+    const bgHost = document.querySelector<HTMLElement>('#post-top-cover');
+    const bgUrl = bgHost
+      ? /url\(["']?([^"')]+)["']?\)/.exec(
+          getComputedStyle(bgHost).backgroundImage,
+        )?.[1]
+      : '';
+    return Solitude.page.color || coverImg || bgUrl || '';
   }
   const background =
     document.querySelector<HTMLElement>('#nav-music .aplayer-pic')?.style

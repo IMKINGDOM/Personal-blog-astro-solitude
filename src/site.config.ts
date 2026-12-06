@@ -53,11 +53,11 @@ export default defineSolitudeConfig({
           },
           {
             name: '主站Galaxy',
-            url: '/galaxy/',
+            url: 'https://www.step-forward.cn/',
             icon: '/img/logo-favicon.png',
           },
           {
-            name: 'Blog更新日志',
+            name: '更新日志',
             url: '/changelog/',
             icon: '/img/icons/menu-file-description.svg',
           },

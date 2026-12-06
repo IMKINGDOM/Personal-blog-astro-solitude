@@ -576,11 +576,6 @@ html:not(.no-glass) :is(
   border: var(--glass-border) !important;
   box-shadow: var(--glass-shadow) !important;
 }
-/* 浅色 + 未开毛玻璃时：主题 .card-widget 把浮框底渲染成 50% 透明白，
-   会透出下方文字造成重叠。此处强制纯白实底；暗夜与毛玻璃开启态不受影响。 */
-html[data-theme="light"].no-glass .hm-quote {
-  background: #ffffff !important;
-}
 
 /* 文章目录虚化（所有带目录的文章页统一）：非当前章节明显虚化，
    鼠标悬停整块目录时全部变清晰。比主题默认 blur(1px) 更醒目。 */
@@ -1059,6 +1054,11 @@ html[data-theme="dark"] .back-menu-item .back-menu-item-text {
 html[data-theme="dark"] .back-menu-item:hover .back-menu-item-text {
   color: var(--efu-theme) !important;
 }
+/* 暗夜 + 未开毛玻璃：hover 黄底上文字改白色，避免黄字黄底看不清 */
+html[data-theme="dark"].no-glass .back-menu-item:hover .back-menu-item-text,
+html[data-theme="dark"].no-glass .back-menu-item:hover .back-menu-item-icon i {
+  color: #ffffff !important;
+}
 
 /* logo 下拉菜单项：暗夜模式默认白、hover 变主题黄 */
 html[data-theme="dark"] .back-menu-item .back-menu-item-text {
@@ -1066,6 +1066,11 @@ html[data-theme="dark"] .back-menu-item .back-menu-item-text {
 }
 html[data-theme="dark"] .back-menu-item:hover .back-menu-item-text {
   color: var(--efu-theme) !important;
+}
+/* 暗夜 + 未开毛玻璃：hover 黄底上文字改白色，避免黄字黄底看不清 */
+html[data-theme="dark"].no-glass .back-menu-item:hover .back-menu-item-text,
+html[data-theme="dark"].no-glass .back-menu-item:hover .back-menu-item-icon i {
+  color: #ffffff !important;
 }
 
 /* ============ Artalk 评论区版式：仿 Twikoo（文本框在上，输入框+发送横排在下） ============ */
@@ -1365,3 +1370,21 @@ html[data-solitude-runtime='ready'] #navigation-progress {
     transition: none !important;
   }
 }
+
+
+/* ===== 8) 导航下拉项毛玻璃开启时，与顶部左侧胶囊使用一致的玻璃质感（明暗都适用） ===== */
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-group .back-menu-list-title {
+  background: rgba(255, 255, 255, .55) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.4) !important;
+  backdrop-filter: blur(12px) saturate(1.4) !important;
+  border: 1px solid rgba(255, 255, 255, .35) !important;
+}
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item,
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-group .back-menu-list-title {
+  background: rgba(0, 0, 0, .45) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.4) !important;
+  backdrop-filter: blur(12px) saturate(1.4) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+}
+

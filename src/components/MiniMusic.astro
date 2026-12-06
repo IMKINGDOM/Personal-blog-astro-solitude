@@ -15,10 +15,21 @@ const FALLBACK_TRACKS = [
 
 <div id="mini-music" class="mm-root" transition:persist="mini-music">
   <div id="mm-bar" class="mm-bar" role="group" aria-label="音乐播放器">
-    <span class="mm-disc" id="mm-disc" aria-hidden="true"><img id="mm-cover" class="mm-cover" alt="" /><span class="mm-disc-hole"></span></span>
+    <span class="mm-disc" id="mm-disc" aria-hidden="true">
+      <img id="mm-cover" class="mm-cover" alt="" />
+      <span class="mm-disc-icon mm-disc-icon-play">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg>
+      </span>
+      <span class="mm-disc-icon mm-disc-icon-pause">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12" /><path d="M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12" /></svg>
+      </span>
+    </span>
     <span class="mm-info">
-      <span class="mm-music"><span id="mm-title" class="mm-title">加载中…</span></span>
-      <span id="mm-lyric" class="mm-lyric">♪</span>
+      <span class="mm-music"><span id="mm-title" class="mm-title"><span class="mm-title-text">加载中…</span></span></span>
+      <span id="mm-lyric" class="mm-lyric">
+        <span class="mm-lyric-line is-active"><span class="mm-lyric-text">♪</span></span>
+        <span class="mm-lyric-line"><span class="mm-lyric-text"></span></span>
+      </span>
     </span>
     <span class="mm-ctrl" id="mm-ctrl">
       <button id="mm-prev" class="mm-control-btn" type="button" aria-label="上一首"><i class="solitude fas fa-backward-step"></i></button>
@@ -37,6 +48,7 @@ const FALLBACK_TRACKS = [
   root.dataset.mmInit = '1';
 
   var titleEl = document.getElementById('mm-title');
+  var titleText = titleEl.querySelector('.mm-title-text');
   var lyricEl = document.getElementById('mm-lyric');
   var coverEl = document.getElementById('mm-cover');
   var progress = document.getElementById('mm-progress-fill');
@@ -70,18 +82,105 @@ const FALLBACK_TRACKS = [
     return out;
   }
 
+  // 歌词切换：写入非活动行后切换 is-active，触发「旧行上移淡出、新行从下方上移淡入」
+  var lyricLines = lyricEl.querySelectorAll('.mm-lyric-line');
+  var lyricTexts = [
+    lyricLines[0].querySelector('.mm-lyric-text'),
+    lyricLines[1].querySelector('.mm-lyric-text'),
+  ];
+  var lyricActive = 0;
+  // 测量文字宽度（用隐藏副本，避免影响布局）
+  var measureEl = document.createElement('span');
+  measureEl.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-size:14px;line-height:18px;';
+  document.body.appendChild(measureEl);
+  // 歌名跑马灯：未播放/播放两态共用，超长才滚动
+  // 通用无缝跑马灯：超长时把内容拼成两份（每份带右间隔），滚动 -50% 循环。
+  // 返回是否启动了跑马灯。
+  function applyMarquee(textEl, text, avail, seamless) {
+    textEl.classList.remove('is-marquee', 'is-marquee-once');
+    textEl.style.removeProperty('animation-duration');
+    textEl.style.removeProperty('--marquee-distance');
+    measureEl.textContent = text;
+    var textW = measureEl.getBoundingClientRect().width;
+    if (textW <= avail) {
+      textEl.textContent = text; // 短文本：单份，静止
+      return false;
+    }
+    if (seamless) {
+      // 歌名：两份拼接、-50% 无缝循环
+      var gap = 56; // 约 4 个字符宽的间隔，让循环衔接处有呼吸感
+      var unit = textW + gap;
+      textEl.innerHTML = '';
+      [text, text].forEach(function (t) {
+        var s = document.createElement('span');
+        s.className = 'mm-marquee-unit';
+        s.textContent = t;
+        textEl.appendChild(s);
+      });
+      textEl.style.animationDuration = Math.max(4, unit / 36) + 's';
+      textEl.classList.add('is-marquee');
+    } else {
+      // 歌词：单份、滚到末尾露全即停（等下一句上移切换），不循环
+      textEl.textContent = text;
+      var distance = textW - avail + 6;
+      textEl.style.setProperty('--marquee-distance', '-' + distance + 'px');
+      textEl.style.animationDuration = Math.max(2, distance / 36) + 's';
+      textEl.classList.add('is-marquee-once');
+    }
+    return true;
+  }
+  function setTitle(text) {
+    // 用固定可用宽度（与 .mm-title max-width 一致），避免 clientWidth 在
+    // 初始化/跑马灯运行时波动导致短歌名被误判为超长。
+    var avail = 120;
+    applyMarquee(titleText, text, avail, true); // 歌名：无缝循环
+  }
+  function setupMarquee(textEl, text) {
+    var avail = lyricEl.clientWidth || 230;
+    avail = Math.min(avail, 210);
+    applyMarquee(textEl, text, avail, false); // 歌词：单次滚动
+  }
+  function setLyric(text) {
+    if (lyricTexts[lyricActive].textContent === text) return;
+    var next = lyricActive === 0 ? 1 : 0;
+    var incoming = lyricLines[next];
+    var outgoing = lyricLines[lyricActive];
+    // 新行：先无过渡复位到下方，再进场到中位
+    incoming.classList.add('no-transition');
+    incoming.classList.remove('is-exiting');
+    incoming.classList.remove('is-active');
+    void incoming.offsetWidth; // 强制重排，确保复位生效
+    lyricTexts[next].textContent = text;
+    setupMarquee(lyricTexts[next], text);
+    incoming.classList.remove('no-transition');
+    void incoming.offsetWidth;
+    incoming.classList.add('is-active');
+    // 旧行：向上移出顶部
+    outgoing.classList.remove('is-active');
+    outgoing.classList.add('is-exiting');
+    lyricActive = next;
+    // 动画结束后把旧行无过渡复位到下方等待位
+    setTimeout(function () {
+      if (outgoing.classList.contains('is-exiting') && !outgoing.classList.contains('is-active')) {
+        outgoing.classList.add('no-transition');
+        outgoing.classList.remove('is-exiting');
+        void outgoing.offsetWidth;
+        outgoing.classList.remove('no-transition');
+      }
+    }, 420);
+  }
   function showLyric(time, force) {
-    if (!lrc.length) { if (lyricEl.textContent !== '♪') lyricEl.textContent = '♪'; return; }
+    if (!lrc.length) { setLyric('♪'); return; }
     var cur = 0;
     for (var i = 0; i < lrc.length; i++) { if (lrc[i][0] <= time) cur = i; else break; }
     if (cur === lastLine && !force) return;
     lastLine = cur;
-    lyricEl.textContent = lrc[cur] ? lrc[cur][1] : '♪';
+    setLyric(lrc[cur] ? lrc[cur][1] : '♪');
   }
 
   function loadLRC(track, token) {
     lrc = []; lastLine = -1;
-    lyricEl.textContent = '♪';
+    setLyric('♪');
     if (!track.lrc) return;
     fetch(track.lrc)
       .then(function (r) { return r.ok ? r.text() : ''; })
@@ -115,7 +214,7 @@ const FALLBACK_TRACKS = [
     pos = (n + order.length) % order.length;
     var track = tracks[order[pos]];
     audio.src = track.url;
-    titleEl.textContent = track.name + ' - ' + track.artist;
+    setTitle(track.name + ' - ' + track.artist);
     coverEl.src = track.pic || '';
     progress.style.width = '0%';
     lrcToken++;
@@ -135,7 +234,7 @@ const FALLBACK_TRACKS = [
   var errorCount = 0;
   audio.addEventListener('error', function () {
     if (tracks.length && ++errorCount < 12) load(pos + 1);
-    else { titleEl.textContent = '音频暂不可用'; lyricEl.textContent = '请稍后重试'; }
+    else { setTitle('音频暂不可用'); setLyric('请稍后重试'); }
   });
   audio.addEventListener('loadedmetadata', function () {
     errorCount = 0;
@@ -235,25 +334,41 @@ const FALLBACK_TRACKS = [
     transition: background .28s, border-color .28s, box-shadow .28s, width .38s cubic-bezier(.34,1.56,.64,1);
   }
   .mm-bar, .mm-bar * { box-sizing: border-box; user-select: none; }
-  /* 封面：静止暗色唱片，播放时旋转 */
+  /* 封面：暗色唱片外壳静止，仅专辑封面图旋转；中心图标替换原黄色实心圆。
+     这样图标作为唱碟子元素却不受旋转影响，位置永远精准居中、不歪斜。 */
   .mm-disc {
     position: relative; z-index: 1;
     flex: 0 0 30px; width: 30px; height: 30px;
     margin: 0 0 0 8px; border-radius: 50%; overflow: hidden;
     background: radial-gradient(circle at 35% 30%, #6b5844, #1c1714 65%, #0d0b0a);
     border: var(--style-border-always);
-    transform: rotate(0) scale(1);
+    transform: scale(1);
     transition: transform .28s, box-shadow .28s, border-color .28s;
+  }
+  @keyframes capsuleCoverSpin { to { transform: rotate(360deg); } }
+  .mm-cover {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
     animation: capsuleCoverSpin 24s linear infinite;
   }
-  .mm-root:not(.is-playing) .mm-disc { animation-play-state: paused; }
-  @keyframes capsuleCoverSpin { to { transform: rotate(360deg); } }
-  .mm-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .mm-disc-hole {
+  .mm-root:not(.is-playing) .mm-cover { animation-play-state: paused; }
+  /* 中心状态图标：替换原 .mm-disc-hole 黄色实心圆，绝对居中于唱碟。
+     播放中显示 pause 双竖线，暂停时显示 play 三角（与按钮语义一致）。 */
+  .mm-disc-icon {
     position: absolute; left: 50%; top: 50%;
-    width: 8px; height: 8px; margin: -4px 0 0 -4px;
-    border-radius: 50%; background: var(--efu-theme); z-index: 2;
+    width: 14px; height: 14px;
+    margin: -7px 0 0 -7px;
+    z-index: 3;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .55);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .25);
+    pointer-events: none;
   }
+  .mm-disc-icon svg { width: 11px; height: 11px; display: block; }
+  .mm-disc-icon-play { display: grid; }
+  .mm-root.is-playing .mm-disc-icon-play { display: none; }
+  .mm-disc-icon-pause { display: none; }
+  .mm-root.is-playing .mm-disc-icon-pause { display: grid; }
   /* 歌曲信息 + 歌词：参考站为横向 flex */
   .mm-info {
     display: flex; align-items: center; align-self: center;
@@ -271,18 +386,81 @@ const FALLBACK_TRACKS = [
   }
   .mm-title {
     display: block; max-width: 120px; height: 30px; line-height: 30px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; overflow: hidden;
     color: var(--efu-fontcolor); font-size: 14px;
     cursor: pointer; transition: color .28s;
   }
+  /* 跑马灯单份内容：固定右间隔，两份拼接后 -50% 位移即无缝衔接 */
+  /* 注意：这些 span 是 JS 动态创建的，没有 Astro scope 属性，必须 :global */
+  :global(.mm-marquee-unit) {
+    display: inline-block !important;
+    white-space: nowrap !important;
+    padding-right: 56px !important;
+  }
+  /* 歌名文字层：超长时左移跑马灯（未播放/播放两态同一套） */
+  .mm-title-text {
+    display: inline-block; white-space: nowrap; will-change: transform;
+  }
+  .mm-title-text.is-marquee {
+    animation: lyricMarquee linear infinite;
+    animation-duration: 6s;
+  }
+  /* 歌名在未播放态也要滚动，故不随 is-playing 暂停 */
   .mm-lyric {
     display: block; flex-shrink: 0; width: 230px; max-width: 0;
     height: 18px; min-height: 18px;
     margin: 0; padding: 0; opacity: 0; overflow: hidden;
+    position: relative;
     color: var(--efu-white); font-size: 14px; line-height: 18px;
     white-space: nowrap; text-overflow: ellipsis;
     transition: max-width .28s, margin .28s, opacity .28s;
   }
+  /* 歌词上移变换：活动行居中显示，旧行上移淡出，新行从下方上移淡入 */
+  .mm-lyric-line {
+    display: block;
+    position: absolute; left: 0; top: 0;
+    width: 100%; height: 18px; line-height: 18px;
+    white-space: nowrap; overflow: hidden;
+    transform: translateY(100%); opacity: 0;
+    transition: transform .36s cubic-bezier(.22,1,.36,1), opacity .36s ease;
+    pointer-events: none;
+  }
+  /* 歌词文字层：超长时左移跑马灯，短歌词静止。与外层上下平移互不干扰。 */
+  .mm-lyric-text {
+    display: inline-block;
+    white-space: nowrap;
+    will-change: transform;
+  }
+  .mm-lyric-text.is-marquee {
+    animation: lyricMarquee linear infinite;
+    animation-duration: 6s;
+  }
+  /* 歌词单次跑马灯：滚到末尾露全即停，不循环，等下一句上移切换 */
+  .mm-lyric-text.is-marquee-once {
+    animation: lyricMarqueeOnce linear forwards;
+    animation-duration: 6s;
+  }
+  @keyframes lyricMarqueeOnce {
+    from { transform: translateX(0); }
+    to { transform: translateX(var(--marquee-distance, -60px)); }
+  }
+  /* 无缝循环跑马灯：内容被拼成两份，滚动一份宽度（-50%）后跳回起点，
+     此时第二份恰到第一份起始位置，视觉上首尾相接、不间断。 */
+  @keyframes lyricMarquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  /* 暂停时不滚动 */
+  .mm-root:not(.is-playing) .mm-lyric-text.is-marquee { animation-play-state: paused; }
+  /* 上移变换：新行从下方进入并停在中位；旧行继续向上移出顶部 */
+  .mm-lyric-line.is-active {
+    transform: translateY(0); opacity: 1;
+  }
+  .mm-lyric-line.is-exiting {
+    transform: translateY(-100%); opacity: 0;
+  }
+  /* 复位到下方等待位时禁用过渡，避免旧行从顶部倒滑回底部 */
+  .mm-lyric-line.no-transition { transition: none; }
   /* 控制按钮浮层 */
   .mm-ctrl {
     display: flex; align-items: center; justify-content: center;
@@ -326,13 +504,15 @@ const FALLBACK_TRACKS = [
   .mm-root.is-playing .mm-disc { border-color: var(--efu-card-bg); box-shadow: 0 0 14px var(--efu-card-bg); }
   .mm-root.is-playing .mm-info { max-width: min(332px, calc(100vw - 120px)); color: var(--efu-white); }
   .mm-root.is-playing .mm-title { color: var(--efu-white) !important; }
-  .mm-root.is-playing .mm-lyric { max-width: 230px; margin-left: 12px; opacity: 1; }
+  .mm-root.is-playing .mm-lyric { max-width: 210px; margin-left: 8px; opacity: 1; }
   .mm-root.is-playing .mm-bar-track { opacity: 1; }
+  /* 播放态控制层覆盖整条胶囊：左侧透明 → 右侧主题色渐变，消除歌名/歌词间的硬切隔断 */
   .mm-root.is-playing .mm-ctrl {
-    inset: 0 0 0 auto; left: auto; right: 0;
-    width: 180px; padding-right: 20px;
+    inset: 0;
+    width: 100%;
+    padding-right: 20px;
     justify-content: flex-end;
-    background: linear-gradient(to left, var(--efu-music) 60%, transparent);
+    background: linear-gradient(to right, transparent 0%, transparent 18%, color-mix(in srgb, var(--efu-music) 35%, transparent) 52%, color-mix(in srgb, var(--efu-music) 88%, transparent) 100%);
   }
   .mm-root.is-playing:hover #mm-prev,
   .mm-root.is-playing:hover #mm-pause,

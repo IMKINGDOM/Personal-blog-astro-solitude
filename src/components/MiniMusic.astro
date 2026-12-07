@@ -551,4 +551,39 @@ const FALLBACK_TRACKS = [
     .mm-root { left: 12px; bottom: 12px; }
     .mm-root.is-playing .mm-info { max-width: min(240px, calc(100vw - 130px)); }
   }
+
+  /* ============ 暗夜主题三态定制（歌名/歌词/控制图标；唱片封面图不改）============
+     状态A：暗夜 + 毛玻璃关 + 播放中 → 保持纯黄底，组件内文字全部改黑
+     状态B：暗夜 + 毛玻璃开 + 未播放 → 套用顶部 STEP 组件同款毛玻璃
+     状态C：暗夜 + 毛玻璃开 + 播放中 → 黄调半透明毛玻璃，文字保持白
+  */
+  /* A：黄底黑字（覆盖播放态默认的白字 !important） */
+  html[data-theme="dark"].no-glass .mm-root.is-playing .mm-bar,
+  html[data-theme="dark"].no-glass .mm-root.is-playing .mm-info,
+  html[data-theme="dark"].no-glass .mm-root.is-playing .mm-title,
+  html[data-theme="dark"].no-glass .mm-root.is-playing .mm-lyric,
+  html[data-theme="dark"].no-glass .mm-root.is-playing .mm-control-btn {
+    color: #1b1c20 !important;
+  }
+  /* B：未播放也用顶部 STEP 胶囊的玻璃参数（半透明底+玻璃边框+高光+模糊） */
+  html[data-theme="dark"]:not(.no-glass) .mm-root:not(.is-playing) .mm-bar {
+    background: var(--glass-bg-fixed) !important;
+    border: var(--glass-border) !important;
+    box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    backdrop-filter: var(--glass-blur) !important;
+  }
+  /* C：播放态黄调半透明玻璃 + 白字 */
+  html[data-theme="dark"]:not(.no-glass) .mm-root.is-playing .mm-bar {
+    background: color-mix(in srgb, var(--efu-music) 30%, var(--glass-bg-fixed)) !important;
+    border: var(--glass-border) !important;
+    box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    backdrop-filter: var(--glass-blur) !important;
+  }
+  html[data-theme="dark"]:not(.no-glass) .mm-root.is-playing .mm-title,
+  html[data-theme="dark"]:not(.no-glass) .mm-root.is-playing .mm-lyric,
+  html[data-theme="dark"]:not(.no-glass) .mm-root.is-playing .mm-control-btn {
+    color: #ffffff !important;
+  }
 </style>

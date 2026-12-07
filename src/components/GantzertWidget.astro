@@ -296,10 +296,10 @@
     100% { transform: scale(1); }
   }
 
-  /* 交互热区：右侧留出 64px，避免遮挡右下角工具栏 */
+  /* 交互热区：右侧留出 64px 避开工具栏；底部留出 60px 避开页脚 CC 协议链接与底部栏 */
   .gantzert-hit {
     position: absolute;
-    inset: 0 64px 0 0;
+    inset: 0 64px 60px 0;
     z-index: 2;
     pointer-events: auto;
     cursor: pointer;
@@ -348,8 +348,14 @@
     transform: translateY(20px);
     pointer-events: none;
   }
+  /* 关键：子元素 hit 显式 pointer-events:auto 会覆盖父级 none，隐藏时必须单独关掉，
+     否则透明命中层仍然拦截页脚点击（CC 协议链接点不动、空白区鼠标误变手型） */
+  :global(html.no-live2d) .gantzert-hit,
+  :global(html.gantzert-hidden) .gantzert-hit {
+    pointer-events: none;
+  }
   @media screen and (max-width: 768px) {
     .gantzert-widget { width: 180px; height: 220px; }
-    .gantzert-hit { inset: 0 52px 0 0; }
+    .gantzert-hit { inset: 0 52px 46px 0; }
   }
 </style>

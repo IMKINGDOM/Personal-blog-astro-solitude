@@ -113,8 +113,8 @@ export default defineSolitudeConfig({
       },
       links: [
         { name: '订阅', url: '/rss/' },
-        { name: '留言', url: '#' },
-        { name: '反馈', url: '#' },
+        { name: '留言', url: '/message/' },
+        { name: '反馈', url: '/feedback/' },
         { name: '声明', url: '/statement/' },
       ],
       beian: [{ name: '苏ICP备2026094195号-1', url: 'https://beian.miit.gov.cn/', icon: '/img/icons/icp-beian-color.png' }],

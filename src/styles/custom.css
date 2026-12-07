@@ -1047,30 +1047,24 @@ html[data-theme="light"] .post #post-info #post-firstinfo .meta-firstline .post-
   text-shadow: 0 1px 3px rgba(0, 0, 0, .55) !important;
 }
 
-/* logo 下拉菜单项：暗夜模式默认白、hover 变主题黄 */
+/* 项目下拉菜单（logo 下拉）文字可读性
+ * 暗夜 + 未开毛玻璃：hover 背景=主题黄(--efu-lighttext=#ffc848)，黄底上用黑字最清晰；
+ * 暗夜 + 开毛玻璃：hover 背景=半透明黑，用白字。
+ * 两者分开处理，避免黄底白字看不清。
+ */
+/* 默认：暗夜非 hover 项白字 */
 html[data-theme="dark"] .back-menu-item .back-menu-item-text {
   color: var(--efu-white) !important;
 }
-html[data-theme="dark"] .back-menu-item:hover .back-menu-item-text {
-  color: var(--efu-theme) !important;
+/* 暗夜 + no-glass：hover 黄底 → 黑字（覆盖主题默认的 --efu-nav-hover-text） */
+html[data-theme="dark"].no-glass .back-menu-item:hover .back-menu-item-text {
+  color: #1b1c20 !important;
+  text-shadow: none !important;
 }
-/* 暗夜 + 未开毛玻璃：hover 黄底上文字改白色，避免黄字黄底看不清 */
-html[data-theme="dark"].no-glass .back-menu-item:hover .back-menu-item-text,
-html[data-theme="dark"].no-glass .back-menu-item:hover .back-menu-item-icon i {
+/* 暗夜 + 开毛玻璃：hover 半透明深底 → 白字 */
+html[data-theme="dark"]:not(.no-glass) .back-menu-item:hover .back-menu-item-text {
   color: #ffffff !important;
-}
-
-/* logo 下拉菜单项：暗夜模式默认白、hover 变主题黄 */
-html[data-theme="dark"] .back-menu-item .back-menu-item-text {
-  color: var(--efu-white) !important;
-}
-html[data-theme="dark"] .back-menu-item:hover .back-menu-item-text {
-  color: var(--efu-theme) !important;
-}
-/* 暗夜 + 未开毛玻璃：hover 黄底上文字改白色，避免黄字黄底看不清 */
-html[data-theme="dark"].no-glass .back-menu-item:hover .back-menu-item-text,
-html[data-theme="dark"].no-glass .back-menu-item:hover .back-menu-item-icon i {
-  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .35) !important;
 }
 
 /* ============ Artalk 评论区版式：仿 Twikoo（文本框在上，输入框+发送横排在下） ============ */

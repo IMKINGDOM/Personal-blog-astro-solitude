@@ -1382,3 +1382,73 @@ html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-group .
   border: 1px solid rgba(255, 255, 255, .12) !important;
 }
 
+
+
+
+/* 顶部导航透明区可穿透：与 shell.css 同层后置声明，覆盖 .show{pointer-events:all!important} */
+@layer solitude.layout {
+  #page-header #nav,
+  #page-header #nav.show {
+    pointer-events: none !important;
+  }
+  #page-header #nav #blog_name,
+  #page-header #nav #menus .menus_items,
+  #page-header #nav #nav-right,
+  #page-header #nav #page-name {
+    pointer-events: auto !important;
+  }
+  #page-header #nav #menus,
+  #page-header #nav #page-name-mask {
+    pointer-events: none !important;
+  }
+}
+
+/* ===== 10) Artalk 评论区：暗夜模式表情面板 + 输入行可读性 =====
+   表情面板：分类栏与 hover/active 原为浅灰白底 + 白字 → 看不清；
+   改为深色底 + 主题黄底黑字（hover/active），浅色模式保持原样。
+   输入行：三个胶囊标签加深色块、与「必填/选填」形成色块差异，胶囊间留 ~1 字符间隙。 */
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  background: rgba(20, 20, 24, .96) !important;
+  border-color: rgba(255, 255, 255, .1) !important;
+}
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span {
+  color: #f7f7fa !important;
+  border-radius: 6px;
+  padding: 3px 12px;
+  transition: background .2s, color .2s;
+}
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span:hover,
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span.active {
+  background: var(--efu-main) !important;
+  color: #1b1c20 !important;
+  font-weight: 700;
+}
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-item {
+  color: #f7f7fa !important;
+  border-radius: 6px;
+  transition: background .18s, color .18s;
+}
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-item:hover {
+  background: var(--efu-main) !important;
+  color: #1b1c20 !important;
+}
+html[data-theme="dark"] #post-comment .atk-header {
+  gap: 14px !important;
+}
+html[data-theme="dark"] #post-comment .atk-field-wrap {
+  background: #1b1c20 !important;
+  border-color: #3d3d3f !important;
+}
+html[data-theme="dark"] #post-comment .atk-field-wrap::before {
+  background: #2b2d33 !important;
+  color: var(--efu-main) !important;
+  padding: 0 12px !important;
+  border-radius: 16px 0 0 16px;
+  font-weight: 700;
+}
+html[data-theme="dark"] #post-comment .atk-field-wrap input {
+  color: #f7f7fa !important;
+}
+html[data-theme="dark"] #post-comment .atk-field-wrap input::placeholder {
+  color: #9a9a9e !important;
+}

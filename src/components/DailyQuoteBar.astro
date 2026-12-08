@@ -1,0 +1,470 @@
+---
+// 顶部「一言」横条：照搬参考站 bbTimeList 结构（左侧标识 + 中间短句 + 右侧箭头）
+// 差异：参考站宠物被表头截断；本组件宠物置于横条上方的留白区，完整可见。
+// 数据源：内置条目池为主 + 一言 API（文学/诗词/哲学）降级补充，sessionStorage 防闪烁。
+---
+
+<div
+  id="daily-quote-bar"
+  class="dq-bar"
+  role="region"
+  aria-label="每日一言"
+>
+  <img
+    class="dq-pet"
+    id="dq-pet"
+    aria-hidden="true"
+    alt=""
+    draggable="false"
+    src="/img/pets/1781793434148_20260618223702206.png"
+  />
+  <div class="dq-inner">
+    <span class="dq-label" title="每日一言">
+      <svg class="dq-label-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M8 9h8" />
+        <path d="M8 13h6" />
+        <path d="M12.008 20.992l-.008 .008l-3 -3h-3c-1.657 0 -3 -1.343 -3 -3v-8c0 -1.657 1.343 -3 3 -3h12c1.657 0 3 1.343 3 3v5.013" />
+        <path d="M19 22.5a4.75 4.75 0 0 1 3.5 -3.5a4.75 4.75 0 0 1 -3.5 -3.5a4.75 4.75 0 0 1 -3.5 3.5a4.75 4.75 0 0 1 3.5 3.5" />
+      </svg>
+      <span>每日一言：</span>
+    </span>
+    <div class="dq-text" id="dq-text" aria-live="polite">正在取一句…</div>
+    <button
+      class="dq-next"
+      id="dq-next"
+      type="button"
+      title="换一句"
+      aria-label="换一句"
+    >
+      <i class="solitude fas fa-arrow-right" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    'use strict';
+
+    // 自建条目池（主数据源）：短句 + 出处，避免外部接口失败时空白
+    var POOL = [
+      { text: '心有山海，静而无边。', from: '格言' },
+      { text: '行到水穷处，坐看云起时。', from: '王维 · 终南别业' },
+      { text: '山高月小，水落石出。', from: '苏轼 · 后赤壁赋' },
+      { text: '弱水三千，只取一瓢饮。', from: '红楼梦' },
+      { text: '路虽远，行则将至；事虽难，做则必成。', from: '荀子 · 修身' },
+      { text: '海内存知己，天涯若比邻。', from: '王勃 · 送杜少府之任蜀州' },
+      { text: '不以物喜，不以己悲。', from: '范仲淹 · 岳阳楼记' },
+      { text: '纸上得来终觉浅，绝知此事要躬行。', from: '陆游 · 冬夜读书示子聿' },
+      { text: '星河滚烫，你是人间理想。', from: '网络' },
+      { text: '且将新火试新茶，诗酒趁年华。', from: '苏轼 · 望江南' },
+      { text: '观天地之广大，察万物之自得。', from: '庄子' },
+      { text: '凡是过往，皆为序章。', from: '莎士比亚' },
+      { text: '凡是未来，皆可期待。', from: '格言' },
+      { text: '君子和而不同，小人同而不和。', from: '论语 · 子路' },
+      { text: '知之为知之，不知为不知，是知也。', from: '论语 · 为政' },
+      { text: '一蓑烟雨任平生。', from: '苏轼 · 定风波' },
+      { text: '此心安处是吾乡。', from: '苏轼 · 定风波' },
+      { text: '但行好事，莫问前程。', from: '格言' },
+      { text: '静坐常思己过，闲谈莫论人非。', from: '格言' },
+      { text: '满招损，谦受益。', from: '尚书 · 大禹谟' }
+    ];
+
+    var KEY = 'step-daily-quote-v1';
+    var PET_KEY = 'step-daily-quote-pet-left-v2';
+    var PET_DEFAULT_LEFT = 140; // 桌面：默认停在站名与菜单之间的空白处
+    var PET_DEFAULT_LEFT_MOBILE = 130; // 移动端：站名与右侧图标之间的空白处
+
+    var PET_INDEX_KEY = 'step-daily-quote-pet-index-v1';
+    // 11 只单只萌宠 PNG（本地化自参考站，透明背景、无拼接溢出）
+    var PETS = [
+      '/img/pets/1781793434148_20260618223702206.png', // 鳄鱼
+      '/img/pets/1781793653860_20260618224048129.png', // 老虎
+      '/img/pets/1781793771291_20260618224244977.png', // 柯基
+      '/img/pets/1781793823833_20260618224342218.png', // 熊猫
+      '/img/pets/1781796138988_20260618232213067.png', // 白兔
+      '/img/pets/1781796162739_20260618232240566.png', // 仓鼠
+      '/img/pets/1781796192392_20260618232302335.png', // 河马
+      '/img/pets/1781796219237_20260618232329853.png', // 小狮
+      '/img/pets/1781796238479_20260618232352621.png', // 考拉
+      '/img/pets/1781796262484_20260618232413373.png', // 海豹
+      '/img/pets/1781796278013_20260618232433473.png'  // 考拉2
+    ];
+    var API = 'https://v1.hitokoto.cn/?c=d&c=i&c=k&max_length=30';
+    var TTL = 15 * 60 * 1000; // 15 分钟内换页直接复用，避免闪烁
+    var lastIndex = -1;
+
+    function pickLocal() {
+      var i = Math.floor(Math.random() * POOL.length);
+      if (i === lastIndex) i = (i + 1) % POOL.length;
+      lastIndex = i;
+      return { text: POOL[i].text, from: POOL[i].from };
+    }
+
+    function render(item) {
+      var el = document.getElementById('dq-text');
+      if (!el || !item) return;
+      el.textContent = item.text + ' —— ' + item.from;
+      el.classList.remove('dq-fade');
+      void el.offsetWidth;
+      el.classList.add('dq-fade');
+    }
+
+    function save(item) {
+      try {
+        sessionStorage.setItem(
+          KEY,
+          JSON.stringify({ text: item.text, from: item.from, ts: Date.now() })
+        );
+      } catch (e) {}
+    }
+
+    function readCache() {
+      try {
+        var c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+        if (c && c.text && c.from && Date.now() - c.ts < TTL) return c;
+      } catch (e) {}
+      return null;
+    }
+
+    function fetchQuote(force) {
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = window.setTimeout(function () {
+        if (ctrl) ctrl.abort();
+      }, 4500);
+      fetch(API, {
+        signal: ctrl ? ctrl.signal : undefined,
+        cache: 'no-store',
+        credentials: 'omit'
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (j) {
+          window.clearTimeout(timer);
+          if (!j || !j.hitokoto) throw new Error('empty');
+          var item = {
+            text: String(j.hitokoto).slice(0, 60),
+            from: String(j.from_who || j.from || '一言').slice(0, 24)
+          };
+          render(item);
+          save(item);
+        })
+        .catch(function () {
+          window.clearTimeout(timer);
+          if (force) {
+            var fallback = pickLocal();
+            render(fallback);
+            save(fallback);
+          }
+        });
+    }
+
+    // 照搬参考站 setRandomImage：11 只单只萌宠随机切换，刷新/换页换一只，排除上次
+    function pickPet(pet) {
+      var last = -1;
+      try { last = parseInt(sessionStorage.getItem(PET_INDEX_KEY), 10); } catch (e) {}
+      if (isNaN(last) || last < 0 || last >= PETS.length) last = -1;
+      var index = Math.floor(Math.random() * PETS.length);
+      if (index === last) index = (index + 1) % PETS.length;
+      try { sessionStorage.setItem(PET_INDEX_KEY, String(index)); } catch (e) {}
+      pet.src = PETS[index];
+    }
+
+    // 照搬参考站 initializeDragImage：点击左右跳位 / 拖拽移动 / localStorage 记忆位置
+    function setupPet(bar) {
+      var pet = bar.querySelector('.dq-pet');
+      if (!pet || pet.dataset.dqDrag === '1') return;
+      pet.dataset.dqDrag = '1';
+      pickPet(pet);
+
+      var maxLeft = 0;
+      var lastLeft = 0;
+      var dragging = false;
+      var wasDragged = false;
+      var startX = 0;
+      var startLeft = 0;
+      var EDGE = 20;
+      var JUMP = 200;
+
+      function measure() {
+        maxLeft = Math.max(0, bar.clientWidth - pet.offsetWidth - 4);
+        var saved = window.innerWidth > 768 ? PET_DEFAULT_LEFT : PET_DEFAULT_LEFT_MOBILE;
+        try {
+          var v = parseInt(localStorage.getItem(PET_KEY), 10);
+          if (!isNaN(v)) saved = v;
+        } catch (e) {}
+        lastLeft = Math.max(0, Math.min(maxLeft, saved));
+        pet.style.left = lastLeft + 'px';
+      }
+      function save(left) {
+        try { localStorage.setItem(PET_KEY, String(left)); } catch (e) {}
+      }
+      measure();
+      window.addEventListener('resize', measure, { passive: true });
+
+      pet.addEventListener('click', function () {
+        if (wasDragged) { wasDragged = false; return; }
+        var next;
+        if (lastLeft <= EDGE) {
+          next = Math.min(lastLeft + JUMP, maxLeft);
+        } else if (lastLeft >= maxLeft - EDGE) {
+          next = Math.max(lastLeft - JUMP, 0);
+        } else {
+          next = Math.max(0, Math.min(lastLeft + (Math.random() < 0.5 ? -JUMP : JUMP), maxLeft));
+        }
+        if (next !== lastLeft) {
+          lastLeft = next;
+          pet.style.left = lastLeft + 'px';
+          save(lastLeft);
+        }
+      });
+
+      pet.addEventListener('pointerdown', function (e) {
+        dragging = true;
+        wasDragged = false;
+        startX = e.clientX;
+        startLeft = lastLeft;
+        pet.style.transition = 'none';
+        pet.classList.add('dq-dragging');
+        try { pet.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      pet.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        var dx = e.clientX - startX;
+        if (Math.abs(dx) > 4) wasDragged = true;
+        lastLeft = Math.max(0, Math.min(startLeft + dx, maxLeft));
+        pet.style.left = lastLeft + 'px';
+      });
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        pet.style.transition = '';
+        pet.classList.remove('dq-dragging');
+        save(lastLeft);
+      }
+      pet.addEventListener('pointerup', endDrag);
+      pet.addEventListener('pointercancel', endDrag);
+    }
+
+    function init() {
+      var bar = document.getElementById('daily-quote-bar');
+      if (!bar) return;
+      if (bar.dataset.dqInit === '1') return;
+      bar.dataset.dqInit = '1';
+      setupPet(bar);
+
+      var cached = readCache();
+      if (cached) {
+        render(cached);
+      } else {
+        var local = pickLocal();
+        render(local);
+        save(local);
+        fetchQuote(false);
+      }
+
+      var btn = document.getElementById('dq-next');
+      if (btn && !btn.dataset.dqBound) {
+        btn.dataset.dqBound = '1';
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          fetchQuote(true);
+        });
+      }
+    }
+
+    document.addEventListener('astro:page-load', init);
+    document.addEventListener('DOMContentLoaded', init);
+    if (document.readyState !== 'loading') init();
+  })();
+</script>
+
+<style>
+  .dq-bar {
+    position: relative;
+    width: min(1200px, calc(100% - 3rem));
+    /* 整体上移：宠物头贴页面顶部；层级低于 nav(100)，拖到导航文字下方时被盖住 */
+    margin: 34px auto 0;
+    z-index: 10;
+  }
+  .dq-pet {
+    position: absolute;
+    left: 4px;
+    /* 身体底部与框体上沿齐平，仅爪子搭在边缘（上探 92 / 高 100 → 压入 8px） */
+    top: -92px;
+    /* 单只 PNG 原图约 130x100（≈1.3:1），按原始比例缩放，完整单只、无拼接溢出 */
+    height: 100px;
+    width: auto;
+    max-width: none;
+    z-index: 2;
+    object-fit: contain;
+    object-position: bottom center;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
+    transition: left 0.5s ease-in-out;
+  }
+  .dq-pet.dq-dragging {
+    cursor: grabbing;
+  }
+  .dq-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 50px;
+    padding: 0 12px 0 18px;
+    border: var(--style-border);
+    border-radius: 12px;
+    /* 照搬文章卡片 .recent-post-item：卡片底色 + 50% 透明（夜间）+ 毛玻璃 */
+    background: var(--efu-card-bg);
+    box-shadow: var(--efu-shadow-light2black);
+    /* 毛玻璃仅在 html:not(.no-glass) 时开启；关闭时无 blur，夜间 50% 透明底让星空透出 */
+    overflow: hidden;
+    cursor: default;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  /* 与文章卡片一致：毛玻璃开启时才叠玻璃质感与玻璃边框 */
+  :global(html:not(.no-glass)) .dq-inner {
+    background: var(--glass-bg);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-highlight);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  :global(html[data-theme='dark']) .dq-inner {
+    background-color: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+  }
+  /* 夜间 + 毛玻璃关闭：强制保持 50% 透明且无 blur，星空直接透出（覆盖上方 glass 规则） */
+  :global(html[data-theme='dark'].no-glass) .dq-inner {
+    background-color: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .dq-inner:hover {
+    border: var(--style-border-hover);
+    box-shadow: var(--efu-shadow-main);
+  }
+  /* 照搬文章卡片光栅：hover 时平行四边形扫光 1.05s 单次 */
+  .dq-inner::after {
+    content: '';
+    position: absolute; top: 0; left: 0; z-index: 5;
+    width: 42%; height: 100%;
+    pointer-events: none; opacity: 0;
+    transform: translateX(-160%) skewX(-18deg);
+    background: linear-gradient(105deg,
+      transparent 0, rgba(255, 255, 255, .32) 50%, transparent 100%);
+  }
+  .dq-inner:hover::after {
+    opacity: 1;
+    animation: dqSheenSweep 1.05s cubic-bezier(.22, 1, .36, 1) 1 both;
+  }
+  @keyframes dqSheenSweep {
+    0%   { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+    15%  { transform: translateX(-110%) skewX(-18deg); opacity: .85; }
+    65%  { transform: translateX(80%) skewX(-18deg); opacity: .5; }
+    100% { transform: translateX(320%) skewX(-18deg); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dq-inner:hover::after { animation: none; }
+  }
+  .dq-label {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--efu-theme);
+    white-space: nowrap;
+    user-select: none;
+    z-index: 2;
+  }
+  .dq-label i {
+    font-size: 14px;
+  }
+  .dq-label-icon {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 1em;
+    height: 1em;
+    color: var(--efu-theme);
+    vertical-align: middle;
+  }
+  .dq-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+    /* 对齐首页右侧推荐标题 .home-center-item-title a：16px / 700 / 1.5 */
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--efu-fontcolor);
+    letter-spacing: 0.2px;
+  }
+  .dq-text.dq-fade {
+    animation: dq-in 0.45s ease both;
+  }
+  @keyframes dq-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .dq-next {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: var(--style-border);
+    border-radius: 50%;
+    background: var(--efu-card-bg);
+    color: var(--efu-fontcolor);
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s, transform 0.3s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  /* hover：主题色背景 + 上浮 + 放大；保留 translateY(-50%) 居中，绝不下沉 */
+  .dq-next:hover {
+    background: var(--efu-main);
+    color: var(--efu-nav-hover-text);
+    transform: translateY(calc(-50% - 3px)) scale(1.14);
+    box-shadow: var(--efu-shadow-main);
+  }
+  .dq-next i { font-size: 13px; }
+
+  @media screen and (max-width: 768px) {
+    .dq-bar {
+      width: calc(100% - 24px);
+      margin-top: 20px;
+    }
+    .dq-pet {
+      top: -70px;
+      height: 76px;
+    }
+    .dq-inner {
+      height: 44px;
+      border-radius: 10px;
+      padding-left: 14px;
+      gap: 10px;
+    }
+    .dq-label span { display: none; }
+    /* 移动端与首页推荐条目一致：14px */
+    .dq-text { font-size: 14px; }
+    .dq-next { width: 28px; height: 28px; }
+  }
+</style>

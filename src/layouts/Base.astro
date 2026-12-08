@@ -9,6 +9,7 @@ import Footer from '../components/Footer.astro';
 import Search from '../components/Search.astro';
 import Overlays from '../components/Overlays.astro';
 import GantzertWidget from '../components/GantzertWidget.astro';
+import DailyQuoteBar from '../components/DailyQuoteBar.astro';
 import Capsule from '../components/Capsule.astro';
 import MiniMusic from '../components/MiniMusic.astro';
 import MiniWeather from '../components/MiniWeather.astro';
@@ -274,6 +275,7 @@ const inlineVars = Object.entries(vars)
       class={type === '404' ? 'error' : post ? 'post' : 'page'}
     >
       <Header title={title} post={post} />
+      <DailyQuoteBar />
       <slot />
       {type !== '404' && <Footer />}
     </div>

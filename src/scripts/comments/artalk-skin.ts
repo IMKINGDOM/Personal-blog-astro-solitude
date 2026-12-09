@@ -4,6 +4,194 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
   if (!editor || editor.dataset.skinEnhanced === 'true') return;
   editor.dataset.skinEnhanced = 'true';
 
+  // 仿参考站：把插件面板锚定到文本框，浮层展开不挤压输入行
+  const textareaWrap = editor.querySelector<HTMLElement>('.atk-textarea-wrap');
+  const panel = editor.querySelector<HTMLElement>('.atk-plug-panel-wrap');
+  if (textareaWrap && panel && panel.parentElement !== textareaWrap) {
+    textareaWrap.appendChild(panel);
+  }
+
+  // 本地兜底表情：后端表情包未返回时仍保证表情按钮可用
+  window.setTimeout(() => {
+    const emojiBox = editor.querySelector<HTMLElement>('.atk-editor-plug-emoticons');
+    if (!emojiBox || emojiBox.dataset.localEmoji === '1') return;
+    if (emojiBox.querySelector('.atk-item')) return;
+    emojiBox.dataset.localEmoji = '1';
+    const grpWrap = document.createElement('div');
+    grpWrap.className = 'atk-grp-wrap';
+    const grp = document.createElement('div');
+    grp.className = 'atk-grp';
+    grp.dataset.index = '0';
+    grp.dataset.grpName = '颜表情';
+    grp.dataset.type = 'emoticon';
+    grp.dataset.localFallback = '1';
+    ['😀', '😂', '🥰', '😍', '🤩', '😎', '🤔', '😭', '👍', '👏', '🎉', '❤️', '🔥', '✨', '🌸', '🍀'].forEach((text) => {
+      const item = document.createElement('span');
+      item.className = 'atk-item';
+      item.title = text;
+      item.textContent = text;
+      grp.appendChild(item);
+    });
+    grpWrap.appendChild(grp);
+    emojiBox.appendChild(grpWrap);
+  }, 3000);
+
+  // 点选表情插入输入框（原生未处理时兜底；避免与原生重复插入）
+  const emojiBoxEl = editor.querySelector<HTMLElement>('.atk-editor-plug-emoticons');
+  const textareaEl = editor.querySelector<HTMLTextAreaElement>('.atk-textarea');
+  if (emojiBoxEl && textareaEl && !emojiBoxEl.dataset.clickBound) {
+    emojiBoxEl.dataset.clickBound = '1';
+    emojiBoxEl.addEventListener(
+      'click',
+      (e) => {
+        const item = (e.target as HTMLElement).closest<HTMLElement>('.atk-item');
+        if (!item || !textareaEl) return;
+        const text = item.textContent?.trim() ?? '';
+        if (!text) return;
+        e.stopPropagation();
+        const before = textareaEl.value;
+        const pos = textareaEl.selectionStart ?? before.length;
+        textareaEl.value = `${before.slice(0, pos)}${text}${before.slice(pos)}`;
+        textareaEl.dispatchEvent(new Event('input', { bubbles: true }));
+        textareaEl.focus();
+        textareaEl.setSelectionRange(pos + text.length, pos + text.length);
+      },
+      true,
+    );
+  }
+
+  // 长颜文字单独标记，避免放大后溢出（后端表情异步注入也能覆盖）
+  const markEmojiItems = () => {
+    editor.querySelectorAll<HTMLElement>('.atk-plug-panel-wrap .atk-item').forEach((el) => {
+      const text = el.textContent?.trim() ?? '';
+      el.classList.toggle('atk-item--text', [...text].length > 2);
+    });
+  };
+  markEmojiItems();
+  new MutationObserver(markEmojiItems).observe(editor, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+
+  // 分类栏去线 + 胶囊间距：Artalk 运行时重要样式会覆盖 CSS，这里用 inline important 锁定
+  const fixSwitcher = () => {
+    const sw = editor.querySelector<HTMLElement>('.atk-grp-switcher');
+    if (!sw || sw.dataset.skinFixed === '1') return;
+    sw.dataset.skinFixed = '1';
+    sw.style.setProperty('gap', '1em', 'important');
+    sw.style.setProperty('border', '0', 'important');
+    sw.style.setProperty('border-bottom', '0', 'important');
+    sw.style.setProperty('box-shadow', 'none', 'important');
+  };
+
+  // 新增「常规」分类：一组标准 emoji，置于颜表情之前
+  const REGULAR_EMOJI = ['😀', '😁', '🤩', '😍', '😎', '🥰', '😭', '👍', '👏', '🎉', '❤️', '🔥', '✨', '🌸', '🍀'];
+  const ensureRegularGroup = () => {
+    const sw = editor.querySelector<HTMLElement>('.atk-grp-switcher');
+    const wrap = editor.querySelector<HTMLElement>('.atk-grp-wrap');
+    if (!sw || !wrap || !wrap.querySelector('.atk-grp') || sw.querySelector('[data-regular="1"]')) return;
+    const grp = document.createElement('div');
+    grp.className = 'atk-grp';
+    grp.dataset.index = '99';
+    grp.dataset.grpName = '常规';
+    grp.dataset.type = 'emoticon';
+    grp.dataset.regular = '1';
+    grp.style.display = 'none';
+    REGULAR_EMOJI.forEach((text) => {
+      const item = document.createElement('span');
+      item.className = 'atk-item';
+      item.title = text;
+      item.textContent = text;
+      grp.appendChild(item);
+    });
+    wrap.insertBefore(grp, wrap.firstChild);
+    const tab = document.createElement('span');
+    tab.dataset.index = '99';
+    tab.dataset.regular = '1';
+    tab.textContent = '常规';
+    sw.insertBefore(tab, sw.firstChild);
+  };
+  // 接管分类切换：按 data-index 显示对应分组，避免原生逻辑不识别新增分组
+  // 绑定到 editor（面板异步渲染，初始化时尚不存在）
+  if (!editor.dataset.switchDelegated) {
+    editor.dataset.switchDelegated = '1';
+    editor.addEventListener(
+      'click',
+      (e) => {
+        const tab = (e.target as HTMLElement).closest<HTMLElement>('.atk-grp-switcher span[data-index]');
+        if (!tab || !editor.contains(tab)) return;
+        const idx = tab.dataset.index;
+        if (!idx) return;
+        const sw = tab.parentElement;
+        if (!sw) return;
+        e.preventDefault();
+        e.stopPropagation();
+        sw.querySelectorAll<HTMLElement>('span[data-index]').forEach((s) => {
+          s.classList.toggle('active', s === tab);
+        });
+        editor.querySelectorAll<HTMLElement>('.atk-editor-plug-emoticons .atk-grp').forEach((g) => {
+          g.style.display = g.dataset.index === idx ? '' : 'none';
+        });
+      },
+      true,
+    );
+  }
+
+  // 分类切换：仅当前分组参与 flex 布局，其它分组保持隐藏
+  const syncGroups = () => {
+    fixSwitcher();
+    ensureRegularGroup();
+    // 后端表情加载后移除本地兜底分组，避免重复
+    const fallback = editor.querySelector<HTMLElement>('.atk-grp[data-local-fallback="1"]');
+    const realGroups = editor.querySelectorAll<HTMLElement>('.atk-grp:not([data-local-fallback="1"])');
+    if (fallback && realGroups.length) {
+      if (fallback.style.display !== 'none') {
+        realGroups[0].style.display = '';
+        realGroups.forEach((g) => g.classList.toggle('active', g === realGroups[0]));
+        editor.querySelectorAll<HTMLElement>('.atk-grp-switcher span[data-index]').forEach((s, i) => {
+          s.classList.toggle('active', i === 0);
+        });
+      }
+      fallback.remove();
+    }
+    editor.querySelectorAll<HTMLElement>('.atk-editor-plug-emoticons .atk-grp').forEach((g) => {
+      g.classList.toggle('is-active-grp', g.style.display !== 'none');
+    });
+  };
+  syncGroups();
+  new MutationObserver(syncGroups).observe(editor, {
+    attributes: true,
+    attributeFilter: ['style'],
+    subtree: true,
+  });
+
+  // 面板放大后按视口空间自动向上/向下弹出，保证整块不被裁掉
+  let lastPanelMax = -1;
+  const placePanel = () => {
+    const wrapEl = editor.querySelector<HTMLElement>('.atk-textarea-wrap');
+    const panelEl = editor.querySelector<HTMLElement>('.atk-plug-panel-wrap');
+    if (!wrapEl || !panelEl || !panelEl.offsetHeight) return;
+    const rect = wrapEl.getBoundingClientRect();
+    const below = Math.max(120, window.innerHeight - rect.bottom - 18);
+    const above = Math.max(120, rect.top - 18);
+    const need = panelEl.scrollHeight;
+    const goUp = below < need && above > below;
+    const max = Math.min(460, Math.max(180, goUp ? above : below));
+    panelEl.classList.toggle('atk-panel-up', goUp);
+    if (max !== lastPanelMax) {
+      panelEl.style.maxHeight = `${max}px`;
+      lastPanelMax = max;
+    }
+  };
+  document.addEventListener('click', () => {
+    window.setTimeout(placePanel, 60);
+    window.setTimeout(placePanel, 350);
+  });
+  window.addEventListener('resize', placePanel);
+  const panelEl0 = editor.querySelector<HTMLElement>('.atk-plug-panel-wrap');
+  if (panelEl0) new ResizeObserver(placePanel).observe(panelEl0);
+
   // 输入框标签：用 data-label 供 CSS ::before 显示「昵称/邮箱/网址」
   const fields: Array<[string, string, string]> = [
     ['.atk-name', '昵称', '必填'],
@@ -21,6 +209,31 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
     wrap.appendChild(input);
     input.placeholder = ph;
   });
+
+  // 表情面板浮层化后，点击面板外的空白处应收起面板（Artalk 原生不响应外部点击）
+  if (!editor.dataset.panelOutsideBound) {
+    editor.dataset.panelOutsideBound = 'true';
+    document.addEventListener(
+      'click',
+      (e) => {
+        const panel = document.querySelector<HTMLElement>(
+          '#post-comment .atk-plug-panel-wrap',
+        );
+        if (!panel || !panel.offsetHeight) return;
+        const trigger = document.querySelector<HTMLElement>(
+          '#post-comment .atk-plug-btn',
+        );
+        if (!trigger) return;
+        const target = e.target as HTMLElement;
+        // 任意插件按钮（表情/图片/MD）点击都不视为外部点击；面板内同样不处理
+        if (target.closest('#post-comment .atk-plug-btn')) return;
+        if (!panel.contains(target)) {
+          trigger.click();
+        }
+      },
+      true,
+    );
+  }
 
   // 字数统计：在文本框右下角显示「N/500」
   const wrap = editor.querySelector<HTMLElement>('.atk-textarea-wrap');

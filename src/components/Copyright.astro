@@ -46,6 +46,51 @@ const background = String(p.avatar_background ?? c.author_background ?? '');
       {String(p.desc ?? config.description)}
     </div>
   </div>
+  <div class="post-support-bar" role="group" aria-label="支持作者">
+    <span class="post-like-wrap" data-like-wrap>
+      <button
+        class="post-support-btn post-support-btn--like"
+        type="button"
+        data-support="like"
+        aria-label="点赞"
+        aria-describedby="post-like-popover"
+      >
+        <i class="solitude fas fa-thumbs-up" aria-hidden="true"></i>
+        <span>点赞</span>
+      </button>
+      <span
+        class="post-like-popover"
+        id="post-like-popover"
+        role="status"
+        aria-live="polite"
+      >
+        <span class="post-like-popover__arrow" aria-hidden="true"></span>
+        <span class="post-like-popover__thanks">感谢，您就是我的精神股东！</span>
+        <span class="post-like-popover__divider" aria-hidden="true"></span>
+        <span class="post-like-popover__count">
+          点赞数：<strong data-like-count>0</strong>
+        </span>
+      </span>
+    </span>
+    <button
+      class="post-support-btn post-support-btn--reward"
+      type="button"
+      data-support="reward"
+      aria-label="打赏"
+    >
+      <i class="solitude fas fa-heart" aria-hidden="true"></i>
+      <span>打赏</span>
+    </button>
+    <a
+      class="post-support-btn post-support-btn--subscribe"
+      href={url('/rss/')}
+      data-support="subscribe"
+      aria-label="订阅"
+    >
+      <i class="solitude fas fa-rss" aria-hidden="true"></i>
+      <span>订阅</span>
+    </a>
+  </div>
   {(cfg.post.share.enable || cfg.post.award.enable) && (
     <div
       class="post-tools tw:[#post_.post-copyright_&]:flex tw:[#post_.post-copyright_&]:items-center tw:[#post_.post-copyright_&]:justify-center tw:[#post_.post-copyright_&]:flex-wrap tw:[#post_&]:flex tw:[#post_&]:justify-center tw:[#post_&]:flex-wrap"
@@ -112,3 +157,141 @@ const background = String(p.avatar_background ?? c.author_background ?? '');
     </div>
   )}
 </section>
+
+<div class="reward-modal" id="reward-modal" hidden>
+  <div class="reward-modal__backdrop" data-reward-close></div>
+  <div
+    class="reward-modal__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reward-modal-title"
+  >
+    <button
+      class="reward-modal__close"
+      type="button"
+      data-reward-close
+      aria-label="关闭"
+    >
+      ×
+    </button>
+    <h3 class="reward-modal__title" id="reward-modal-title">感谢您的打赏</h3>
+    <div class="reward-modal__qr-list">
+      <figure class="reward-qr">
+        <img src={url('/img/reward/wechat-qr.svg')} alt="微信收款码" />
+        <figcaption>微信</figcaption>
+      </figure>
+      <figure class="reward-qr">
+        <img src={url('/img/reward/alipay-qr.svg')} alt="支付宝收款码" />
+        <figcaption>支付宝</figcaption>
+      </figure>
+    </div>
+    <div class="reward-modal__divider"></div>
+    <div class="reward-supporters" data-reward-supporters>
+      <div class="reward-supporters__inner">
+        <strong>赞赏者名单</strong>
+        <span>因为你们的支持让我意识到写文章的价值🙏</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LIKE_STORE_KEY = 'step-post-likes-v1';
+
+  function readLikeMap(): Record<string, number> {
+    try {
+      const raw = localStorage.getItem(LIKE_STORE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function renderLikeCount() {
+    const map = readLikeMap();
+    const value = Number(map[location.pathname]);
+    const count = Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+    document.querySelectorAll<HTMLElement>('[data-like-count]').forEach((el) => {
+      el.textContent = String(count);
+    });
+  }
+
+  renderLikeCount();
+
+  function openRewardModal() {
+    const modal = document.querySelector<HTMLElement>('#reward-modal');
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.classList.add('reward-modal-open');
+  }
+
+  function closeRewardModal() {
+    const modal = document.querySelector<HTMLElement>('#reward-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('reward-modal-open');
+  }
+
+  function burstConfetti(box: HTMLElement) {
+    const colors = ['#ff3842', '#ffc848', '#1677ff', '#ffffff', '#ffd166'];
+    for (let i = 0; i < 28; i += 1) {
+      const piece = document.createElement('span');
+      piece.className = 'reward-confetti';
+      piece.style.left = `${8 + Math.random() * 84}%`;
+      piece.style.top = `${22 + Math.random() * 56}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.setProperty('--tx', `${(Math.random() - 0.5) * 140}px`);
+      piece.style.setProperty('--ty', `${(Math.random() - 0.5) * 46}px`);
+      piece.style.setProperty('--rot', `${Math.random() * 720 - 360}deg`);
+      piece.style.animationDelay = `${Math.random() * 0.18}s`;
+      box.appendChild(piece);
+      window.setTimeout(() => piece.remove(), 1300);
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('[data-support="like"]')) {
+      event.preventDefault();
+      const map = readLikeMap();
+      const key = location.pathname;
+      const next = (Number(map[key]) || 0) + 1;
+      map[key] = next;
+      try {
+        localStorage.setItem(LIKE_STORE_KEY, JSON.stringify(map));
+      } catch {
+        /* storage unavailable: keep in-memory display only */
+      }
+      renderLikeCount();
+      const wrap = target.closest<HTMLElement>('[data-like-wrap]');
+      if (wrap) {
+        wrap.classList.remove('is-liked');
+        void wrap.offsetWidth;
+        wrap.classList.add('is-liked');
+        window.setTimeout(() => wrap.classList.remove('is-liked'), 1600);
+      }
+      return;
+    }
+    if (target.closest('[data-support="reward"]')) {
+      event.preventDefault();
+      openRewardModal();
+      return;
+    }
+    if (target.closest('[data-reward-close]')) closeRewardModal();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeRewardModal();
+  });
+
+  document.addEventListener('mouseover', (event) => {
+    const target = event.target as HTMLElement;
+    const box = target.closest<HTMLElement>('[data-reward-supporters]');
+    if (!box) return;
+    const related = event.relatedTarget as Node | null;
+    if (related && box.contains(related)) return;
+    burstConfetti(box);
+  });
+</script>

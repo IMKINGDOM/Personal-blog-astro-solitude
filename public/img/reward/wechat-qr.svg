@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" rx="24" fill="#f7f8fa"/>
+  <rect x="24" y="24" width="352" height="352" fill="url(#dots)"/>
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="10" height="10" fill="#1c1c22"/>
+      <rect x="14" y="14" width="10" height="10" fill="#1c1c22"/>
+    </pattern>
+  </defs>
+  <g fill="#f7f8fa">
+    <rect x="40" y="40" width="88" height="88" rx="8"/>
+    <rect x="272" y="40" width="88" height="88" rx="8"/>
+    <rect x="40" y="272" width="88" height="88" rx="8"/>
+  </g>
+  <g fill="#1c1c22">
+    <rect x="52" y="52" width="64" height="64" rx="4"/>
+    <rect x="284" y="52" width="64" height="64" rx="4"/>
+    <rect x="52" y="284" width="64" height="64" rx="4"/>
+  </g>
+  <g fill="#f7f8fa">
+    <rect x="64" y="64" width="40" height="40" rx="2"/>
+    <rect x="296" y="64" width="40" height="40" rx="2"/>
+    <rect x="64" y="296" width="40" height="40" rx="2"/>
+  </g>
+  <g fill="#1c1c22">
+    <rect x="76" y="76" width="16" height="16"/>
+    <rect x="308" y="76" width="16" height="16"/>
+    <rect x="76" y="308" width="16" height="16"/>
+  </g>
+  <rect x="132" y="132" width="136" height="136" rx="28" fill="#ffffff" stroke="#d8dee9" stroke-width="4"/>
+  <text x="200" y="196" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="34" font-weight="700" fill="#1c1c22">微信</text>
+  <text x="200" y="236" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#7a7f8a">收款码</text>
+</svg>

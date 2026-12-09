@@ -1441,9 +1441,13 @@ html[data-theme="dark"] #post-comment .atk-field-wrap {
 }
 html[data-theme="dark"] #post-comment .atk-field-wrap::before {
   background: #2b2d33 !important;
-  color: var(--efu-main) !important;
+  color: #ffffff !important;
   padding: 0 12px !important;
-  border-radius: 16px 0 0 16px;
+  border-radius: 20px 0 0 20px !important;
+  /* 填满胶囊高度，消除上下间隙：与外层 40px 胶囊同高同弧 */
+  height: 40px !important;
+  line-height: 40px !important;
+  align-self: stretch !important;
   font-weight: 700;
 }
 html[data-theme="dark"] #post-comment .atk-field-wrap input {
@@ -1451,4 +1455,908 @@ html[data-theme="dark"] #post-comment .atk-field-wrap input {
 }
 html[data-theme="dark"] #post-comment .atk-field-wrap input::placeholder {
   color: #9a9a9e !important;
+}
+
+/* ===== 11) 表情面板浮层化：展开时不挤压昵称/邮箱/网址输入行 ===== */
+#post-comment .atk-plug-panel-wrap {
+  position: absolute !important;
+  left: 0 !important;
+  top: 100% !important;
+  margin-top: 8px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  z-index: 50 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .28) !important;
+}
+
+/* ===== 12) 仿参考站评论排版：独立可拉伸文本框 + 左下工具 + 胶囊信息行 ===== */
+html[data-theme] #post-comment .atk-main-editor {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: auto auto !important;
+  grid-template-areas:
+    "textarea textarea"
+    "header send" !important;
+  column-gap: 12px !important;
+  row-gap: 12px !important;
+  position: relative !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#post-comment .atk-textarea-wrap {
+  grid-area: textarea !important;
+  position: relative !important;
+  min-width: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+#post-comment .atk-textarea {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 150px !important;
+  max-height: 420px !important;
+  padding: 14px 14px 44px !important;
+  resize: vertical !important;
+  overflow: auto !important;
+  border: 1px solid var(--efu-card-border) !important;
+  border-radius: 12px !important;
+  background: var(--efu-card-bg) !important;
+  color: var(--efu-fontcolor) !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] #post-comment .atk-textarea {
+  background: #1b1c20 !important;
+  border-color: #3d3d3f !important;
+}
+#post-comment .atk-header {
+  grid-area: header !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  background: transparent !important;
+}
+#post-comment .atk-bottom {
+  display: contents !important;
+}
+#post-comment .atk-bottom-left {
+  grid-area: textarea !important;
+  align-self: end !important;
+  justify-self: start !important;
+  z-index: 5 !important;
+  margin: 0 0 15px 14px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  gap: 10px !important;
+}
+#post-comment .atk-bottom > .atk-item:last-child {
+  grid-area: send !important;
+  align-self: end !important;
+  justify-self: end !important;
+}
+#post-comment .atk-plug-btn {
+  color: var(--efu-secondtext) !important;
+  transition: color .18s, transform .18s !important;
+}
+#post-comment .atk-plug-btn:hover {
+  color: var(--efu-main) !important;
+  transform: translateY(-1px) !important;
+}
+/* 第三个插件按钮显示为 Markdown 标识，功能仍为 Artalk 原预览 */
+#post-comment .atk-bottom-left .atk-plug-btn:nth-child(3) i svg {
+  display: none !important;
+}
+#post-comment .atk-bottom-left .atk-plug-btn:nth-child(3) i::after {
+  content: "MD" !important;
+  display: inline-block !important;
+  width: 14px !important;
+  height: 14px !important;
+  border: 1px solid currentColor !important;
+  border-radius: 2px !important;
+  font: 800 9px/12px ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  text-align: center !important;
+  letter-spacing: -.5px !important;
+}
+#post-comment .atk-char-count {
+  right: 16px !important;
+  bottom: 16px !important;
+  z-index: 5 !important;
+}
+#post-comment .atk-notify-wrap {
+  display: none !important;
+}
+/* 面板锚定文本框，展开时向文本框上方浮出，不挤压胶囊行 */
+#post-comment .atk-plug-panel-wrap {
+  top: calc(100% + 8px) !important;
+  bottom: auto !important;
+  margin-top: 0 !important;
+}
+html[data-theme="dark"] #post-comment .atk-plug-btn:hover,
+html[data-theme="dark"] #post-comment .atk-plug-btn.active,
+html[data-theme="dark"] #post-comment .atk-plug-btn.atk-active,
+html[data-theme="dark"] #post-comment .atk-plug-btn[aria-expanded="true"] {
+  background: var(--efu-main) !important;
+  color: #1b1c20 !important;
+  border-radius: 6px !important;
+}
+@media (max-width: 768px) {
+  html[data-theme] #post-comment .atk-main-editor {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas:
+      "textarea"
+      "header"
+      "send" !important;
+  }
+  #post-comment .atk-bottom > .atk-item:last-child {
+    justify-self: end !important;
+  }
+  #post-comment .atk-header .atk-field-wrap {
+    flex: 1 1 45% !important;
+  }
+}
+
+/* ===== 13) 胶囊压扁：高度贴近文字；缩小输入框/占位字号，给长邮箱留空间 ===== */
+html[data-theme] #post-comment .atk-field-wrap {
+  height: 30px !important;
+  min-height: 30px !important;
+  border-radius: 15px !important;
+}
+html[data-theme] #post-comment .atk-field-wrap::before {
+  height: 28px !important;
+  min-height: 28px !important;
+  line-height: 28px !important;
+  padding: 0 9px !important;
+  border-radius: 15px 0 0 15px !important;
+  font-size: 12px !important;
+  letter-spacing: 0 !important;
+}
+html[data-theme] #post-comment .atk-field-wrap input {
+  height: 28px !important;
+  line-height: 16px !important;
+  font-size: 12px !important;
+  letter-spacing: 0 !important;
+  padding: 0 4px !important;
+}
+html[data-theme] #post-comment .atk-field-wrap input::placeholder {
+  font-size: 12px !important;
+  line-height: 16px !important;
+}
+html[data-theme] #post-comment .atk-send-btn {
+  height: 30px !important;
+  min-width: 64px !important;
+  border-radius: 15px !important;
+  font-size: 12px !important;
+  line-height: 28px !important;
+  padding: 0 12px !important;
+}
+
+/* ===== 14) 文章底部：点赞 / 打赏 / 订阅 三色胶囊 ===== */
+.post-copyright .post-support-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 16px !important;
+  margin: 22px 0 20px !important;
+}
+.post-support-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 38px !important;
+  padding: 0 20px !important;
+  border: 0 !important;
+  border-radius: 19px !important;
+  color: #ffffff !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18) !important;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease !important;
+}
+.post-support-btn:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.08) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .26) !important;
+}
+.post-support-btn:active {
+  transform: translateY(0) scale(.97) !important;
+}
+.post-support-btn i {
+  font-size: 16px !important;
+  line-height: 1 !important;
+}
+.post-support-btn--like {
+  background: #ffc848 !important;
+  color: #1b1c20 !important;
+}
+.post-support-btn--reward {
+  background: #ff3842 !important;
+}
+.post-support-btn--subscribe {
+  background: #003153 !important;
+}
+
+/* ===== 14b) 点赞悬浮气泡：机器人弹窗式弹出 + 累计点赞数 ===== */
+.post-like-wrap {
+  position: relative !important;
+  display: inline-flex !important;
+}
+.post-like-popover {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: calc(100% + 14px) !important;
+  z-index: 40 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 9px !important;
+  min-width: 252px !important;
+  padding: 15px 20px 14px !important;
+  border: 1px solid rgba(255, 200, 72, .38) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(155deg, rgba(38, 40, 48, .98), rgba(20, 22, 28, .98)) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translate(-50%, 12px) scale(.84) !important;
+  transform-origin: 50% 100% !important;
+  transition:
+    opacity .18s ease,
+    visibility .18s ease,
+    transform .42s cubic-bezier(.34, 1.56, .64, 1) !important;
+}
+.post-like-wrap:hover .post-like-popover,
+.post-like-wrap:focus-within .post-like-popover,
+.post-like-wrap.is-liked .post-like-popover {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translate(-50%, 0) scale(1) !important;
+}
+.post-like-popover__arrow {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: -7px !important;
+  width: 12px !important;
+  height: 12px !important;
+  transform: translateX(-50%) rotate(45deg) !important;
+  background: #202229 !important;
+  border-right: 1px solid rgba(255, 200, 72, .38) !important;
+  border-bottom: 1px solid rgba(255, 200, 72, .38) !important;
+  border-radius: 0 0 2px 0 !important;
+}
+.post-like-popover__thanks {
+  color: #ffc848 !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  letter-spacing: .4px !important;
+  text-shadow: 0 0 14px rgba(255, 200, 72, .32) !important;
+}
+.post-like-popover__divider {
+  width: 62px !important;
+  height: 1px !important;
+  background: linear-gradient(90deg, transparent, rgba(255, 200, 72, .62), transparent) !important;
+}
+.post-like-popover__count {
+  color: rgba(255, 255, 255, .82) !important;
+  font-size: 13px !important;
+  letter-spacing: .3px !important;
+}
+.post-like-popover__count strong {
+  display: inline-block !important;
+  min-width: 22px !important;
+  color: #ffc848 !important;
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+}
+.post-like-wrap.is-liked .post-like-popover__count strong {
+  animation: likeCountPop .52s cubic-bezier(.34, 1.56, .64, 1) !important;
+}
+.post-like-wrap.is-liked .post-support-btn--like {
+  animation: likeBtnPop .5s cubic-bezier(.34, 1.56, .64, 1) !important;
+}
+@keyframes likeCountPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.4) rotate(-4deg); }
+  100% { transform: scale(1); }
+}
+@keyframes likeBtnPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.16) translateY(-3px); }
+  100% { transform: scale(1); }
+}
+html:not([data-theme="dark"]) .post-like-popover {
+  border-color: rgba(0, 0, 0, .09) !important;
+  background: rgba(255, 255, 255, .98) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .16) !important;
+  color: #1b1c20 !important;
+}
+html:not([data-theme="dark"]) .post-like-popover__arrow {
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, .09) !important;
+}
+html:not([data-theme="dark"]) .post-like-popover__thanks {
+  color: #c58b00 !important;
+  text-shadow: none !important;
+}
+html:not([data-theme="dark"]) .post-like-popover__count {
+  color: #4c4f57 !important;
+}
+@media (max-width: 768px) {
+  .post-copyright .post-support-bar {
+    gap: 10px !important;
+    margin: 18px 0 16px !important;
+  }
+  .post-support-btn {
+    height: 34px !important;
+    padding: 0 15px !important;
+    border-radius: 17px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* ===== 15) 打赏浮窗：二维码 + 赞赏者名单（hover 红色撒花） ===== */
+body.reward-modal-open {
+  overflow: hidden !important;
+}
+.reward-modal[hidden] {
+  display: none !important;
+}
+.reward-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  font-family: inherit !important;
+}
+.reward-modal__backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+  background: rgba(8, 9, 12, .78) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(6px) !important;
+}
+.reward-modal__panel {
+  position: relative !important;
+  width: 420px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 28px 26px 26px !important;
+  border: 1px solid rgba(255, 255, 255, .1) !important;
+  border-radius: 18px !important;
+  background: #1b1c22 !important;
+  color: #ffffff !important;
+  text-align: center !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .55) !important;
+  animation: rewardModalIn .26s cubic-bezier(.2, .8, .2, 1) both !important;
+}
+@keyframes rewardModalIn {
+  from { opacity: 0; transform: translateY(14px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.reward-modal__close {
+  position: absolute !important;
+  top: 10px !important;
+  right: 14px !important;
+  width: 30px !important;
+  height: 30px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: #9a9ba1 !important;
+  font-size: 24px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  transition: color .2s, background .2s !important;
+}
+.reward-modal__close:hover {
+  background: rgba(255, 255, 255, .08) !important;
+  color: #ffffff !important;
+}
+.reward-modal__title {
+  margin: 0 0 22px !important;
+  color: #ff3842 !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  letter-spacing: .5px !important;
+}
+.reward-modal__qr-list {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 22px !important;
+}
+.reward-qr {
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.reward-qr img {
+  width: 150px !important;
+  height: 150px !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border: 3px solid rgba(255, 255, 255, .85) !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  display: block !important;
+}
+.reward-qr figcaption {
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+.reward-modal__divider {
+  height: 1px !important;
+  margin: 24px 0 20px !important;
+  background: rgba(255, 255, 255, .12) !important;
+}
+.reward-supporters {
+  position: relative !important;
+  overflow: hidden !important;
+  padding: 16px 18px !important;
+  border: 1px solid #3d3d3f !important;
+  border-radius: 14px !important;
+  background: #23242a !important;
+  transition: background .25s ease, border-color .25s ease, transform .25s ease !important;
+}
+.reward-supporters:hover {
+  background: #ff3842 !important;
+  border-color: #ff3842 !important;
+  transform: translateY(-2px) !important;
+}
+.reward-supporters__inner {
+  position: relative !important;
+  z-index: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: #ffffff !important;
+}
+.reward-supporters__inner strong {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+.reward-supporters__inner span {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #d8d9de !important;
+}
+.reward-supporters:hover .reward-supporters__inner span {
+  color: #ffffff !important;
+}
+.reward-confetti {
+  position: absolute !important;
+  z-index: 1 !important;
+  width: 7px !important;
+  height: 11px !important;
+  border-radius: 2px !important;
+  pointer-events: none !important;
+  opacity: 0;
+  animation: rewardConfetti 1.05s ease-out forwards !important;
+}
+@keyframes rewardConfetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  70% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(.6);
+  }
+}
+@media (max-width: 520px) {
+  .reward-modal__panel {
+    padding: 24px 18px 20px !important;
+  }
+  .reward-modal__qr-list {
+    gap: 14px !important;
+  }
+  .reward-qr img {
+    width: 132px !important;
+    height: 132px !important;
+  }
+  .reward-modal__title {
+    font-size: 18px !important;
+  }
+}
+
+/* ===== 16) 评论区交互修正：标签 hover 主题色 / 发送浮动 / 输入框无变色 ===== */
+html[data-theme] #post-comment .atk-field-wrap {
+  --support-field-bg: var(--efu-card-bg);
+  --support-label-bg: color-mix(in srgb, var(--efu-card-bg) 86%, #000000);
+}
+html[data-theme="dark"] #post-comment .atk-field-wrap {
+  --support-field-bg: #1b1c20;
+  --support-label-bg: #2b2d33;
+}
+html[data-theme] #post-comment .atk-field-wrap,
+html[data-theme] #post-comment .atk-field-wrap:hover,
+html[data-theme] #post-comment .atk-field-wrap:focus-within,
+html[data-theme] #post-comment .atk-field-wrap.atk-on,
+html[data-theme] #post-comment .atk-field-wrap.atk-active,
+html[data-theme] #post-comment .atk-field-wrap:has(input:not(:placeholder-shown)) {
+  background: var(--support-field-bg) !important;
+  border-color: #3d3d3f !important;
+}
+html[data-theme] #post-comment .atk-field-wrap::before,
+html[data-theme] #post-comment .atk-field-wrap:hover::before,
+html[data-theme] #post-comment .atk-field-wrap:focus-within::before,
+html[data-theme] #post-comment .atk-field-wrap.atk-on::before,
+html[data-theme] #post-comment .atk-field-wrap.atk-active::before,
+html[data-theme] #post-comment .atk-field-wrap:has(input:not(:placeholder-shown))::before {
+  background: var(--support-label-bg) !important;
+  color: #ffffff !important;
+  transition: color .2s ease !important;
+}
+html[data-theme] #post-comment .atk-field-wrap:hover::before {
+  color: var(--efu-main) !important;
+}
+html[data-theme] #post-comment .atk-field-wrap input,
+html[data-theme] #post-comment .atk-field-wrap input:hover,
+html[data-theme] #post-comment .atk-field-wrap input:focus,
+html[data-theme] #post-comment .atk-field-wrap input:not(:placeholder-shown),
+html[data-theme] #post-comment .atk-field-wrap input:-webkit-autofill {
+  background: transparent !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--support-field-bg) inset !important;
+  box-shadow: 0 0 0 1000px var(--support-field-bg) inset !important;
+  -webkit-text-fill-color: #f7f7fa !important;
+  transition: none !important;
+}
+#post-comment .atk-send-btn {
+  transition: transform .22s cubic-bezier(.34, 1.56, .64, 1), box-shadow .22s ease, filter .22s ease !important;
+}
+#post-comment .atk-send-btn:hover {
+  transform: translateY(-2px) scale(1.06) !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .3) !important;
+  filter: brightness(1.06) !important;
+}
+#post-comment .atk-send-btn:active {
+  transform: translateY(0) scale(.98) !important;
+}
+/* 表情面板不透明背景：浮在胶囊行上方时不透出下方文字 */
+#post-comment .atk-plug-panel-wrap {
+  background: #1b1c22 !important;
+  border: 1px solid #3d3d3f !important;
+  padding: 10px !important;
+}
+html[data-theme="light"] #post-comment .atk-plug-panel-wrap {
+  background: #ffffff !important;
+  border-color: #e3e5eb !important;
+}
+
+/* ===== 18) 表情面板：全部浮于上层 + 大图标 + 横向滑动 ===== */
+html[data-theme] #post-comment .atk-main-editor {
+  overflow: visible !important;
+}
+#post-comment .atk-plug-panel-wrap {
+  z-index: 9999 !important;
+  max-height: min(58vh, 460px);
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .5) !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap {
+  display: block !important;
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 6px 4px 12px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #6b6d75 transparent !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp::-webkit-scrollbar {
+  height: 8px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp::-webkit-scrollbar-thumb {
+  background: #6b6d75 !important;
+  border-radius: 4px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-item {
+  flex: 0 0 84px !important;
+  width: 84px !important;
+  height: 84px !important;
+  min-width: 84px !important;
+  font-size: 42px !important;
+  line-height: 1 !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, .05) !important;
+  transition: transform .16s ease, background .16s ease !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-item:hover {
+  transform: scale(1.16) !important;
+  background: rgba(255, 200, 72, .18) !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-item--text {
+  flex-basis: 180px !important;
+  width: 180px !important;
+  min-width: 180px !important;
+  font-size: 17px !important;
+  letter-spacing: .2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#post-comment .atk-plug-panel-wrap.atk-panel-up {
+  top: auto !important;
+  bottom: calc(100% + 8px) !important;
+}
+
+/* ===== 19) 浅色模式评论胶囊：灰底黑字 + 与主评论框同色外圈 ===== */
+html[data-theme="light"] #post-comment .atk-field-wrap,
+html[data-theme="light"] #post-comment .atk-field-wrap:hover,
+html[data-theme="light"] #post-comment .atk-field-wrap:focus-within,
+html[data-theme="light"] #post-comment .atk-field-wrap.atk-on,
+html[data-theme="light"] #post-comment .atk-field-wrap.atk-active,
+html[data-theme="light"] #post-comment .atk-field-wrap:has(input:not(:placeholder-shown)) {
+  border-color: #e3e8f7 !important;
+  background: #ffffff !important;
+}
+html[data-theme="light"] #post-comment .atk-field-wrap::before,
+html[data-theme="light"] #post-comment .atk-field-wrap:hover::before,
+html[data-theme="light"] #post-comment .atk-field-wrap:focus-within::before,
+html[data-theme="light"] #post-comment .atk-field-wrap.atk-on::before,
+html[data-theme="light"] #post-comment .atk-field-wrap.atk-active::before,
+html[data-theme="light"] #post-comment .atk-field-wrap:has(input:not(:placeholder-shown))::before {
+  background: #e9ebf0 !important;
+  color: #111318 !important;
+  -webkit-text-fill-color: #111318 !important;
+}
+html[data-theme="light"] #post-comment .atk-field-wrap input,
+html[data-theme="light"] #post-comment .atk-field-wrap input:hover,
+html[data-theme="light"] #post-comment .atk-field-wrap input:focus,
+html[data-theme="light"] #post-comment .atk-field-wrap input:not(:placeholder-shown),
+html[data-theme="light"] #post-comment .atk-field-wrap input:-webkit-autofill {
+  color: #111318 !important;
+  -webkit-text-fill-color: #111318 !important;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+}
+html[data-theme="light"] #post-comment .atk-field-wrap input::placeholder {
+  color: #111318 !important;
+  -webkit-text-fill-color: #111318 !important;
+}
+
+/* ===== 20) 表情面板最终布局：分类置顶 / 半尺寸 / 仅纵向滚动 ===== */
+#post-comment .atk-editor-plug-emoticons {
+  display: flex !important;
+  flex-direction: column !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  order: -1 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 4px 0 9px !important;
+  margin-bottom: 6px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .1) !important;
+  background: #1b1c22 !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 2 !important;
+}
+html[data-theme="light"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  background: #ffffff !important;
+  border-bottom-color: #e3e5eb !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap {
+  order: 0 !important;
+  overflow: visible !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp {
+  display: none !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp.is-active-grp {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-content: flex-start !important;
+  gap: 6px !important;
+  padding: 2px 4px 8px !important;
+  max-height: 214px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-item {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  font-size: 21px !important;
+  border-radius: 8px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-item--text {
+  flex-basis: 96px !important;
+  width: 96px !important;
+  min-width: 96px !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-item img {
+  max-width: 38px !important;
+  max-height: 38px !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+
+/* ===== 21) 分类栏去线胶囊化 + 胶囊标签色块贴边 ===== */
+#post-comment .atk-grp-switcher,
+#post-comment .atk-grp-switcher:hover {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  gap: 1em !important;
+}
+#post-comment .atk-grp-switcher span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 28px !important;
+  padding: 3px 14px !important;
+  border-radius: 999px !important;
+}
+html[data-theme] #post-comment .atk-field-wrap::before {
+  height: 30px !important;
+  min-height: 30px !important;
+  line-height: 30px !important;
+  margin: -1px 0 -1px -1px !important;
+  border-radius: 15px 0 0 15px !important;
+}
+
+/* ===== 22) 点赞浮框：浅色模式改用主题蓝 ===== */
+html:not([data-theme="dark"]) .post-like-popover__thanks,
+html:not([data-theme="dark"]) .post-like-popover__count strong {
+  color: #425aef !important;
+  text-shadow: none !important;
+}
+html:not([data-theme="dark"]) .post-like-popover,
+html:not([data-theme="dark"]) .post-like-popover__arrow {
+  border-color: rgba(66, 90, 239, .38) !important;
+}
+html:not([data-theme="dark"]) .post-like-popover__divider {
+  background: linear-gradient(90deg, transparent, rgba(66, 90, 239, .62), transparent) !important;
+}
+
+/* ===== 23) 分类标签栏：复刻参考图（近黑底 / 深灰选中块 / 浅灰白字 / 大字号） ===== */
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  background: #0d0e10 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  padding: 6px 8px !important;
+  gap: 1em !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 36px !important;
+  padding: 4px 16px !important;
+  border-radius: 8px !important;
+  font-size: 18px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  background: transparent !important;
+  color: #f4f4f4 !important;
+  -webkit-text-fill-color: #f4f4f4 !important;
+  transition: background .18s, color .18s !important;
+}
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span:hover,
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span.active,
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span.active:hover {
+  background: #202024 !important;
+  color: #f4f4f4 !important;
+  -webkit-text-fill-color: #f4f4f4 !important;
+  font-weight: 500 !important;
+}
+html[data-theme="light"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  background: #f7f8fa !important;
+}
+html[data-theme="light"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span {
+  color: #33363d !important;
+  -webkit-text-fill-color: #33363d !important;
+}
+html[data-theme="light"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span:hover,
+html[data-theme="light"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span.active,
+html[data-theme="light"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span.active:hover {
+  background: #e3e5eb !important;
+  color: #111318 !important;
+  -webkit-text-fill-color: #111318 !important;
+}
+
+/* ===== 24) 分类栏：贴齐面板圆框 + 融色底 + 暗色 hover 黄底白字 + 缩小字号 ===== */
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  margin: -11px -11px 8px !important;
+  padding: 8px 14px !important;
+  width: auto !important;
+  background: #1b1c22 !important;
+  border-radius: 9px 9px 0 0 !important;
+  gap: 1em !important;
+}
+html[data-theme="light"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  background: #ffffff !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher span {
+  min-height: 30px !important;
+  padding: 3px 12px !important;
+  border-radius: 8px !important;
+  font-size: 15px !important;
+}
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span:hover,
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span:hover:not(.active) {
+  background: #ffc848 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="light"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span:hover {
+  background: var(--efu-main) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ===== 25) 分类栏：暗色底衬与面板同色 + hover 黄底白字（覆盖旧高优先级规则） ===== */
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher,
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher:hover {
+  background: #1b1c22 !important;
+}
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span:hover,
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span:hover:not(.active),
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span.active:hover {
+  background: #ffc848 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ===== 26) 分类栏顶部贴齐面板（负 margin 被父级 overflow 吃掉，改用 box 负 margin） ===== */
+#post-comment .atk-editor-plug-emoticons {
+  margin: -11px -11px 0 !important;
+  width: auto !important;
+}
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  margin-top: 0 !important;
+}
+
+/* ===== 27) 分类栏贴齐外框：取消 sticky 吸顶造成的 11px 偏移 ===== */
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  position: static !important;
+  margin: 0 !important;
 }

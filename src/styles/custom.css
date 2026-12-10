@@ -210,6 +210,11 @@ img[src*="logo.svg"] {
   -webkit-mask-image: url('/img/icons/meta-message.svg');
   mask-image: url('/img/icons/meta-message.svg');
 }
+/* 文章更新时间：左右双弧形箭头 */
+.post-meta-custom .meta-icon-updated {
+  -webkit-mask-image: url('/img/icons/meta-updated.svg');
+  mask-image: url('/img/icons/meta-updated.svg');
+}
 
 /* 侧边卡片与文章版权卡片诗句按行显示（文案含 \n 换行符） */
 #aside-content .card-info .description,
@@ -2359,4 +2364,254 @@ html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switch
 #post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
   position: static !important;
   margin: 0 !important;
+}
+
+/* ===== 28) 输入行左侧与主评论框对齐 + 必填/选填跟随占位提示语配色 ===== */
+#post-comment .atk-header {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+html[data-theme] #post-comment .atk-field-wrap input::placeholder,
+html[data-theme] #post-comment .atk-field-wrap input:focus::placeholder {
+  color: #757575 !important;
+  -webkit-text-fill-color: #757575 !important;
+}
+
+/* ===== 29) 项目下拉：浅色+毛玻璃开启时外层淡、内层深 + hover 文字黑色 =====
+   根因：内层 item 的 !important 白底覆盖了主题 hover 蓝底，而主题 hover 文字是白色 → 白字落在白底上看不清。
+   方案：外层大框减弱模糊/底色；内层胶囊加深底色；文字（含 hover）强制深色。 */
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups {
+  --glass-blur: blur(8px) saturate(1.15) !important;
+  background: rgba(255, 255, 255, .12) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.15) !important;
+  backdrop-filter: blur(8px) saturate(1.15) !important;
+  border-color: rgba(205, 214, 234, .38) !important;
+  box-shadow: 0 6px 22px rgba(30, 40, 70, .1) !important;
+}
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-group .back-menu-list-title {
+  background: rgba(255, 255, 255, .86) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(1.2) !important;
+  backdrop-filter: blur(6px) saturate(1.2) !important;
+  border-color: rgba(200, 210, 235, .55) !important;
+  color: #1b1c20 !important;
+  -webkit-text-fill-color: #1b1c20 !important;
+}
+html[data-theme="light"]:not(.no-glass) .back-menu-item .back-menu-item-text,
+html[data-theme="light"]:not(.no-glass) .back-menu-item:hover .back-menu-item-text {
+  color: #1b1c20 !important;
+  -webkit-text-fill-color: #1b1c20 !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"]:not(.no-glass) .back-menu-item:hover {
+  background: rgba(255, 255, 255, .96) !important;
+  box-shadow: 0 3px 12px rgba(30, 40, 70, .12) !important;
+}
+
+/* ===== 30) 返回首页下拉：照搬 quicer.top 的玻璃层叠逻辑 =====
+   参考站：外框 var(--glass-bg) + var(--glass-border) + shadow/highlight + blur(12px) saturate(1.5) + isolation:isolate；
+   内层胶囊同款玻璃并叠加自身 backdrop-filter（两层叠出"内深外浅"），圆角 999px，hover 主题实底 + 反色字。 */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-groups,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups {
+  background: var(--glass-bg) !important;
+  border: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.5) !important;
+  backdrop-filter: blur(12px) saturate(1.5) !important;
+  isolation: isolate !important;
+  border-radius: 12px !important;
+}
+/* 浅色主题本地 --glass-bg 被 glass-control.css 改成 92% 实白，需还原参考站 .22 半透 */
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups {
+  background: rgba(255, 255, 255, .22) !important;
+}
+
+/* 内层胶囊：与外框同款玻璃变量，靠自身再叠一层 blur 形成更深质感 */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list .back-menu-item,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list .back-menu-item {
+  background: var(--glass-bg) !important;
+  border: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.5) !important;
+  backdrop-filter: blur(12px) saturate(1.5) !important;
+  isolation: isolate !important;
+  border-radius: 999px !important;
+  transition: transform .3s, background .3s, box-shadow .3s !important;
+}
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list .back-menu-item {
+  background: rgba(255, 255, 255, .22) !important;
+  color: #1b1c20 !important;
+  -webkit-text-fill-color: #1b1c20 !important;
+}
+/* 分组标题：参考站是纯文字，无胶囊底 */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list-group .back-menu-list-title,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list-group .back-menu-list-title {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--efu-secondtext) !important;
+  -webkit-text-fill-color: var(--efu-secondtext) !important;
+}
+
+/* hover：主题实底 + 反色字（暗夜黄底黑字 / 浅色蓝底白字） */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover {
+  background: var(--efu-main) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--efu-shadow-main) !important;
+}
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover .back-menu-item-text,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover .back-menu-item-text {
+  color: var(--efu-nav-hover-text) !important;
+  -webkit-text-fill-color: var(--efu-nav-hover-text) !important;
+  text-shadow: none !important;
+}
+
+/* ===== 30) 返回首页下拉：照搬 quicer.top 的玻璃层叠逻辑 =====
+   参考站：外框 var(--glass-bg) + var(--glass-border) + shadow/highlight + blur(12px) saturate(1.5) + isolation:isolate；
+   内层胶囊同款玻璃并叠加自身 backdrop-filter（两层叠出"内深外浅"），圆角 999px，hover 主题实底 + 反色字。 */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-groups,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups {
+  background: var(--glass-bg) !important;
+  border: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.5) !important;
+  backdrop-filter: blur(12px) saturate(1.5) !important;
+  isolation: isolate !important;
+  border-radius: 12px !important;
+}
+/* 浅色主题本地 --glass-bg 被 glass-control.css 改成 92% 实白，需还原参考站 .22 半透 */
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups {
+  background: rgba(255, 255, 255, .22) !important;
+}
+
+/* 内层胶囊：与外框同款玻璃变量，靠自身再叠一层 blur 形成更深质感 */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list .back-menu-item,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list .back-menu-item {
+  background: var(--glass-bg) !important;
+  border: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.5) !important;
+  backdrop-filter: blur(12px) saturate(1.5) !important;
+  isolation: isolate !important;
+  border-radius: 999px !important;
+  transition: transform .3s, background .3s, box-shadow .3s !important;
+}
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list .back-menu-item {
+  background: rgba(255, 255, 255, .22) !important;
+  color: #1b1c20 !important;
+  -webkit-text-fill-color: #1b1c20 !important;
+}
+/* 分组标题：参考站是纯文字，无胶囊底 */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list-group .back-menu-list-title,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list-group .back-menu-list-title {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--efu-secondtext) !important;
+  -webkit-text-fill-color: var(--efu-secondtext) !important;
+}
+
+/* hover：主题实底 + 反色字（暗夜黄底黑字 / 浅色蓝底白字） */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover {
+  background: var(--efu-main) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--efu-shadow-main) !important;
+}
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover .back-menu-item-text,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover .back-menu-item-text {
+  color: var(--efu-nav-hover-text) !important;
+  -webkit-text-fill-color: var(--efu-nav-hover-text) !important;
+  text-shadow: none !important;
+}
+
+/* 局部覆盖主题注入的高优先级 var(--glass-blur)，让外框真正使用参考站的 12px 模糊 */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-groups,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups {
+  --glass-blur: blur(12px) saturate(1.5) !important;
+}
+
+/* 局部覆盖主题注入的高优先级 var(--glass-blur)，让外框真正使用参考站的 12px 模糊 */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-groups,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups {
+  --glass-blur: blur(12px) saturate(1.5) !important;
+}
+
+/* 内层胶囊比外框更实一档，强化"内深外浅"层次（参考站靠双层叠加自然形成，本地显式补强） */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list .back-menu-item {
+  background: rgba(255, 255, 255, .18) !important;
+}
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list .back-menu-item {
+  background: rgba(255, 255, 255, .34) !important;
+}
+
+/* 内层胶囊比外框更实一档，强化"内深外浅"层次（参考站靠双层叠加自然形成，本地显式补强） */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list .back-menu-item {
+  background: rgba(255, 255, 255, .18) !important;
+}
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list-groups .back-menu-list .back-menu-item {
+  background: rgba(255, 255, 255, .34) !important;
+}
+
+/* hover 必须置于内层底色之后：暗夜主题黄底黑字 / 浅色蓝底白字（参考站同款反色） */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover {
+  background: var(--efu-main) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--efu-shadow-main) !important;
+}
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover {
+  background: var(--efu-main) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--efu-shadow-main) !important;
+}
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover .back-menu-item-text,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover .back-menu-item-text {
+  color: var(--efu-nav-hover-text) !important;
+  -webkit-text-fill-color: var(--efu-nav-hover-text) !important;
+  text-shadow: none !important;
+}
+
+/* hover 必须置于内层底色之后：暗夜主题黄底黑字 / 浅色蓝底白字（参考站同款反色） */
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover {
+  background: var(--efu-main) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--efu-shadow-main) !important;
+}
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover {
+  background: var(--efu-main) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--efu-shadow-main) !important;
+}
+html[data-theme="dark"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover .back-menu-item-text,
+html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-menu-item:hover .back-menu-item-text {
+  color: var(--efu-nav-hover-text) !important;
+  -webkit-text-fill-color: var(--efu-nav-hover-text) !important;
+  text-shadow: none !important;
+}
+
+/* ===== 31) 首页文章卡片：标签行下方显示写作时间（YYYY-MM-DD） =====
+   字号与标签 # STEP 跬步 一致（14px）；与标签行间距取标签字符高度（14px）。绝对时间，不参与相对时间转换。 */
+.recent-post-item .article-meta-wrap {
+  position: relative !important;
+}
+/* 信息区底部留出空间：否则 absolute 日期超出 overflow:hidden 容器被裁掉 */
+.recent-post-item .recent-post-info {
+  padding-bottom: 38px !important;
+}
+.recent-post-item .article-meta-wrap > .post-card-written-date {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 14px;
+  color: var(--efu-secondtext);
+  font-size: 14px;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
 }

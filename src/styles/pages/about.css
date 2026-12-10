@@ -66,6 +66,13 @@
   --about-glow-opacity: 1;
 }
 
+/* 纯 CSS 兜底：鼠标停在卡片上时无需 JS pointerenter 也点亮光晕/边框流光。
+   解决「进页面时鼠标已在卡片上 → pointerenter 不触发 → 特效失灵」的问题。 */
+#about-page .about-glow-host:hover,
+#about-page .about-glow-host:focus-visible {
+  --about-glow-opacity: 1;
+}
+
 #about-page .about-pointer-glow {
   position: absolute;
   z-index: 1;

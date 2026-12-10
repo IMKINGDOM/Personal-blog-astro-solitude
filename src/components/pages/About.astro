@@ -471,11 +471,16 @@ for (const section of data.sections)
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   page.querySelectorAll('.author-content-item').forEach(function (card) {
-    if (card.querySelector(':scope > .about-pointer-glow')) return;
-    var glow = document.createElement('div');
-    glow.className = 'about-pointer-glow';
-    glow.setAttribute('aria-hidden', 'true');
-    card.prepend(glow);
+    /* 幂等：与 about.ts 共享绑定标记，避免两套脚本重复注册 pointer 事件 */
+    if (card.dataset.glowBound === '1') return;
+    card.dataset.glowBound = '1';
+    var glow = card.querySelector(':scope > .about-pointer-glow');
+    if (!glow) {
+      glow = document.createElement('div');
+      glow.className = 'about-pointer-glow';
+      glow.setAttribute('aria-hidden', 'true');
+      card.prepend(glow);
+    }
     card.classList.add('about-glow-host');
     function pos(e) {
       var r = card.getBoundingClientRect();

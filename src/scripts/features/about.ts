@@ -45,6 +45,9 @@ export const initAboutPage = () => {
     aboutPage
       .querySelectorAll<HTMLElement>('.author-content-item')
       .forEach((card) => {
+        // 与 About.astro 的内联脚本共享绑定标记，避免重复注册 pointer 事件
+        if (card.dataset.glowBound === '1') return;
+        card.dataset.glowBound = '1';
         let glow = card.querySelector(':scope > .about-pointer-glow');
         if (!glow) {
           glow = document.createElement('div');

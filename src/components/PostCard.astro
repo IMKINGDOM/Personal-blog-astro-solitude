@@ -8,6 +8,8 @@ interface Props {
 }
 const { post, index = 0, newest } = Astro.props;
 const p = post.data;
+// 卡片正文里的写作时间：与文章头部首次发布日期一致，格式为 YYYY-MM-DD
+const writtenDate = dateLabel(p.date).replace(/\//g, '-');
 const right =
   cfg.index_post_list.direction !== 'column' &&
   (cfg.index_post_list.cover === 'right' ||
@@ -93,6 +95,14 @@ const right =
       <span class="post-meta-date">
         <time datetime={isoDate(p.date)}>{dateLabel(p.date)}</time>
       </span>
+      <time
+        class="post-card-written-date"
+        datetime={isoDate(p.date)}
+        data-absolute
+        title="写作时间"
+      >
+        {writtenDate}
+      </time>
     </div>
   </div>
 </article>

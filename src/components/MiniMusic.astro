@@ -31,6 +31,7 @@ const FALLBACK_TRACKS = [
         <span class="mm-lyric-line"><span class="mm-lyric-text"></span></span>
       </span>
     </span>
+    <canvas class="mm-wave" id="mm-wave" aria-hidden="true"></canvas>
     <span class="mm-ctrl" id="mm-ctrl">
       <button id="mm-prev" class="mm-control-btn" type="button" aria-label="上一首"><i class="solitude fas fa-backward-step"></i></button>
       <button id="mm-pause" class="mm-control-btn" type="button" aria-label="暂停"><i class="solitude fas fa-pause"></i></button>
@@ -38,6 +39,7 @@ const FALLBACK_TRACKS = [
       <button id="mm-next" class="mm-control-btn" type="button" aria-label="下一首"><i class="solitude fas fa-forward-step"></i></button>
     </span>
     <span class="mm-bar-track" aria-hidden="true"><span id="mm-progress-fill" class="mm-played"></span></span>
+    <span class="mm-pointer-glow" aria-hidden="true"></span>
   </div>
 </div>
 
@@ -206,9 +208,121 @@ const FALLBACK_TRACKS = [
       document.addEventListener('keydown', pendingStart);
     });
   }
+  // 播放态下边沿波浪律动：canvas 双正弦叠加，贴底起伏（非柱形图）
+  var waveCanvas = document.getElementById('mm-wave');
+  var waveCtx = waveCanvas && waveCanvas.getContext ? waveCanvas.getContext('2d') : null;
+  var waveRaf = 0, waveStart = 0, waveColor = '#ffffff', waveTick = 0;
+  function resizeWave() {
+    if (!waveCanvas || !waveCtx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(waveCanvas.clientWidth));
+    var h = Math.max(1, Math.round(waveCanvas.clientHeight));
+    if (waveCanvas.width !== w * dpr || waveCanvas.height !== h * dpr) {
+      waveCanvas.width = w * dpr; waveCanvas.height = h * dpr;
+      waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+  function drawWave(ts) {
+    if (!waveCtx || audio.paused) { waveRaf = 0; return; }
+    if (!waveStart) waveStart = ts;
+    resizeWave();
+    var w = waveCanvas.clientWidth, h = waveCanvas.clientHeight;
+    waveCtx.clearRect(0, 0, w, h);
+    if (++waveTick % 20 === 1) waveColor = getComputedStyle(root).getPropertyValue('--mm-accent-text').trim() || '#ffffff';
+    function drawLayer(yBase, amp, freq, phase, alpha) {
+      waveCtx.beginPath(); waveCtx.moveTo(0, h);
+      for (var x = 0; x <= w; x += 2) {
+        var env = 0.55 + 0.45 * Math.sin(x / w * Math.PI);
+        var y = yBase + Math.sin(x * freq + phase) * amp * env + Math.sin(x * freq * 0.43 - phase * 0.7) * amp * 0.45;
+        waveCtx.lineTo(x, y);
+      }
+      waveCtx.lineTo(w, h); waveCtx.closePath();
+      waveCtx.globalAlpha = alpha; waveCtx.fillStyle = waveColor; waveCtx.fill();
+    }
+    var t = (ts - waveStart) / 1000;
+    var pulse = 0.75 + 0.25 * Math.sin(t * 2.6);
+    drawLayer(h - 8, 5.4 * pulse, 0.05, -t * 2.2, 0.38);
+    drawLayer(h - 5, 3.8 * pulse, 0.085, t * 1.7 + 1.2, 0.52);
+    waveCtx.globalAlpha = 1;
+    waveRaf = requestAnimationFrame(drawWave);
+  }
+  function syncWave() {
+    if (!waveCtx) return;
+    if (!audio.paused && !waveRaf) { waveStart = 0; waveRaf = requestAnimationFrame(drawWave); }
+    else if (audio.paused && waveRaf) {
+      cancelAnimationFrame(waveRaf); waveRaf = 0;
+      waveCtx.clearRect(0, 0, waveCanvas.clientWidth, waveCanvas.clientHeight);
+    }
+  }
   function syncBtn() {
     root.classList.toggle('is-playing', !audio.paused);
+    syncWave();
   }
+  // 从专辑封面提取主色：hover 时光晕/描边用该色，而非固定主题黄色。
+  // 封面 CDN 支持 CORS；取色失败（跨域/无 canvas）则回退 --efu-theme，不影响封面显示。
+  var ACCENT_KEY = 'step-mm-cover-accent-v1-';
+  // 按 WCAG 相对亮度比较黑/白对比度，选更清晰的一方（中等亮度封面也能读清）
+  function accentText(hex) {
+    var lin = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    var l = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    return (1.05 / (l + 0.05)) >= ((l + 0.05) / 0.05) ? '#ffffff' : '#1b1c20';
+  }
+  function applyCoverAccent(url) {
+    if (!url) {
+      root.style.removeProperty('--mm-cover-accent');
+      root.style.removeProperty('--mm-accent-text');
+      return;
+    }
+    var ck = ACCENT_KEY + url;
+    var cached = null;
+    try { cached = localStorage.getItem(ck); } catch (e) {}
+    if (cached && /^#[0-9a-f]{6}$/i.test(cached)) {
+      root.style.setProperty('--mm-cover-accent', cached);
+      root.style.setProperty('--mm-accent-text', accentText(cached));
+      return;
+    }
+    root.style.removeProperty('--mm-cover-accent');
+    root.style.removeProperty('--mm-accent-text');
+    var probe = new Image();
+    probe.crossOrigin = 'anonymous';
+    probe.referrerPolicy = 'no-referrer';
+    probe.onload = function () {
+      try {
+        var cv = document.createElement('canvas');
+        cv.width = cv.height = 32;
+        var ctx = cv.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(probe, 0, 0, 32, 32);
+        var d = ctx.getImageData(0, 0, 32, 32).data;
+        var buckets = {}, best = null;
+        for (var i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 160) continue;
+          var r = d[i], g = d[i + 1], b = d[i + 2];
+          var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          if (mx < 45 || mn > 235 || mx - mn < 18) continue;
+          var key = [r, g, b].map(function (v) { return Math.round(v / 24); }).join(',');
+          var o = buckets[key] || (buckets[key] = { n: 0, r: 0, g: 0, b: 0, score: 0 });
+          o.n++; o.r += r; o.g += g; o.b += b;
+          o.score += (mx - mn) * (1 - Math.abs(mx - 160) / 160);
+        }
+        for (var k in buckets) {
+          var v = buckets[k];
+          var s = v.score * Math.sqrt(v.n);
+          if (!best || s > best.s) best = { s: s, v: v };
+        }
+        if (!best) return;
+        var hex = '#' + [best.v.r / best.v.n, best.v.g / best.v.n, best.v.b / best.v.n]
+          .map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join('');
+        root.style.setProperty('--mm-cover-accent', hex);
+        root.style.setProperty('--mm-accent-text', accentText(hex));
+        try { localStorage.setItem(ck, hex); } catch (e) {}
+      } catch (e) {}
+    };
+    probe.src = url;
+  }
+
   function load(n, autoplay) {
     if (!tracks.length) return;
     pos = (n + order.length) % order.length;
@@ -216,6 +330,7 @@ const FALLBACK_TRACKS = [
     audio.src = track.url;
     setTitle(track.name + ' - ' + track.artist);
     coverEl.src = track.pic || '';
+    applyCoverAccent(track.pic);
     progress.style.width = '0%';
     lrcToken++;
     loadLRC(track, lrcToken);
@@ -301,6 +416,30 @@ const FALLBACK_TRACKS = [
       if (cached && Array.isArray(cached.data)) start(cached.data);
       else useFallback();
     });
+
+  // 光晕跟随鼠标（参照 blog.quicer.top 的 about-pointer-glow）
+  // 用 CSS 变量写入鼠标在胶囊内的百分比坐标，光晕层用双层径向渐变实现边缘描边 + 面光。
+  (function bindGlow() {
+    var host = document.getElementById('mini-music');
+    if (!host || host.dataset.mmGlowBound) return;
+    var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!canHover) return;
+    host.dataset.mmGlowBound = '1';
+
+    function move(e) {
+      var r = host.getBoundingClientRect();
+      host.style.setProperty('--mm-glow-x', ((e.clientX - r.left) / r.width * 100) + '%');
+      host.style.setProperty('--mm-glow-y', ((e.clientY - r.top) / r.height * 100) + '%');
+    }
+    host.addEventListener('pointerenter', function (e) {
+      move(e);
+      host.classList.add('is-mm-glow-active');
+    });
+    host.addEventListener('pointermove', move);
+    ['pointerleave', 'pointercancel'].forEach(function (ev) {
+      host.addEventListener(ev, function () { host.classList.remove('is-mm-glow-active'); });
+    });
+  })();
 })();
 </script>
 
@@ -314,8 +453,18 @@ const FALLBACK_TRACKS = [
     border-radius: 40px; transform-origin: left bottom;
     font-family: inherit;
     --efu-music: var(--efu-theme);
-    box-shadow: var(--efu-shadow-border);
+    --mm-glow-x: 50%; --mm-glow-y: 50%; --mm-glow-opacity: 0;
+    /* 外缘光晕：收敛为低强度柔光；hover 时改用专辑封面主色（见 :hover 与 JS 取色） */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--efu-music) 10%, transparent),
+                0 3px 12px color-mix(in srgb, var(--efu-music) 8%, transparent),
+                0 0 18px color-mix(in srgb, var(--efu-music) 5%, transparent);
     transition: box-shadow .3s, opacity .3s, transform .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .mm-root:hover {
+    --efu-music: var(--mm-cover-accent, var(--efu-theme));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--efu-music) 26%, transparent),
+                0 6px 20px color-mix(in srgb, var(--efu-music) 20%, transparent),
+                0 0 28px color-mix(in srgb, var(--efu-music) 12%, transparent);
   }
   .mm-bar {
     display: flex; align-items: center;
@@ -493,17 +642,28 @@ const FALLBACK_TRACKS = [
   .mm-root:not(.is-playing):hover .mm-ctrl { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   .mm-root:not(.is-playing):hover #mm-play { display: flex; }
 
-  /* 状态二：播放中 —— 主题色胶囊 + 呼吸发光 + 歌词 + 进度条 + 控制键 */
-  .mm-root.is-playing { animation: capsulePlayingShadow 5s linear infinite; }
+  /* 状态二：播放中 —— 专辑封面主色胶囊 + 呼吸发光 + 波浪律动 + 歌词 + 进度条 + 控制键 */
+  .mm-root.is-playing {
+    --efu-music: var(--mm-cover-accent, var(--efu-theme));
+    animation: capsulePlayingShadow 5s linear infinite;
+  }
+  /* 播放态波浪律动：贴着胶囊下边沿的柔和波形，颜色随背景对比色走 */
+  .mm-wave {
+    position: absolute; left: 0; bottom: 0; z-index: 0;
+    width: 100%; height: 18px;
+    border-radius: inherit; pointer-events: none;
+    opacity: 0; transition: opacity .4s ease;
+  }
+  .mm-root.is-playing .mm-wave { opacity: 1; }
   .mm-root.is-playing .mm-bar {
-    color: var(--efu-white);
+    color: var(--mm-accent-text, var(--efu-white));
     background: var(--efu-music);
     border-color: var(--efu-music);
     box-shadow: var(--efu-shadow-glass-inset), 0 0 26px color-mix(in srgb, var(--efu-music) 42%, transparent);
   }
   .mm-root.is-playing .mm-disc { border-color: var(--efu-card-bg); box-shadow: 0 0 14px var(--efu-card-bg); }
-  .mm-root.is-playing .mm-info { max-width: min(332px, calc(100vw - 120px)); color: var(--efu-white); }
-  .mm-root.is-playing .mm-title { color: var(--efu-white) !important; }
+  .mm-root.is-playing .mm-info { max-width: min(332px, calc(100vw - 120px)); color: var(--mm-accent-text, var(--efu-white)); }
+  .mm-root.is-playing .mm-title { color: var(--mm-accent-text, var(--efu-white)) !important; }
   .mm-root.is-playing .mm-lyric { max-width: 210px; margin-left: 8px; opacity: 1; }
   .mm-root.is-playing .mm-bar-track { opacity: 1; }
   /* 播放态控制层覆盖整条胶囊：左侧透明 → 右侧主题色渐变，消除歌名/歌词间的硬切隔断 */
@@ -544,8 +704,43 @@ const FALLBACK_TRACKS = [
     100% { transform: translateX(320%) skewX(-18deg); opacity: 0; }
   }
   @keyframes capsulePlayingShadow {
-    0%,100% { box-shadow: var(--efu-shadow-border), 0 0 18px color-mix(in srgb, var(--efu-music) 28%, transparent); }
-    50% { box-shadow: var(--efu-shadow-border), 0 0 30px color-mix(in srgb, var(--efu-music) 55%, transparent); }
+    0%,100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--efu-music) 12%, transparent), 0 4px 14px color-mix(in srgb, var(--efu-music) 10%, transparent), 0 0 20px color-mix(in srgb, var(--efu-music) 6%, transparent); }
+    50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--efu-music) 18%, transparent), 0 6px 18px color-mix(in srgb, var(--efu-music) 16%, transparent), 0 0 28px color-mix(in srgb, var(--efu-music) 10%, transparent); }
+  }
+
+  /* ===== 鼠标跟随光晕：参照参考站 about-pointer-glow 双层径向渐变 =====
+     ::before 为边缘描边光（mask 掏空中心只留 3px 边框），::after 为面光。
+     --mm-glow-x/y 由 JS pointermove 写入，is-mm-glow-active 控制显隐。 */
+  .mm-root.is-mm-glow-active { --mm-glow-opacity: 1; }
+  .mm-pointer-glow {
+    position: absolute; inset: 0; z-index: 6;
+    border-radius: inherit; pointer-events: none; overflow: hidden;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  }
+  .mm-pointer-glow::before,
+  .mm-pointer-glow::after {
+    content: ''; position: absolute; inset: 0;
+    border-radius: inherit; pointer-events: none;
+    opacity: var(--mm-glow-opacity);
+    transition: opacity .18s ease-out;
+  }
+  /* 边缘描边光：以鼠标为中心的白→主题色径向光，mask 掏空中心只留外圈 */
+  .mm-pointer-glow::before {
+    padding: 3px;
+    background: radial-gradient(circle at var(--mm-glow-x, 50%) var(--mm-glow-y, 50%),
+      #ffffff 0, color-mix(in srgb, var(--efu-music) 75%, #fff) 18%,
+      color-mix(in srgb, var(--efu-music) 30%, transparent) 42%, transparent 62%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+  /* 面光：跟随鼠标的柔和亮斑；低透明度 + 普通混合，避免浅色封面把胶囊洗白 */
+  .mm-pointer-glow::after {
+    background: radial-gradient(circle at var(--mm-glow-x, 50%) var(--mm-glow-y, 50%),
+      color-mix(in srgb, var(--efu-music) 18%, transparent) 0,
+      color-mix(in srgb, var(--efu-music) 5%, transparent) 24%, transparent 52%);
+    mix-blend-mode: normal;
   }
   @media (max-width: 600px) {
     .mm-root { left: 12px; bottom: 12px; }
@@ -557,13 +752,13 @@ const FALLBACK_TRACKS = [
      状态B：暗夜 + 毛玻璃开 + 未播放 → 套用顶部 STEP 组件同款毛玻璃
      状态C：暗夜 + 毛玻璃开 + 播放中 → 黄调半透明毛玻璃，文字保持白
   */
-  /* A：黄底黑字（覆盖播放态默认的白字 !important） */
+  /* A：封面实底 + 自适应对比字（覆盖播放态默认的白字 !important） */
   html[data-theme="dark"].no-glass .mm-root.is-playing .mm-bar,
   html[data-theme="dark"].no-glass .mm-root.is-playing .mm-info,
   html[data-theme="dark"].no-glass .mm-root.is-playing .mm-title,
   html[data-theme="dark"].no-glass .mm-root.is-playing .mm-lyric,
   html[data-theme="dark"].no-glass .mm-root.is-playing .mm-control-btn {
-    color: #1b1c20 !important;
+    color: var(--mm-accent-text, #1b1c20) !important;
   }
   /* B：未播放也用顶部 STEP 胶囊的玻璃参数（半透明底+玻璃边框+高光+模糊） */
   html[data-theme="dark"]:not(.no-glass) .mm-root:not(.is-playing) .mm-bar {
@@ -573,9 +768,9 @@ const FALLBACK_TRACKS = [
     -webkit-backdrop-filter: var(--glass-blur) !important;
     backdrop-filter: var(--glass-blur) !important;
   }
-  /* C：播放态黄调半透明玻璃 + 白字 */
+  /* C：播放态封面主色为主(88%)的半透明玻璃 + 自适应对比字 */
   html[data-theme="dark"]:not(.no-glass) .mm-root.is-playing .mm-bar {
-    background: color-mix(in srgb, var(--efu-music) 30%, var(--glass-bg-fixed)) !important;
+    background: color-mix(in srgb, var(--efu-music) 88%, var(--glass-bg-fixed)) !important;
     border: var(--glass-border) !important;
     box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
     -webkit-backdrop-filter: var(--glass-blur) !important;
@@ -584,6 +779,19 @@ const FALLBACK_TRACKS = [
   html[data-theme="dark"]:not(.no-glass) .mm-root.is-playing .mm-title,
   html[data-theme="dark"]:not(.no-glass) .mm-root.is-playing .mm-lyric,
   html[data-theme="dark"]:not(.no-glass) .mm-root.is-playing .mm-control-btn {
-    color: #ffffff !important;
+    color: var(--mm-accent-text, #ffffff) !important;
+  }
+  /* 专辑主色自适应文字：浅色封面用深字、深色封面用白字。
+     置于文件末尾并匹配同级选择器，确保覆盖播放态原有的白字 !important。 */
+  html[data-theme] .mm-root:not(.is-playing):hover .mm-title,
+  html[data-theme] .mm-root:not(.is-playing):hover .mm-info,
+  html[data-theme] .mm-root:not(.is-playing):hover .mm-lyric,
+  html[data-theme] .mm-root:not(.is-playing):hover .mm-control-btn,
+  html[data-theme] .mm-root.is-playing:hover .mm-title,
+  html[data-theme] .mm-root.is-playing:hover .mm-info,
+  html[data-theme] .mm-root.is-playing:hover .mm-lyric,
+  html[data-theme] .mm-root.is-playing:hover .mm-control-btn {
+    color: var(--mm-accent-text, var(--efu-white)) !important;
+    -webkit-text-fill-color: var(--mm-accent-text, var(--efu-white)) !important;
   }
 </style>

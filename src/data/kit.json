@@ -16,6 +16,12 @@
           "specification": "日常阅读",
           "description": "一座移动的书籍之城，也是灵魂的粮仓，始终源源不断的输送着养分",
           "image": "/img/kit/kindle-oasis.png"
+        },
+        {
+          "name": "CUKTECH酷态科15号",
+          "specification": "桌面充电站",
+          "description": "极简主义者的福音，只为让桌面更简洁，而选购的一款兼容大部分主流设备的集成型桌面充电站",
+          "image": "/img/kit/cuktech-15.png"
         }
       ]
     }

@@ -2615,3 +2615,63 @@ html[data-theme="light"]:not(.no-glass) .back-home-button .back-menu-list .back-
   pointer-events: none;
   user-select: none;
 }
+
+/* ===== 32) 右侧状态按钮：取消激活态背景常亮，仅 hover 显示主题色圆底 =====
+   玻璃 .on / 看板娘 .on / 夜间模式 [data-theme=dark] 三枚共用的常亮黄底取消；
+   激活态仅用图标主题色作微弱状态提示，背景透明；hover 时才铺主题色圆底 + 白字。 */
+#rightsideGlass.glass.on,
+#rightsideLive2d.live2d.on,
+html[data-theme="dark"] #rightside .mode.darkmode_switchbutton {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 20px !important;
+}
+#rightsideGlass.glass.on i,
+#rightsideLive2d.live2d.on .live2d-icon,
+html[data-theme="dark"] #rightside .mode.darkmode_switchbutton i {
+  color: var(--efu-theme) !important;
+}
+/* hover 优先级高于激活态：夜间模式须带 data-theme 前缀才压过上面透明规则 */
+#rightside button#rightsideGlass.glass:hover,
+#rightside button#rightsideLive2d.live2d:hover,
+html[data-theme="dark"] #rightside button.mode.darkmode_switchbutton:hover {
+  color: #fff !important;
+  background: var(--efu-theme) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--efu-theme) 45%, transparent) !important;
+}
+#rightside button#rightsideGlass.glass:hover i,
+#rightside button#rightsideLive2d.live2d:hover .live2d-icon,
+html[data-theme="dark"] #rightside button.mode.darkmode_switchbutton:hover i {
+  color: #fff !important;
+}
+
+/* ===== 32) 右侧状态按钮：取消激活态背景常亮，仅 hover 显示主题色圆底 =====
+   玻璃 .on / 看板娘 .on / 夜间模式 [data-theme=dark] 三枚共用的常亮黄底取消；
+   激活态仅用图标主题色作微弱状态提示，背景透明；hover 时才铺主题色圆底 + 白字。 */
+#rightsideGlass.glass.on,
+#rightsideLive2d.live2d.on,
+html[data-theme="dark"] #rightside .mode.darkmode_switchbutton {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 20px !important;
+}
+#rightsideGlass.glass.on i,
+#rightsideLive2d.live2d.on .live2d-icon,
+html[data-theme="dark"] #rightside .mode.darkmode_switchbutton i {
+  color: var(--efu-theme) !important;
+}
+/* hover 优先级高于激活态：夜间模式须带 data-theme 前缀才压过上面透明规则 */
+#rightside button#rightsideGlass.glass:hover,
+#rightside button#rightsideLive2d.live2d:hover,
+html[data-theme="dark"] #rightside button.mode.darkmode_switchbutton:hover {
+  color: #fff !important;
+  background: var(--efu-theme) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--efu-theme) 45%, transparent) !important;
+}
+#rightside button#rightsideGlass.glass:hover i,
+#rightside button#rightsideLive2d.live2d:hover .live2d-icon,
+html[data-theme="dark"] #rightside button.mode.darkmode_switchbutton:hover i {
+  color: #fff !important;
+}

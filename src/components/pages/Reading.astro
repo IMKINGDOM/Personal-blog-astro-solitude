@@ -2,23 +2,45 @@
 // 阅序拾遗 —— 读书记录。全部用豆瓣真实封面 + 三行信息 + 星级评分。
 // 数据来自豆瓣书页实测（评分/作者/封面），封面图本地化避免防盗链。
 const books = [
-  { title: '司马迁的记忆之野', author: '刘勃', status: '正在阅读', cover: '/img/books/simaqian.jpg', douban: 'https://book.douban.com/subject/35230273/', rating: 8.7 },
-  { title: '埃及神话', author: '[英] 布鲁克斯班克', status: '正在阅读', cover: '/img/books/egypt-myth.jpg', douban: 'https://book.douban.com/subject/36437499/', rating: 7.0 },
-  { title: '剑来', author: '烽火戏诸侯', status: '历史已读', cover: '/img/books/jianlai.jpg', douban: 'https://book.douban.com/subject/36421882/', rating: null },
-  { title: '红楼梦', author: '[清] 曹雪芹', status: '历史已读', cover: '/img/books/hongloumeng.jpg', douban: 'https://book.douban.com/subject/1007305/', rating: 9.7 },
-  { title: '人类简史', author: '[以色列] 尤瓦尔·赫拉利', status: '历史已读', cover: '/img/books/renlei.jpg', douban: 'https://book.douban.com/subject/25985021/', rating: 9.1 },
-  { title: '置身事内', author: '兰小欢', status: '计划要读', cover: '/img/books/zhishen.jpg', douban: 'https://book.douban.com/subject/35546622/', rating: 9.1 },
-  { title: '万历十五年', author: '[美] 黄仁宇', status: '历史已读', cover: '/img/books/wanli.jpg', douban: 'https://book.douban.com/subject/1041482/', rating: 9.0 },
-  { title: '滚雪球（上）', author: '[美] 艾丽斯·施罗德', status: '历史已读', cover: '/img/books/xueqiu.jpg', douban: 'https://book.douban.com/subject/3291970/', rating: 8.1 },
-  { title: '明朝那些事儿', author: '当年明月', status: '历史已读', cover: '/img/books/mingchao.jpg', douban: 'https://book.douban.com/subject/7163250/', rating: 9.2 },
-  { title: '秦二世必须死', author: '马伯庸', status: '历史已读', cover: '/img/books/qiner.jpg', douban: 'https://book.douban.com/subject/38370177/', rating: 6.7 },
-  { title: '少有人走的路', author: '[美] M·斯科特·派克', status: '历史已读', cover: '/img/books/shaoren.jpg', douban: 'https://book.douban.com/subject/1775691/', rating: 8.4 },
-  { title: '薛兆丰经济学讲义', author: '薛兆丰', status: '历史已读', cover: '/img/books/xuefeng.jpg', douban: 'https://book.douban.com/subject/30280804/', rating: 8.1 },
-  { title: '滚雪球（下）', author: '[美] 艾丽斯·施罗德', status: '历史已读', cover: '/img/books/xueqiu-xia.jpg', douban: 'https://book.douban.com/subject/3292060/', rating: 8.1 },
-  { title: '北欧神话', author: '茅盾', status: '历史已读', cover: '/img/books/beiou.jpg', douban: 'https://book.douban.com/subject/35062748/', rating: 7.7 },
-  { title: '张居正', author: '熊召政', status: '历史已读', cover: '/img/books/zhangjuzheng.jpg', douban: 'https://book.douban.com/subject/34432625/', rating: 7.9 },
+  { title: '司马迁的记忆之野', author: '刘勃', genre: '历史', status: '正在阅读', cover: '/img/books/simaqian.jpg', douban: 'https://book.douban.com/subject/35230273/', rating: 8.7 },
+  { title: '埃及神话', author: '[英] 布鲁克斯班克', genre: '神话', status: '正在阅读', cover: '/img/books/egypt-myth.jpg', douban: 'https://book.douban.com/subject/36437499/', rating: 7.0 },
+  { title: '剑来', author: '烽火戏诸侯', genre: '文学', status: '历史已读', cover: '/img/books/jianlai.jpg', douban: 'https://book.douban.com/subject/36421882/', rating: null },
+  { title: '红楼梦', author: '[清] 曹雪芹', genre: '文学', status: '历史已读', cover: '/img/books/hongloumeng.jpg', douban: 'https://book.douban.com/subject/1007305/', rating: 9.7 },
+  { title: '人类简史', author: '[以色列] 尤瓦尔·赫拉利', genre: '历史', status: '历史已读', cover: '/img/books/renlei.jpg', douban: 'https://book.douban.com/subject/25985021/', rating: 9.1 },
+  { title: '置身事内', author: '兰小欢', genre: '经济', status: '计划要读', cover: '/img/books/zhishen.jpg', douban: 'https://book.douban.com/subject/35546622/', rating: 9.1 },
+  { title: '万历十五年', author: '[美] 黄仁宇', genre: '历史', status: '历史已读', cover: '/img/books/wanli.jpg', douban: 'https://book.douban.com/subject/1041482/', rating: 9.0 },
+  { title: '滚雪球（上）', author: '[美] 艾丽斯·施罗德', genre: '传记', status: '历史已读', cover: '/img/books/xueqiu.jpg', douban: 'https://book.douban.com/subject/3291970/', rating: 8.1 },
+  { title: '明朝那些事儿', author: '当年明月', genre: '历史', status: '历史已读', cover: '/img/books/mingchao.jpg', douban: 'https://book.douban.com/subject/7163250/', rating: 9.2 },
+  { title: '秦二世必须死', author: '马伯庸', genre: '历史', status: '历史已读', cover: '/img/books/qiner.jpg', douban: 'https://book.douban.com/subject/38370177/', rating: 6.7 },
+  { title: '少有人走的路', author: '[美] M·斯科特·派克', genre: '心理', status: '历史已读', cover: '/img/books/shaoren.jpg', douban: 'https://book.douban.com/subject/1775691/', rating: 8.4 },
+  { title: '薛兆丰经济学讲义', author: '薛兆丰', genre: '经济', status: '历史已读', cover: '/img/books/xuefeng.jpg', douban: 'https://book.douban.com/subject/30280804/', rating: 8.1 },
+  { title: '滚雪球（下）', author: '[美] 艾丽斯·施罗德', genre: '传记', status: '历史已读', cover: '/img/books/xueqiu-xia.jpg', douban: 'https://book.douban.com/subject/3292060/', rating: 8.1 },
+  { title: '北欧神话', author: '[爱尔兰] 帕德里克·科勒姆', genre: '神话', status: '历史已读', cover: '/img/books/beiou.jpg', douban: 'https://book.douban.com/subject/36210895/', rating: 6.8 },
+  { title: '张居正', author: '熊召政', genre: '历史', status: '历史已读', cover: '/img/books/zhangjuzheng.jpg', douban: 'https://book.douban.com/subject/34955795/', rating: 8.6 },
+  { title: '罪与罚', author: '[俄] 陀思妥耶夫斯基', genre: '文学', status: '历史已读', cover: '/img/books/zuiyufa.jpg', douban: 'https://book.douban.com/subject/34662028/', rating: 9.4 },
+  { title: '卡拉马佐夫兄弟', author: '[俄] 陀思妥耶夫斯基', genre: '文学', status: '历史已读', cover: '/img/books/kalamazhuofu.jpg', douban: 'https://book.douban.com/subject/35092440/', rating: 9.1 },
+  { title: '围城', author: '钱锺书', genre: '文学', status: '历史已读', cover: '/img/books/weicheng.jpg', douban: 'https://book.douban.com/subject/11524204/', rating: 9.3 },
+  { title: '刀锋', author: '[英] 毛姆', genre: '文学', status: '历史已读', cover: '/img/books/daofeng.jpg', douban: 'https://book.douban.com/subject/33404948/', rating: 8.5 },
+  { title: '领导力21法则', author: '[美] 约翰·C. 麦克斯维尔', genre: '管理', status: '历史已读', cover: '/img/books/lingdaoli.jpg', douban: 'https://book.douban.com/subject/27039515/', rating: 7.4 },
+  { title: '美联储', author: '[美] 威廉·格雷德', genre: '经济', status: '历史已读', cover: '/img/books/meilianchu.jpg', douban: 'https://book.douban.com/subject/22741516/', rating: 7.8 },
+  { title: '桃花源没事儿', author: '马伯庸', genre: '文学', status: '历史已读', cover: '/img/books/taohuayuan.jpg', douban: 'https://book.douban.com/subject/37339619/', rating: 7.6 },
+  { title: '小话西游', author: '刘勃', genre: '文学', status: '历史已读', cover: '/img/books/xiaohuaxiyou.jpg', douban: 'https://book.douban.com/subject/35006246/', rating: 7.2 },
+  { title: '乡土中国', author: '费孝通', genre: '社科', status: '历史已读', cover: '/img/books/xiangtu.jpg', douban: 'https://book.douban.com/subject/1795079/', rating: 9.2 },
+  { title: '我与地坛', author: '史铁生', genre: '文学', status: '历史已读', cover: '/img/books/woyuditan.jpg', douban: 'https://book.douban.com/subject/6079389/', rating: 9.2 },
+  { title: '显微镜下的大明', author: '马伯庸', genre: '历史', status: '历史已读', cover: '/img/books/xianweijing.jpg', douban: 'https://book.douban.com/subject/30414743/', rating: 8.7 },
+  { title: '贪婪的多巴胺', author: '[美] 丹尼尔·利伯曼 / 迈克尔·E.朗', genre: '心理', status: '历史已读', cover: '/img/books/duobaan.jpg', douban: 'https://book.douban.com/subject/35545272/', rating: 7.7 },
+  { title: '晚熟的人', author: '莫言', genre: '文学', status: '历史已读', cover: '/img/books/wanshude.jpg', douban: 'https://book.douban.com/subject/35141940/', rating: 8.0 },
+  { title: '贫穷的本质', author: '阿比吉特·班纳吉 / 埃斯特·迪弗洛', genre: '经济', status: '历史已读', cover: '/img/books/pinqiong.jpg', douban: 'https://book.douban.com/subject/30161884/', rating: 7.3 },
+  { title: '赤裸裸的统计学', author: '[美] 查尔斯·惠伦', genre: '经济', status: '历史已读', cover: '/img/books/tongjixue.jpg', douban: 'https://book.douban.com/subject/25717380/', rating: 8.1 },
+  { title: '人生海海', author: '麦家', genre: '文学', status: '历史已读', cover: '/img/books/renshenghaihai.jpg', douban: 'https://book.douban.com/subject/30475767/', rating: 8.0 },
+  { title: '曾国藩', author: '唐浩明', genre: '历史', status: '历史已读', cover: '/img/books/zengguofan.jpg', douban: 'https://book.douban.com/subject/27074042/', rating: 8.5 },
+  { title: '大金王朝（全四卷）', author: '熊召政', genre: '历史', status: '历史已读', cover: '/img/books/dajinwangchao.jpg', douban: 'https://book.douban.com/subject/34839326/', rating: 7.2 },
 ];
 const filters = ['全部', '历史已读', '正在阅读', '计划要读'];
+// 题材分类（参照豆瓣大类）+ 各类数量，供左侧栏展示
+const genreIcons = { '全部': 'fas fa-border-all', '历史': 'fas fa-landmark', '文学': 'fas fa-book-open', '经济': 'fas fa-coins', '心理': 'fas fa-brain', '传记': 'fas fa-user-edit', '神话': 'fas fa-dragon', '社科': 'fas fa-users', '管理': 'fas fa-briefcase' };
+const genres = ['全部', '历史', '文学', '经济', '心理', '传记', '神话', '社科', '管理'];
+const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books.length : books.filter(b => b.genre === g).length]));
 ---
 
 <div class="reading-page">
@@ -41,40 +63,120 @@ const filters = ['全部', '历史已读', '正在阅读', '计划要读'];
     </div>
   </header>
 
-  <div class="reading-grid">
-    {books.map((book, i) => (
-      <a
-        class="reading-item reading-item--douban"
-        href={book.douban}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={`--delay:${i * 50}ms`}
-        data-category={book.status}
-        aria-label={`${book.title} · 查看豆瓣介绍`}
-      >
-        <div class="book-cover book-cover--real">
-          <img src={book.cover} alt={`${book.title} 封面`} loading="lazy" />
-        </div>
-        <div class="book-info book-info--douban">
-          <div class="book-status">{book.status}</div>
-          <div class="book-title">{book.title}</div>
-          <div class="book-author">{book.author}</div>
-          {book.rating !== null ? (
-            <div class="book-rating" aria-label={`豆瓣评分 ${book.rating}`}>
-              <span class="stars" style={`--fill:${(book.rating / 10 * 100).toFixed(1)}%`} aria-hidden="true">★★★★★</span>
-              <span class="rating-num">{book.rating.toFixed(1)}</span>
-            </div>
-          ) : (
-            <div class="book-rating book-rating--none">豆瓣暂无评分</div>
-          )}
-        </div>
-      </a>
-    ))}
+  <div class="reading-body">
+    <aside class="genre-rail" aria-label="书目题材分类">
+      <div class="genre-rail__head">
+        <i class="solitude fas fa-layer-group" aria-hidden="true" />
+        <span>题材分类</span>
+      </div>
+      <nav class="genre-rail__nav" role="tablist" aria-label="按题材筛选书目">
+        {genres.map((g) => (
+          <button
+            type="button"
+            role="tab"
+            class="genre-rail__item"
+            data-genre={g}
+            aria-selected={g === '全部' ? 'true' : 'false'}
+          >
+            <i class={`solitude ${genreIcons[g]}`} aria-hidden="true" />
+            <span class="genre-rail__label">{g}</span>
+            <span class="genre-rail__count">{genreCount[g]}</span>
+          </button>
+        ))}
+      </nav>
+      <div class="genre-rail__foot"><i class="solitude fas fa-feather" aria-hidden="true" /> 一卷一世界</div>
+    </aside>
+
+    <div class="reading-grid">
+      {books.map((book, i) => (
+        <a
+          class="reading-item reading-item--douban"
+          href={book.douban}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={`--delay:${i * 50}ms`}
+          data-category={book.status}
+          data-genre={book.genre}
+          aria-label={`${book.title} · 查看豆瓣介绍`}
+        >
+          <div class="book-cover book-cover--real">
+            <img src={book.cover} alt={`${book.title} 封面`} loading="lazy" />
+          </div>
+          <div class="book-info book-info--douban">
+            <div class="book-status">{book.status}</div>
+            <div class="book-title">{book.title}</div>
+            <div class="book-author">{book.author}</div>
+            {book.rating !== null ? (
+              <div class="book-rating" aria-label={`豆瓣评分 ${book.rating}`}>
+                <span class="stars" style={`--fill:${(book.rating / 10 * 100).toFixed(1)}%`} aria-hidden="true">★★★★★</span>
+                <span class="rating-num">{book.rating.toFixed(1)}</span>
+              </div>
+            ) : (
+              <div class="book-rating book-rating--none">豆瓣暂无评分</div>
+            )}
+          </div>
+        </a>
+      ))}
+    </div>
   </div>
 </div>
 
 <style>
-  .reading-page { max-width: 1100px; margin: 0 auto; padding: 10px 16px 40px; color: var(--efu-fontcolor); }
+  .reading-page { max-width: 1180px; margin: 0 auto; padding: 10px 16px 40px; color: var(--efu-fontcolor); }
+  /* 主体：左侧题材栏 + 右侧书目网格 */
+  .reading-body { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .genre-rail {
+    position: sticky; top: 90px;
+    padding: 14px 12px;
+    background: var(--efu-card-bg);
+    border: var(--style-border-always);
+    border-radius: 16px;
+    box-shadow: var(--efu-shadow-main);
+  }
+  .genre-rail__head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 8px 12px; margin-bottom: 10px;
+    font-size: 14px; font-weight: 700; letter-spacing: .05em;
+    color: var(--efu-fontcolor);
+    border-bottom: 1px solid var(--efu-card-border, var(--efu-theme));
+  }
+  .genre-rail__head i { color: var(--efu-theme); font-size: 15px; }
+  .genre-rail__nav { display: flex; flex-direction: column; gap: 4px; }
+  .genre-rail__item {
+    display: flex; align-items: center; gap: 9px; width: 100%;
+    padding: 10px 11px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--efu-fontcolor);
+    font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+    transition: background .22s ease, color .22s ease, transform .22s ease;
+  }
+  .genre-rail__item i { width: 16px; text-align: center; font-size: 14px; color: var(--efu-secondtext); transition: color .22s ease; }
+  .genre-rail__label { flex: 1; white-space: nowrap; }
+  .genre-rail__count {
+    min-width: 22px; padding: 1px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; text-align: center;
+    color: var(--efu-secondtext); background: color-mix(in srgb, var(--efu-secondtext) 12%, transparent);
+    transition: color .22s ease, background .22s ease;
+  }
+  .genre-rail__item[aria-selected='true'] {
+    background: var(--efu-theme); color: #fff;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--efu-theme) 40%, transparent);
+  }
+  .genre-rail__item[aria-selected='true'] i { color: #fff; }
+  .genre-rail__item[aria-selected='true'] .genre-rail__count {
+    color: var(--efu-theme); background: #fff;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .genre-rail__item[aria-selected='false']:hover { background: color-mix(in srgb, var(--efu-theme) 14%, transparent); transform: translateX(2px); }
+    .genre-rail__item[aria-selected='false']:hover i { color: var(--efu-theme); }
+  }
+  .genre-rail__item:active { transform: scale(.97); }
+  .genre-rail__foot {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--efu-card-border, var(--efu-theme));
+    font-size: 11px; color: var(--efu-secondtext);
+  }
+  .genre-rail__foot i { font-size: 11px; }
   .reading-hero { text-align: center; margin: 10px 0 36px; }
   .reading-title { color: var(--efu-fontcolor); font-size: 42px; margin: 0 0 8px; letter-spacing: .08em; }
   .reading-sub { color: var(--efu-secondtext); font-size: 14px; margin: 0 0 22px; }
@@ -178,6 +280,13 @@ const filters = ['全部', '历史已读', '正在阅读', '计划要读'];
   .book-rating--none { font-size: 12px; color: var(--efu-secondtext); }
   .book-rating .rating-num { font-size: 12px; color: var(--efu-secondtext); }
   @keyframes reading-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 860px) {
+    .reading-body { grid-template-columns: 1fr; gap: 18px; }
+    .genre-rail { position: static; padding: 12px; }
+    .genre-rail__head, .genre-rail__foot { display: none; }
+    .genre-rail__nav { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+    .genre-rail__item { width: auto; padding: 8px 12px; border: 1px solid var(--efu-card-border, var(--efu-theme)); border-radius: 999px; }
+  }
   @media (max-width: 600px) {
     .reading-title { font-size: 32px; }
     .reading-grid { grid-template-columns: 1fr; }
@@ -185,17 +294,22 @@ const filters = ['全部', '历史已读', '正在阅读', '计划要读'];
 </style>
 
 <script is:inline>
-/* 阅读状态筛选：事件委托 + ClientRouter(PJAX) 兼容，与浮光拾瞬同款 */
+/* 阅读状态筛选 + 题材分类：双条件叠加，事件委托 + ClientRouter(PJAX) 兼容 */
 (function () {
-  function applyFilter(chip) {
-    var filter = chip.getAttribute('data-filter');
-    document.querySelectorAll('.jelly-radio__chip').forEach(function (c) {
-      var on = c === chip;
-      c.setAttribute('data-on', on ? 'true' : 'false');
-      c.setAttribute('aria-checked', on ? 'true' : 'false');
-    });
-    document.querySelectorAll('.reading-item').forEach(function (item) {
-      var show = filter === '全部' || item.getAttribute('data-category') === filter;
+  function currentStatus() {
+    var on = document.querySelector('.reading-page .jelly-radio__chip[data-on="true"]');
+    return on ? on.getAttribute('data-filter') : '全部';
+  }
+  function currentGenre() {
+    var on = document.querySelector('.reading-page .genre-rail__item[aria-selected="true"]');
+    return on ? on.getAttribute('data-genre') : '全部';
+  }
+  function render() {
+    var status = currentStatus(), genre = currentGenre();
+    document.querySelectorAll('.reading-page .reading-item').forEach(function (item) {
+      var okStatus = status === '全部' || item.getAttribute('data-category') === status;
+      var okGenre = genre === '全部' || item.getAttribute('data-genre') === genre;
+      var show = okStatus && okGenre;
       item.hidden = !show;
       if (show) { item.style.animation = 'none'; void item.offsetWidth; item.style.animation = ''; }
     });
@@ -203,15 +317,27 @@ const filters = ['全部', '历史已读', '正在阅读', '计划要读'];
   if (!window.__readingFilterBound) {
     window.__readingFilterBound = true;
     document.addEventListener('click', function (e) {
+      if (!document.querySelector('.reading-page')) return;
       var chip = e.target.closest && e.target.closest('.jelly-radio__chip');
-      if (chip && document.querySelector('.reading-page')) applyFilter(chip);
+      if (chip) {
+        document.querySelectorAll('.jelly-radio__chip').forEach(function (c) {
+          var on = c === chip;
+          c.setAttribute('data-on', on ? 'true' : 'false');
+          c.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+        render();
+        return;
+      }
+      var gen = e.target.closest && e.target.closest('.genre-rail__item');
+      if (gen) {
+        document.querySelectorAll('.genre-rail__item').forEach(function (g) {
+          g.setAttribute('aria-selected', g === gen ? 'true' : 'false');
+        });
+        render();
+      }
     });
-    document.addEventListener('astro:page-load', function () {
-      var all = document.querySelector('.reading-page .jelly-radio__chip[data-filter="全部"]');
-      if (all) applyFilter(all);
-    });
+    document.addEventListener('astro:page-load', render);
   }
-  var firstAll = document.querySelector('.reading-page .jelly-radio__chip[data-filter="全部"]');
-  if (firstAll) applyFilter(firstAll);
+  render();
 })();
 </script>

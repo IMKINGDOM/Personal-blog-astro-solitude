@@ -33,7 +33,14 @@ export default defineSolitudeConfig({
         { name: '微言琐记', url: '/brevity/', icon: 'icon-messages' },
       ],
     },
-    { name: '友链', url: '/links/' },
+    {
+      name: '友链',
+      children: [
+        { name: '十年之约', url: 'https://www.foreverblog.cn/', icon: '/img/icons/universe.svg' },
+        { name: '客至留声', url: '/guest-voice/', icon: '/img/icons/message-dots.svg' },
+        { name: '别院灯火', url: '/links/', icon: '/img/icons/bulb.svg' },
+      ],
+    },
   ],
   theme: {
     site: {

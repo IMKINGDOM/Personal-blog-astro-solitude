@@ -13,7 +13,9 @@ import { config, url } from '../lib/site';
           item.children || item.action ? 'true' : undefined
         }
       >
-        {item.icon && <i class={`solitude ${item.icon}`} />}
+        {item.icon && (item.icon.startsWith('/')
+          ? <span class="menu-icon-img" style={`--menu-icon:url('${url(item.icon)}')`} aria-hidden="true" />
+          : <i class={`solitude ${item.icon}`} />)}
         <span>{item.name}</span>
       </a>
       {item.children && (
@@ -26,7 +28,9 @@ import { config, url } from '../lib/site';
                 data-solitude-action={child.action}
                 data-solitude-prevent={child.action ? 'true' : undefined}
               >
-                {child.icon && <i class={`solitude ${child.icon}`} />}
+                {child.icon && (child.icon.startsWith('/')
+                  ? <span class="menu-icon-img" style={`--menu-icon:url('${url(child.icon)}')`} aria-hidden="true" />
+                  : <i class={`solitude ${child.icon}`} />)}
                 <span>{child.name}</span>
               </a>
             </li>

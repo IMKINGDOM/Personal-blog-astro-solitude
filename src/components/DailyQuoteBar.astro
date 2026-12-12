@@ -289,6 +289,11 @@
     margin: 34px auto 0;
     z-index: 10;
   }
+  /* 归档/分类/标签等无 banner 页：分类栏紧跟本框体，补 10px 呼吸间距，
+     与首页「分类栏→文章列表」的 10px 保持一致。首页有 .home-center，不受影响。 */
+  :global(#body-wrap:not(:has(.home-center)) #daily-quote-bar) {
+    margin-bottom: 10px;
+  }
   .dq-pet {
     position: absolute;
     left: 4px;

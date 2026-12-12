@@ -2874,3 +2874,131 @@ html:not(.no-glass) .reading-page .reading-item:hover {
     background: color-mix(in srgb, var(--efu-card-bg) 76%, transparent);
   }
 }
+
+/* ============ 客至留声：Banner 复刻微言琐记版式 + 单图随机（刷新换图）============ */
+.gv-header { isolation: isolate; }
+/* 图片铺满整个 banner（含 padding 区），消除四周黑边/间隙 */
+.gv-header .gv-cover {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  z-index: 0;
+}
+/* 遮罩保证白字在任意图片上都清晰 */
+.gv-header::before { opacity: .38 !important; }
+.gv-header .author-content-item-tips,
+.gv-header .author-content-item-title {
+  color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.6);
+}
+/* STEP 跬步移到 banner 左下角，左边缘与标题对齐 */
+.gv-header .content-bottom .gv-sign {
+  position: absolute;
+  left: 80px; bottom: 22px;
+  color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.6);
+}
+/* 上方间距压到与下方一致（12px）：每日一言→banner。
+   MAIN 自带 30px padding-top，用负 margin 抵消，使净间距=12px */
+#page:has(.gv-header) header.page-title-wrap { display: none !important; }
+#page:has(.gv-header) main { padding-top: 14px !important; }
+#page:has(.gv-header) .article-container > .sharePage { margin-top: 0 !important; }
+/* 标题已在 Banner 内呈现，隐藏页面级重复 H1 */
+#page:has(.gv-header) h1.page-title { display: none !important; }
+/* 无右侧面板时主内容占满宽度 */
+#page:has(.gv-header) { max-width: 1200px; margin: 0 auto; }
+#page:has(.gv-header) #article-wrap,
+#page:has(.gv-header) > .post-content { width: 100%; }
+
+/* 导航菜单自定义 SVG 图标（config 中 icon 以 / 开头时渲染为 mask span）
+ * 用 CSS mask 取 SVG 形状、background:currentColor 取色，使图标跟随文字色，
+ * 避免 <img> 加载外部 SVG 时 currentColor 解析成黑色的问题。
+ * 尺寸/间距对齐主题 i 图标（22px + 8px）。 */
+#nav .menus_items .menus_item .menus_item_child li a .menu-icon-img {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  vertical-align: middle;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask-image: var(--menu-icon);
+  mask-image: var(--menu-icon);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* ============ 客至留声：留言引导列表（主题色符号 + 关键词，层次精简）============ */
+/* 圆角矩形卡片 */
+.gv-guide-card {
+  margin: 0 0 1.25rem;
+  padding: 1.1rem 1.4rem;
+  border: var(--style-border-always);
+  border-radius: 12px;
+  background: var(--efu-card-bg);
+  box-shadow: var(--efu-shadow-border);
+}
+html:not(.no-glass) .gv-guide-card {
+  background: var(--glass-bg-fixed);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.gv-guide-lead {
+  margin: .5rem 0 .75rem;
+  font-size: 15px; line-height: 1.7;
+  color: var(--efu-fontcolor);
+}
+.gv-guide-list {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.gv-guide-list li {
+  display: flex; align-items: baseline;
+  gap: 10px;
+  font-size: 14px; line-height: 1.6;
+  color: var(--efu-fontcolor);
+}
+.gv-guide-mark {
+  color: var(--efu-theme);
+  font-size: 12px;
+  flex: none;
+}
+.gv-guide-list strong {
+  color: var(--efu-theme);
+  font-weight: 700;
+  flex: none;
+}
+.gv-guide-desc {
+  color: var(--efu-secondtext);
+}
+/* 隐藏客至留声页面级 description（banner 内已有，避免重复一行） */
+#page:has(.gv-header) header.page-title-wrap p { display: none !important; }
+
+/* 主题 fancybox 会给图片套外层，需让该层铺满 banner 并禁用其内边距偏移 */
+.gv-header .fancybox {
+  position: absolute !important;
+  top: -17px !important; left: 0 !important;
+  width: 100% !important;
+  height: calc(100% + 20px) !important;
+  max-width: none !important; max-height: none !important;
+  margin: 0 !important; padding: 0 !important;
+  border: 0 !important; display: block !important;
+}
+.gv-header .fancybox > img.gv-cover {
+  position: absolute !important;
+  top: 0 !important; left: 0 !important;
+  width: 100% !important; height: 100% !important;
+}

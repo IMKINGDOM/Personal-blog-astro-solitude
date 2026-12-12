@@ -46,6 +46,8 @@ const headings = result?.headings ?? [];
 const p: import('../lib/page-types').PageMetadata = route.entry?.data ?? {};
 const type = route.kind === 'home' ? 'solitude' : (route.type ?? route.kind);
 const post = route.kind === 'post' ? (route.entry as Post) : undefined;
+// 客至留声为独立留言板：评论区标题用专属文案，与其他文章评论区区分
+const commentTitle = route.path === '/guest-voice/' ? '清风拂过 亦有涟漪' : undefined;
 const hideAside =
   p.aside === false ||
   [
@@ -402,7 +404,7 @@ const commentsEnabled =
               {type === 'message' && cfg.envelope.enable && <MessageBarrage />}
             </>
           )}
-          <Comments enabled={commentsEnabled} />
+          <Comments enabled={commentsEnabled} title={commentTitle} />
         </div>
         <Aside
           posts={posts}

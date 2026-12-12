@@ -12,6 +12,12 @@ tags:
 cover: /img/demo/about/cover-blog-opening.jpg
 ---
 
+<div class="post-summary-card">
+  <div class="post-summary-card__title"><i class="fas fa-pen-nib" aria-hidden="true"></i> 文章摘要</div>
+  <p>借助 Agent 从零搭建的个人博客正式上线。以「笔墨为刃，此地为驿」为起点，谈文字穿越时空的力量：读史看尽长河，读科幻奔赴星海，读奇幻让想象成画；并立下在山海与文字间持续记录、写下去的心愿。</p>
+  <span class="post-summary-card__ai">本摘要由 AI 生成</span>
+</div>
+
 > 借助 Agent 不断摸索而创建的个人博客网站，今天起正式上线！
 
 "笔墨为刃，此地为驿"是豆包帮我起的标题，也不知道它咋想的，起的这么……锋利，可细想来，我不就是个有锐气的人嘛，这标题，将就用吧。

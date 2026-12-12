@@ -22,6 +22,12 @@
           "specification": "桌面充电站",
           "description": "极简主义者的福音，只为让桌面更简洁，而选购的一款兼容大部分主流设备的集成型桌面充电站",
           "image": "/img/kit/cuktech-15.png"
+        },
+        {
+          "name": "AirPods Pro 2",
+          "specification": "老年人の助听器",
+          "description": "隔绝噪音的利器，又是可以自由享受音乐之美的殿堂，即便是来自塞壬的歌，也自甘徜徉",
+          "image": "/img/kit/airpods-pro-2.png"
         }
       ]
     }

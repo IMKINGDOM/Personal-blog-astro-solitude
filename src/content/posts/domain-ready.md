@@ -12,6 +12,12 @@ tags:
 cover: /img/covers/paper-plane.jpg
 ---
 
+<div class="post-summary-card">
+  <div class="post-summary-card__title"><i class="fas fa-globe" aria-hidden="true"></i> 文章摘要</div>
+  <p>step-forward.cn 通过 ICP 审核，域名终于落定。从 .xyz、.com 到 .cn 的取舍，背后是个人站对品牌自信的在意；STEP 取自「STEP 跬步」，forward 寓意一步步向前，也寄托了十年笔耕不辍的约定。</p>
+  <span class="post-summary-card__ai">本摘要由 AI 生成</span>
+</div>
+
 域名已就位，准备装载上线！
 
 2026.11.26，申请的 step-forward.cn 域名终于通过 ICP 审核咯，自此，我也算是有自己域名的人了，同时，也应该算是在网络界达到了"探头探脑"这个门槛了。

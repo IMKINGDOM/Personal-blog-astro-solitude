@@ -47,19 +47,19 @@ export default defineSolitudeConfig({
       group: {
         项目: [
           {
-            name: '跬步博客',
-            url: 'https://github.com/IMKINGDOM/Personal-blog-astro-solitude',
-            icon: '/img/logo.svg',
-          },
-          {
             name: '主站Galaxy',
             url: 'https://www.step-forward.cn/',
             icon: '/img/logo-favicon.png',
           },
           {
+            name: '跬步博客',
+            url: 'https://github.com/IMKINGDOM/Personal-blog-astro-solitude',
+            icon: '/img/logo.svg',
+          },
+          {
             name: '更新日志',
             url: '/changelog/',
-            icon: '/img/icons/menu-file-description.svg',
+            icon: '/img/icons/menu-changelog-esc.png',
           },
         ],
       },

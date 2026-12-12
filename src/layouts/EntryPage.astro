@@ -191,6 +191,11 @@ const commentsEnabled =
               {previous && (
                 <div class={`prev-post ${next ? 'pull-left' : 'pull-full'}`}>
                   <a href={url(contentPath(previous))}>
+                    <span
+                      class="post-nav__bg"
+                      style={`background-image: url('${previous.data.cover || ''}')`}
+                      aria-hidden="true"
+                    />
                     <div class="pagination-info tw:[#post_#pagination_.prev-post_&]:text-left tw:[#post_#pagination_&]:absolute">
                       <div class="label">{t('previousPost')}</div>
                       <div class="prev_info">{previous.data.title}</div>
@@ -203,6 +208,11 @@ const commentsEnabled =
                   class={`next-post ${previous ? 'pull-right' : 'pull-full'}`}
                 >
                   <a href={url(contentPath(next))}>
+                    <span
+                      class="post-nav__bg"
+                      style={`background-image: url('${next.data.cover || ''}')`}
+                      aria-hidden="true"
+                    />
                     <div class="pagination-info tw:[#post_#pagination_.prev-post_&]:text-left tw:[#post_#pagination_&]:absolute">
                       <div class="label">{t('nextPost')}</div>
                       <div class="next_info">{next.data.title}</div>

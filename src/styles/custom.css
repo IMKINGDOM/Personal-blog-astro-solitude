@@ -2675,3 +2675,202 @@ html[data-theme="dark"] #rightside button.mode.darkmode_switchbutton:hover {
 html[data-theme="dark"] #rightside button.mode.darkmode_switchbutton:hover i {
   color: #fff !important;
 }
+
+/* ===== 33) 文章摘要卡片（文章顶部）=====
+   标题行 = icon + 「文章摘要」，正文为摘要段落，右下角为 AI 生成小字标注；
+   主题色半透明底 + 左侧强调条，明暗主题通用，随 --efu-theme 自动适配。 */
+.post-summary-card {
+  position: relative;
+  margin: 0 0 1.6rem;
+  padding: 1.15rem 1.35rem 1.85rem 1.5rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--efu-card-bg) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--efu-theme) 18%, transparent);
+  box-shadow: 0 2px 14px color-mix(in srgb, var(--efu-theme) 8%, transparent);
+}
+.post-summary-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--efu-theme);
+}
+.post-summary-card__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.55rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--efu-theme);
+}
+.post-summary-card__title i {
+  font-size: 0.95rem;
+}
+.post-summary-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.85;
+  color: var(--efu-secondtext);
+}
+.post-summary-card__ai {
+  position: absolute;
+  right: 1.15rem;
+  bottom: 0.55rem;
+  font-size: 0.68rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--efu-secondtext) 62%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+.post-summary-card__ai::before {
+  content: '— ';
+  opacity: 0.55;
+}
+
+@media (max-width: 640px) {
+  .post-summary-card {
+    padding: 1rem 1.1rem 1.75rem 1.25rem;
+  }
+  .post-summary-card__ai {
+    right: 0.95rem;
+    bottom: 0.5rem;
+    font-size: 0.64rem;
+  }
+}
+
+/* ===== 34) 阅读页：毛玻璃 / 非毛玻璃双态 =====
+   对齐首页：暗夜非玻璃态 50% 透明露出星空；玻璃开启时三类容器统一使用 --glass-* 变量。
+   顶部筛选胶囊的选中/悬停保持主题实底，确保文字可读。 */
+/* 暗夜 + 未开玻璃：侧栏 / 书卡 50% 透明，无模糊 */
+html[data-theme="dark"].no-glass :is(
+  .reading-page .genre-rail,
+  .reading-page .reading-item
+) {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme="dark"].no-glass .reading-page .jelly-radio__chip[data-on="false"]:not(:hover) .jelly-radio__skin {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* 浅色 + 未开玻璃：保持原观感，仅确保无模糊 */
+html[data-theme="light"].no-glass :is(
+  .reading-page .genre-rail,
+  .reading-page .reading-item,
+  .reading-page .jelly-radio__chip[data-on="false"]:not(:hover) .jelly-radio__skin
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* 开启玻璃：侧栏 / 书卡统一玻璃态 */
+html:not(.no-glass) :is(
+  .reading-page .genre-rail,
+  .reading-page .reading-item
+) {
+  background: var(--glass-bg) !important;
+  border: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  isolation: isolate;
+}
+/* 开启玻璃：未选中胶囊用更沉一点的 glass-bg-fixed，对齐首页分类栏 */
+html:not(.no-glass) .reading-page .jelly-radio__chip[data-on="false"]:not(:hover) .jelly-radio__skin {
+  background: var(--glass-bg-fixed) !important;
+  border: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  backdrop-filter: var(--glass-blur) !important;
+}
+html:not(.no-glass) .reading-page .reading-item:hover {
+  box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+}
+
+/* ===== 35) 文章上/下篇导航：封面模糊背景 =====
+   左右两栏各取对应文章的 cover，做高斯模糊后叠主题色遮罩；
+   明暗主题共用 --efu-card-bg，悬停提亮而不牺牲文字可读性。 */
+#post #pagination .prev-post a,
+#post #pagination .next-post a {
+  isolation: isolate;
+  background: color-mix(in srgb, var(--efu-card-bg) 60%, transparent) !important;
+}
+#post #pagination .post-nav__bg {
+  position: absolute;
+  inset: -12%;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  filter: blur(22px) saturate(1.35) brightness(0.95);
+  transform: scale(1.12);
+  opacity: 0.58;
+  pointer-events: none;
+  transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease;
+}
+/* 主题色遮罩：文字侧更实，保证深浅主题都清晰 */
+#post #pagination .prev-post a::before,
+#post #pagination .next-post a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition: background 0.35s ease;
+}
+#post #pagination .prev-post a::before {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--efu-card-bg) 84%, transparent),
+    color-mix(in srgb, var(--efu-card-bg) 56%, transparent)
+  );
+}
+#post #pagination .next-post a::before {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--efu-card-bg) 84%, transparent),
+    color-mix(in srgb, var(--efu-card-bg) 56%, transparent)
+  );
+}
+#post #pagination .pagination-info {
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--efu-card-bg) 85%, transparent);
+}
+/* 方向箭头：轻量提示，不抢占标题 */
+#post #pagination .prev-post .label::before {
+  content: "\2190";
+  margin-right: 0.45rem;
+  opacity: 0.75;
+}
+#post #pagination .next-post .label::after {
+  content: "\2192";
+  margin-left: 0.45rem;
+  opacity: 0.75;
+}
+@media screen and (min-width: 768px) {
+  #post #pagination .prev-post a:hover,
+  #post #pagination .next-post a:hover {
+    background: color-mix(in srgb, var(--efu-main) 72%, transparent) !important;
+  }
+  #post #pagination .prev-post a:hover .post-nav__bg,
+  #post #pagination .next-post a:hover .post-nav__bg {
+    opacity: 0.78;
+    filter: blur(18px) saturate(1.55) brightness(1.06);
+    transform: scale(1.16);
+  }
+  #post #pagination .prev-post a:hover::before,
+  #post #pagination .next-post a:hover::before {
+    background: color-mix(in srgb, var(--efu-main) 68%, transparent);
+  }
+}
+@media screen and (max-width: 767px) {
+  #post #pagination .prev-post a::before,
+  #post #pagination .next-post a::before {
+    background: color-mix(in srgb, var(--efu-card-bg) 76%, transparent);
+  }
+}

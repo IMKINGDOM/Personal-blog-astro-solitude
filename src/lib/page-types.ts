@@ -88,6 +88,7 @@ export interface FriendLink {
 export interface BrevityItem {
   date: string;
   content: string;
+  contentHtml?: string;
   location?: string;
   link?: string;
   image?:

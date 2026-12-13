@@ -2917,11 +2917,11 @@ html:not(.no-glass) .reading-page .reading-item:hover {
 /* 导航菜单自定义 SVG 图标（config 中 icon 以 / 开头时渲染为 mask span）
  * 用 CSS mask 取 SVG 形状、background:currentColor 取色，使图标跟随文字色，
  * 避免 <img> 加载外部 SVG 时 currentColor 解析成黑色的问题。
- * 尺寸/间距对齐主题 i 图标（22px + 8px）。 */
+ * 尺寸对齐主题 i 图标实际渲染宽高（20px + 8px）。 */
 #nav .menus_items .menus_item .menus_item_child li a .menu-icon-img {
   display: inline-block;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   margin-right: 8px;
   vertical-align: middle;
   flex: none;
@@ -3001,4 +3001,246 @@ html:not(.no-glass) .gv-guide-card {
   position: absolute !important;
   top: 0 !important; left: 0 !important;
   width: 100% !important; height: 100% !important;
+}
+
+/* ============ 归档页「全部文章」列表区 ============
+   毛玻璃逻辑与右侧「最新文章」卡片（#aside-content .card-widget）完全一致：
+   - 底色两态都为主题卡片色 50% 透明（关玻璃也有透明感、能透出星空）
+   - 仅毛玻璃开启态（html 无 .no-glass）叠加 backdrop-filter 产生模糊
+   - 边框/阴影沿用主题默认，不额外套白框与重高光，保持整页一致性
+   内部标签/文章卡不再各自加背景，避免多重背景。 */
+.archive-page-shell {
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent) !important;
+}
+html:not(.no-glass) .archive-page-shell {
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  backdrop-filter: var(--glass-blur) !important;
+}
+
+/* ============ 影中镜像：电影卡片（透明底 → 玻璃开启后毛玻璃）============ */
+#page:has(.cm-header) header.page-title-wrap { display: none !important; }
+#page:has(.cm-header) main { padding-top: 12px !important; }
+#page:has(.cm-header) .article-container > .sharePage { margin-top: 12px !important; }
+.cm-header {
+  min-height: 260px;
+  background: linear-gradient(-25deg, #1b2a4a, #0f1116) !important;
+}
+/* banner 底图：铺满 header，随机切换（同微言琐记逻辑） */
+.cm-header .cm-cover {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  max-width: none; max-height: none;
+  margin: 0; padding: 0;
+  object-fit: cover; object-position: center;
+  z-index: 0;
+}
+/* 有图时遮罩调强，保证白字在任意图上清晰 */
+.cm-header::before { opacity: .38 !important; }
+.cm-header .author-content-item-tips,
+.cm-header .author-content-item-title,
+.cm-header .content-bottom .tips {
+  color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.5);
+}
+.cm-intro {
+  margin: 0 0 1.25rem;
+  padding: .9rem 1.2rem;
+  font-size: 14px; line-height: 1.7;
+  color: var(--efu-fontcolor);
+  border-left: 3px solid var(--efu-theme);
+  background: color-mix(in srgb, var(--efu-card-bg) 50%, transparent);
+  border-radius: 0 10px 10px 0;
+}
+.cm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.4rem;
+}
+.cm-card {
+  display: flex; flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  /* 默认透明底 + 细边框 */
+  background: color-mix(in srgb, var(--efu-card-bg) 55%, transparent);
+  border: var(--style-border-always);
+  box-shadow: var(--efu-shadow-light2black);
+  transition: transform .3s ease, box-shadow .3s ease, background .3s ease;
+}
+html:not(.no-glass) .cm-card {
+  background: var(--glass-bg);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.cm-card:hover { transform: translateY(-4px); box-shadow: var(--efu-shadow-main); }
+/* 大封面：2:3 竖版，铺满卡片上半部 */
+.cm-poster {
+  position: relative; display: block;
+  width: 100%; aspect-ratio: 2 / 3;
+  overflow: hidden; background: #0f1116;
+}
+.cm-poster img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+  transition: transform .5s ease;
+}
+.cm-card:hover .cm-poster img { transform: scale(1.04); }
+.cm-poster-hint {
+  position: absolute; right: 10px; bottom: 10px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 11px; color: #fff;
+  background: rgba(0,0,0,.55);
+  opacity: 0; transition: opacity .25s;
+}
+.cm-card:hover .cm-poster-hint { opacity: 1; }
+.cm-body { padding: 1rem 1.1rem 1.2rem; }
+.cm-title {
+  display: block; font-size: 17px; font-weight: 700;
+  line-height: 1.4; color: var(--efu-fontcolor);
+  text-decoration: none;
+}
+.cm-title span { display: block; font-size: 12px; font-weight: 400; color: var(--efu-secondtext); margin-top: 2px; }
+.cm-title:hover { color: var(--efu-theme); }
+.cm-meta { margin-top: 6px; font-size: 12px; color: var(--efu-secondtext); }
+.cm-rating { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+.cm-stars {
+  position: relative; display: inline-block;
+  font-size: 15px; line-height: 1; letter-spacing: 1px;
+  color: color-mix(in srgb, var(--efu-fontcolor) 22%, transparent);
+  white-space: nowrap;
+}
+.cm-stars::before {
+  content: '★★★★★'; position: absolute; inset: 0;
+  width: var(--fill); overflow: hidden; color: var(--efu-theme);
+}
+.cm-score { font-size: 15px; font-weight: 700; color: var(--efu-theme); }
+.cm-rate-label { font-size: 11px; color: var(--efu-secondtext); }
+.cm-quote {
+  margin: 0; font-size: 13px; line-height: 1.7;
+  color: var(--efu-fontcolor);
+  padding-top: 10px;
+  border-top: 1px dashed var(--efu-card-border, var(--efu-theme));
+}
+@media screen and (max-width: 600px) {
+  .cm-grid { grid-template-columns: 1fr; }
+}
+
+/* 影中镜像海报：主题 fancybox 会给 img 套外层并加 margin/max 限制，
+   这里清掉，让海报真正铺满卡片（无黑边） */
+.cm-poster .fancybox,
+.cm-poster > a > div:not(.cm-poster-hint) {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  display: block !important;
+}
+.cm-poster .fancybox img,
+.cm-poster > a > div img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+}
+/* 隐藏主题灯箱自动加的图注 */
+.cm-poster .img-alt { display: none !important; }
+
+/* 主题全局 img 样式（margin/max）会内缩海报，直接对海报 img 清除 */
+.cm-poster > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+}
+
+/* 影中镜像：双评分行（IMDb 在上、豆瓣在下）更紧凑，影评适当下移 */
+.cm-rating { margin: 8px 0 0; }
+.cm-rating + .cm-rating { margin-top: 4px; }
+.cm-quote { margin-top: 12px !important; }
+
+/* 影中镜像：卡片底栏——左评论图标，右「观影后感」胶囊 */
+.cm-quote {
+  /* 影评区固定高度：行数不同也占同样空间，底栏自然对齐 */
+  min-height: 84px;
+}
+.cm-card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1px dashed var(--efu-card-border, var(--efu-theme));
+}
+.cm-comment-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  color: var(--efu-secondtext); font-size: 15px;
+  transition: color .25s ease, background .25s ease, transform .25s ease;
+}
+.cm-comment-link:hover {
+  color: var(--efu-theme);
+  background: color-mix(in srgb, var(--efu-theme) 12%, transparent);
+  transform: translateY(-2px);
+}
+.cm-capsule {
+  display: inline-flex; align-items: center;
+  padding: 4px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; letter-spacing: .04em;
+  /* 默认灰：与「豆瓣评分」标签同色（--efu-secondtext） */
+  color: var(--efu-secondtext) !important;
+  border: 1px solid color-mix(in srgb, var(--efu-secondtext) 35%, transparent);
+  background: color-mix(in srgb, var(--efu-secondtext) 6%, transparent);
+}
+/* 有观影后感：黄色胶囊 */
+.cm-capsule.has-review {
+  color: var(--efu-theme);
+  border: 1px solid color-mix(in srgb, var(--efu-theme) 50%, transparent);
+  background: color-mix(in srgb, var(--efu-theme) 10%, transparent);
+}
+html:not(.no-glass) .cm-capsule {
+  background: var(--glass-bg);
+  border: var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* 影中镜像：影评署名（黄字小字，与评分分数同色） */
+.cm-quote {
+  display: block;
+}
+/* 白色正文：两端对齐，独占一行 */
+.cm-quote-text {
+  display: block;
+  text-align: justify;
+  text-align-last: left;
+}
+/* AI 影评署名：独立成行，右对齐 */
+.cm-quote-sign {
+  display: block;
+  text-align: right;
+  color: var(--efu-theme);
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+/* 影中镜像 header：STEP 跬步降到左下角，左边缘与标题对齐 */
+.cm-header .content-bottom .cm-sign {
+  position: absolute;
+  left: 80px;
+  bottom: 22px;
+  color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.5);
 }

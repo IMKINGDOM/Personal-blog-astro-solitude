@@ -28,6 +28,18 @@
           "specification": "老年人の助听器",
           "description": "隔绝噪音的利器，又是可以自由享受音乐之美的殿堂，即便是来自塞壬的歌，也自甘徜徉",
           "image": "/img/kit/airpods-pro-2.png"
+        },
+        {
+          "name": "DUKA TH3Pro",
+          "specification": "电子时钟/湿度监控计",
+          "description": "既是桌面时钟，也是室内外温湿度显示器",
+          "image": "/img/kit/duka-th3pro.png"
+        },
+        {
+          "name": "GAMESIR 风行者2 无线游戏手柄",
+          "specification": "地平线的引擎",
+          "description": "其实用的并不频繁，却又不可或缺，当他的呼吸灯亮起的时候，那就是一个极稳的方向盘，随着地平线跃动，以自由驰骋",
+          "image": "/img/kit/gamesir-cyclone2.png"
         }
       ]
     }

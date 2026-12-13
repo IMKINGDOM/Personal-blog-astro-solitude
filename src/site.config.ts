@@ -23,6 +23,7 @@ export default defineSolitudeConfig({
         { name: '浮光拾瞬', url: '/gallery/', icon: 'icon-filters' },
         { name: '步履鸿迹', url: '/footprints/', icon: 'icon-map-pin' },
         { name: '阅序拾遗', url: '/reading/', icon: 'icon-book' },
+        { name: '影中镜像', url: '/cinema/', icon: '/img/icons/film.svg' },
       ],
     },
     {

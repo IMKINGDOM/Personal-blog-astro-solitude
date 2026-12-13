@@ -79,7 +79,11 @@ const items = data.items.slice(0, c.strip);
                 </div>
               )}
               <div class="bber-content">
-                <p class="datacont">{item.content}</p>
+                {item.contentHtml ? (
+                  <p class="datacont" set:html={item.contentHtml} />
+                ) : (
+                  <p class="datacont">{item.content}</p>
+                )}
                 {item.image && (
                   <div class="bber-content-img tw:[#bber_&]:flex">
                     {(Array.isArray(item.image)

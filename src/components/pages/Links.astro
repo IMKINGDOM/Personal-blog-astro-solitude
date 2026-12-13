@@ -19,9 +19,10 @@ const {
 } = Astro.props;
 const groups: NonNullable<Props['data']>['links'] = data.links;
 const all = groups.flatMap((g) => g.link_list);
+// 顶部滚动头像：固定 12 个（6 组 pair = 上 6 下 6 交错），避免过密
 const cycle = all.length
   ? Array.from(
-      { length: Math.max(24, all.length * 2) },
+      { length: Math.max(12, all.length * 2) },
       (_, i) => all[i % all.length],
     )
   : [];
@@ -95,11 +96,8 @@ const cycle = all.length
           {g.link_list.map((item) => (
             <div class="site-card">
               {item.tag && <span class="site-card-tag">{item.tag}</span>}
-              <a
+              <div
                 class="img"
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
                 title={item.name}
               >
                 <img
@@ -107,12 +105,9 @@ const cycle = all.length
                   src={url(item.topimg ?? item.avatar)}
                   alt={item.name}
                 />
-              </a>
-              <a
+              </div>
+              <div
                 class="info cf-friends-link"
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
                 title={item.name}
               >
                 <div class="site-card-avatar">
@@ -127,7 +122,7 @@ const cycle = all.length
                   <span class="title cf-friends-name">{item.name}</span>
                   <span class="desc">{item.descr}</span>
                 </div>
-              </a>
+              </div>
             </div>
           ))}
         </div>
@@ -135,11 +130,8 @@ const cycle = all.length
         <div class="flink-list">
           {g.link_list.map((item) => (
             <div class="flink-list-item tw:[.article-container_&]:relative tw:[.article-container_&]:flex tw:[.article-container_&]:overflow-hidden">
-              <a
+              <div
                 class="cf-friends-link"
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
                 title={item.name}
               >
                 <img
@@ -155,7 +147,7 @@ const cycle = all.length
                     {item.descr}
                   </span>
                 </div>
-              </a>
+              </div>
             </div>
           ))}
         </div>

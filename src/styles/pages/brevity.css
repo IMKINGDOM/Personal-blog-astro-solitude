@@ -211,3 +211,17 @@ body[data-type='brevity'] #page {
     color-mix(in srgb, var(--efu-theme) 16%, transparent),
     transparent 58%);
 }
+
+/* 动态正文内嵌超链接（如博客网址）：黄色小字，字号小于正文 */
+#bber .datacont .bber-inline-link {
+  color: var(--efu-orange, #e5b847);
+  font-size: 0.82em;
+  text-decoration: none;
+  border-bottom: 1px dashed currentColor;
+  word-break: break-all;
+  transition: opacity .2s ease;
+}
+#bber .datacont .bber-inline-link:hover {
+  opacity: .75;
+  text-decoration: none;
+}

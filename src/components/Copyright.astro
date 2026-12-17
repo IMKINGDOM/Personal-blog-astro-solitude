@@ -166,6 +166,7 @@ const background = String(p.avatar_background ?? c.author_background ?? '');
     aria-modal="true"
     aria-labelledby="reward-modal-title"
   >
+    <canvas class="reward-specular-canvas" aria-hidden="true"></canvas>
     <button
       class="reward-modal__close"
       type="button"
@@ -177,12 +178,12 @@ const background = String(p.avatar_background ?? c.author_background ?? '');
     <h3 class="reward-modal__title" id="reward-modal-title">感谢您的打赏</h3>
     <div class="reward-modal__qr-list">
       <figure class="reward-qr">
-        <img src={url('/img/reward/wechat-qr.svg')} alt="微信收款码" />
-        <figcaption>微信</figcaption>
+        <img src={url('/img/reward/alipay-qr.png')} alt="支付宝收款码" />
+        <figcaption>支付宝</figcaption>
       </figure>
       <figure class="reward-qr">
-        <img src={url('/img/reward/alipay-qr.svg')} alt="支付宝收款码" />
-        <figcaption>支付宝</figcaption>
+        <img src={url('/img/reward/wechat-qr.png')} alt="微信收款码" />
+        <figcaption>微信</figcaption>
       </figure>
     </div>
     <div class="reward-modal__divider"></div>
@@ -295,3 +296,5 @@ const background = String(p.avatar_background ?? c.author_background ?? '');
     burstConfetti(box);
   });
 </script>
+
+<script is:inline defer src="/js/reward-specular.js"></script>

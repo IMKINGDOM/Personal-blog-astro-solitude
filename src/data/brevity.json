@@ -1,6 +1,16 @@
 {
   "items": [
     {
+      "date": "2026-12-16 21:35:00+08:00",
+      "content": "铲雪会上瘾\n来自于大雪天的创作\n可惜，临近终点的时候滑落了\n“雪的光辉”就此陨落",
+      "location": "常州市",
+      "image": [
+        "/img/brevity/snow-ae468e450cca61c5da621c76a58b0949.jpg",
+        "/img/brevity/snow-de001e51c756e84f609df7f9ef5c751f.jpg",
+        "/img/brevity/snow-111dd3c5e96117cbd3798b118392b069.jpg"
+      ]
+    },
+    {
       "date": "2026-12-13 16:01:00+08:00",
       "content": "这两天是真冷，今天麻溜的将羽绒被安排上后，又盯着两个站到处修修补补，还真挺费精力的。\n昨天发现了一个超炫的博客站 https://koimsurai.com/，也是以星系为主体，做的相当精致，突然觉得我的Galaxy站不够看啊，但那又如何，只有这水平呗，能设计成这样，也还不错了，以后总会迭代的。😎",
       "contentHtml": "这两天是真冷，今天麻溜的将羽绒被安排上后，又盯着两个站到处修修补补，还真挺费精力的。<br>昨天发现了一个超炫的博客站 <a class=\"bber-inline-link\" href=\"https://koimsurai.com/\" target=\"_blank\" rel=\"noopener noreferrer\">https://koimsurai.com/</a>，也是以星系为主体，做的相当精致，突然觉得我的Galaxy站不够看啊，但那又如何，只有这水平呗，能设计成这样，也还不错了，以后总会迭代的。😎",

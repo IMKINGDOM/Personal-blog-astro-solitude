@@ -40,6 +40,24 @@
           "specification": "地平线的引擎",
           "description": "其实用的并不频繁，却又不可或缺，当他的呼吸灯亮起的时候，那就是一个极稳的方向盘，随着地平线跃动，以自由驰骋",
           "image": "/img/kit/gamesir-cyclone2.png"
+        },
+        {
+          "name": "EDIFIER 漫步者 R101V 2.1",
+          "specification": "忠实的桌面音响",
+          "description": "十多年的朋友，一款性价比挺高的音响，不仅带来声音，更给了我一份可靠和忠诚",
+          "image": "/img/kit/edifier-r101v.png"
+        },
+        {
+          "name": "ASUS 华硕TUF VG27AQ",
+          "specification": "No1 2K IPS游戏显示器",
+          "description": "我的第一台2K IPS显示器，也是曾经的主力显示器，只是现今已有4K要求，所以如今已作为副显示器",
+          "image": "/img/kit/asus-vg27aq.png"
+        },
+        {
+          "name": "LG 27UQ850V",
+          "specification": "No2 4K IPS办公显示器",
+          "description": "我的第一台4K IPS显示器，如今的主力显示器，似乎还算是迎接Agent时代的投名状",
+          "image": "/img/kit/lg-27uq850v.png"
         }
       ]
     }

@@ -3244,3 +3244,106 @@ html:not(.no-glass) .cm-capsule {
   color: #ffffff !important;
   text-shadow: 0 2px 12px rgba(0,0,0,.5);
 }
+
+/* ============ 年度总结：主题色圆圈分段（2026白驹过隙）============ */
+/* 大章节标题：空心圆 + 主题色文字（暗夜黄/日间蓝，跟随 --efu-theme） */
+.yr-part {
+  display: flex; align-items: center; gap: 10px;
+  margin: 2rem 0 1rem !important;
+  padding: 0 !important;
+  color: var(--efu-theme) !important;
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.yr-part::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 3px; height: 1.15em;
+  border-radius: 2px;
+  background: var(--efu-theme);
+}
+/* 场景标题：小一号实心圆 + 主题色文字、小字号 */
+.yr-scene {
+  display: flex; align-items: center; gap: 8px;
+  margin: 1.6rem 0 .8rem !important;
+  padding: 0 !important;
+  color: var(--efu-theme) !important;
+  font-size: .94rem !important;
+  font-weight: 700 !important;
+  border: 0 !important;
+}
+.yr-scene::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--efu-theme);
+  background: transparent;
+  box-sizing: border-box;
+}
+/* 打赏弹窗：镜面流光边框 canvas（1:1 移植 SpecularButton shader） */
+.reward-modal__panel { overflow: visible !important; }
+.reward-specular-canvas {
+  position: absolute !important;
+  top: -24px !important; left: -24px !important;
+  width: calc(100% + 48px) !important;
+  height: calc(100% + 48px) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  display: block !important;
+}
+.reward-modal__panel > *:not(.reward-specular-canvas) { position: relative !important; z-index: 2 !important; }
+
+/* 读后感正文末尾写作日期（左下角） */
+.review-written-date {
+  margin-top: 28px !important;
+  text-align: left !important;
+  font-size: 13px !important;
+  color: var(--efu-secondtext) !important;
+  letter-spacing: .02em;
+}
+
+/* ============ 影中镜像：分类筛选栏 ============ */
+.cm-filter {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 10px; margin: 18px 0 30px;
+}
+.cm-filter__chip {
+  appearance: none; cursor: pointer;
+  padding: 7px 20px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; letter-spacing: .03em;
+  color: var(--efu-secondtext);
+  border: 1px solid color-mix(in srgb, var(--efu-theme) 25%, transparent);
+  background: color-mix(in srgb, var(--efu-theme) 5%, transparent);
+  transition: color .25s ease, background .25s ease, border-color .25s ease, transform .25s ease;
+}
+.cm-filter__chip:hover {
+  color: var(--efu-theme);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--efu-theme) 55%, transparent);
+}
+.cm-filter__chip.is-active,
+.cm-filter__chip[aria-selected="true"] {
+  color: #ffffff;
+  background: var(--efu-theme);
+  border-color: var(--efu-theme);
+  box-shadow: 0 6px 18px -8px var(--efu-theme);
+}
+html:not(.no-glass) .cm-filter__chip:not(.is-active) {
+  background: var(--glass-bg);
+  border: var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.cm-grid .cm-card[hidden] { display: none !important; }
+
+/* 纪录片等无评分条目 */
+.cm-score--none {
+  color: var(--efu-secondtext) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}

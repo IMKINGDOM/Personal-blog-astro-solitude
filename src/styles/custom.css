@@ -3347,3 +3347,70 @@ html:not(.no-glass) .cm-filter__chip:not(.is-active) {
   font-size: 12px !important;
   font-weight: 500 !important;
 }
+
+/* ===== 打赏弹窗：关闭按钮常显圆块 + hover 黄底白标 ===== */
+.reward-modal__close {
+  background: rgba(255,255,255,.12) !important;
+  color: #d8d9de !important;
+}
+.reward-modal__close:hover {
+  background: #ffb400 !important;
+  color: #ffffff !important;
+}
+/* 股东感言里的表情图：与文字同大小 */
+.supporter-smile {
+  display: inline-block !important;
+  width: 1em !important; height: 1em !important;
+  vertical-align: -0.12em !important;
+  margin-left: 2px !important;
+}
+
+/* 探路者背包（3:4 竖版）：适度放大，与其他卡片视觉协调（高度不超过封面区） */
+#equipment .equipment-item-content-item-cover .equipment-item-content-item-image[src*="toread"],
+#equipment .equipment-item:not(:first-child) .equipment-item-content-item-cover .equipment-item-content-item-image[src*="toread"] {
+  max-width: 62% !important;
+  max-height: 62% !important;
+  transform: scale(1.18);
+}
+
+/* ===== 打赏弹窗：X号居中 / 股东标题日间蓝 / 二维码主题色细线 / 感言分行 ===== */
+#reward-modal .reward-modal__panel > .reward-modal__close {
+  position: absolute !important;
+  right: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+/* 致诸位股东：暗夜主题黄、日间主题蓝（--efu-theme 已自动切换），仅强调日间蓝 */
+.reward-supporters__inner strong {
+  color: var(--efu-theme) !important;
+}
+/* 二维码白色框体外加主题色细线 */
+.reward-qr img {
+  border: 1px solid var(--efu-theme) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--efu-theme) 35%, transparent),
+              0 8px 24px -8px color-mix(in srgb, var(--efu-theme) 40%, transparent) !important;
+}
+/* 感言分行更清楚 */
+.supporter-thanks { line-height: 1.8 !important; }
+
+/* ===== 打赏弹窗：X号与标题呼吸感 / 二维码缩小留白 ===== */
+#reward-modal .reward-modal__panel > .reward-modal__close {
+  top: 14px !important;
+}
+.reward-modal__title {
+  margin-top: 22px !important;
+}
+.reward-qr img {
+  width: 148px !important;
+  height: 148px !important;
+  padding: 5px !important;
+  box-sizing: border-box !important;
+  object-fit: contain !important;
+}
+
+/* 曾国藩三册套装图：完整显示三册（contain 不裁切） */
+.reading-item:has(img[src*="zengguofan-3vol"]) .book-cover--real img {
+  object-fit: contain !important;
+  object-position: center !important;
+  background: #f5f2e8 !important;
+}

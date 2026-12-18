@@ -4,7 +4,7 @@
 const books = [
   { title: '司马迁的记忆之野', author: '刘勃', genre: '历史', status: '正在阅读', cover: '/img/books/simaqian.jpg', douban: 'https://book.douban.com/subject/35230273/', rating: 8.7 },
   { title: '埃及神话', author: '[英] 布鲁克斯班克', genre: '神话', status: '正在阅读', cover: '/img/books/egypt-myth.jpg', douban: 'https://book.douban.com/subject/36437499/', rating: 7.0 },
-  { title: '剑来', author: '烽火戏诸侯', genre: '文学', status: '历史已读', cover: '/img/books/jianlai.jpg', douban: 'https://book.douban.com/subject/36421882/', rating: null },
+  { title: '剑来', author: '烽火戏诸侯', genre: '文学', status: '历史已读', cover: '/img/books/jianlai-nobg.png', coverW: 112, douban: 'https://book.douban.com/subject/36421882/', rating: 7.5 },
   { title: '红楼梦', author: '[清] 曹雪芹', genre: '文学', status: '历史已读', cover: '/img/books/hongloumeng.jpg', douban: 'https://book.douban.com/subject/1007305/', rating: 9.7 },
   { title: '人类简史', author: '[以色列] 尤瓦尔·赫拉利', genre: '历史', status: '历史已读', cover: '/img/books/renlei.jpg', douban: 'https://book.douban.com/subject/25985021/', rating: 9.1 },
   { title: '置身事内', author: '兰小欢', genre: '经济', status: '计划要读', cover: '/img/books/zhishen.jpg', douban: 'https://book.douban.com/subject/35546622/', rating: 9.1 },
@@ -22,7 +22,7 @@ const books = [
   { title: '围城', author: '钱锺书', genre: '文学', status: '历史已读', cover: '/img/books/weicheng.jpg', douban: 'https://book.douban.com/subject/11524204/', rating: 9.3 },
   { title: '刀锋', author: '[英] 毛姆', genre: '文学', status: '历史已读', cover: '/img/books/daofeng.jpg', douban: 'https://book.douban.com/subject/33404948/', rating: 8.5 },
   { title: '领导力21法则', author: '[美] 约翰·C. 麦克斯维尔', genre: '管理', status: '历史已读', cover: '/img/books/lingdaoli.jpg', douban: 'https://book.douban.com/subject/27039515/', rating: 7.4 },
-  { title: '美联储', author: '[美] 威廉·格雷德', genre: '经济', status: '历史已读', cover: '/img/books/meilianchu.jpg', douban: 'https://book.douban.com/subject/22741516/', rating: 7.8 },
+  { title: '美联储', author: '[美] 威廉·格雷德', genre: '经济', status: '历史已读', cover: '/img/books/meilianchu-nobg.png', douban: 'https://book.douban.com/subject/22741516/', rating: 7.8 },
   { title: '桃花源没事儿', author: '马伯庸', genre: '文学', status: '历史已读', cover: '/img/books/taohuayuan.jpg', douban: 'https://book.douban.com/subject/37339619/', rating: 7.6, review: '/p/taohuayuan-review/' },
   { title: '小话西游', author: '刘勃', genre: '文学', status: '历史已读', cover: '/img/books/xiaohuaxiyou.jpg', douban: 'https://book.douban.com/subject/35006246/', rating: 7.2 },
   { title: '乡土中国', author: '费孝通', genre: '社科', status: '历史已读', cover: '/img/books/xiangtu.jpg', douban: 'https://book.douban.com/subject/1795079/', rating: 9.2 },
@@ -33,8 +33,8 @@ const books = [
   { title: '贫穷的本质', author: '阿比吉特·班纳吉 / 埃斯特·迪弗洛', genre: '经济', status: '历史已读', cover: '/img/books/pinqiong.jpg', douban: 'https://book.douban.com/subject/30161884/', rating: 7.3 },
   { title: '赤裸裸的统计学', author: '[美] 查尔斯·惠伦', genre: '经济', status: '历史已读', cover: '/img/books/tongjixue.jpg', douban: 'https://book.douban.com/subject/25717380/', rating: 8.1 },
   { title: '人生海海', author: '麦家', genre: '文学', status: '历史已读', cover: '/img/books/renshenghaihai.jpg', douban: 'https://book.douban.com/subject/30475767/', rating: 8.0 },
-  { title: '曾国藩', author: '唐浩明', genre: '历史', status: '历史已读', cover: '/img/books/zengguofan.jpg', douban: 'https://book.douban.com/subject/27074042/', rating: 8.5 },
-  { title: '大金王朝（全四卷）', author: '熊召政', genre: '历史', status: '历史已读', cover: '/img/books/dajinwangchao.jpg', douban: 'https://book.douban.com/subject/34839326/', rating: 7.2 },
+  { title: '曾国藩', author: '唐浩明', genre: '历史', status: '历史已读', cover: '/img/books/zengguofan-nobg.png', coverW: 94, douban: 'https://book.douban.com/subject/27074042/', rating: 8.5, review: '/p/zengguofan-review/' },
+  { title: '大金王朝（全四卷）', author: '熊召政', genre: '历史', status: '历史已读', cover: '/img/books/dajinwangchao-nobg.png', coverW: 100, douban: 'https://book.douban.com/subject/34839326/', rating: 7.2 },
   { title: '激荡三十年', author: '吴晓波', genre: '历史', status: '历史已读', cover: '/img/books/jidang30.jpg', douban: 'https://book.douban.com/subject/27599025/', rating: 9.0 },
 ];
 const filters = ['全部', '历史已读', '正在阅读', '计划要读'];
@@ -100,18 +100,8 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
           data-genre={book.genre}
           aria-label={`${book.title} · 查看豆瓣介绍`}
         >
-          <div class="book-cover book-cover--real">
+          <div class="book-cover book-cover--real" style={book.coverW ? `--cover-w:${book.coverW}px` : undefined}>
             <img src={book.cover} alt={`${book.title} 封面`} loading="lazy" />
-            {book.review && (
-              <span
-                class="book-review-corner"
-                role="link"
-                tabindex="0"
-                data-review-href={book.review}
-                aria-label={`查看《${book.title}》读后感`}
-                title="查看读后感"
-              ><span class="book-review-corner__inner"><i class="solitude fas fa-feather" aria-hidden="true" /> 读后感</span></span>
-            )}
           </div>
           <div class="book-info book-info--douban">
             <div class="book-status">{book.status}</div>
@@ -126,6 +116,16 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
               <div class="book-rating book-rating--none">豆瓣暂无评分</div>
             )}
           </div>
+          {book.review && (
+            <span
+              class="book-review-corner"
+              role="link"
+              tabindex="0"
+              data-review-href={book.review}
+              aria-label={`查看《${book.title}》读后感`}
+              title="查看读后感"
+            ><span class="book-review-corner__inner"><i class="solitude fas fa-feather" aria-hidden="true" /> 读后感</span></span>
+          )}
         </a>
       ))}
     </div>
@@ -224,6 +224,7 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
 
   .reading-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
   .reading-item {
+    position: relative; overflow: hidden;
     display: flex; gap: 16px; padding: 16px; border-radius: 12px;
     background: color-mix(in srgb, var(--efu-card-bg) 85%, transparent);
     border: 1px solid var(--efu-theme);
@@ -253,18 +254,20 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
   /* 豆瓣书：真实封面 + 三行文字（书名 / 作者 / 星级评分） */
   a.reading-item--douban { color: inherit; text-decoration: none; }
   .book-cover--real {
-    width: 84px; min-height: 116px; padding: 0;
-    background: #222; overflow: hidden;
+    width: var(--cover-w, 84px); min-height: 116px; padding: 0;
+    background: transparent; overflow: visible;
+    box-shadow: none; border-radius: 0;
   }
   .book-cover--real img {
     display: block; width: 100%; height: 100%; min-height: 116px;
-    object-fit: cover; object-position: top center;
+    object-fit: contain; object-position: left center;
   }
-  /* 有读后感的书：封面右下角斜角丝带，hover 浮现，移开消失 */
+  /* 有读后感的书：整张卡片右下角斜角丝带，hover 浮现，移开消失 */
   .book-review-corner {
     position: absolute; right: 0; bottom: 0; z-index: 3;
-    width: 74px; height: 74px;
+    width: 82px; height: 82px;
     overflow: hidden;
+    border-bottom-right-radius: 12px;
     opacity: 0; transform: translate(8px, 8px);
     transition: opacity .3s ease, transform .3s ease;
     pointer-events: none;
@@ -277,24 +280,25 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
   }
   .book-review-corner__inner {
     position: absolute;
-    right: -26px; bottom: 12px;
-    width: 118px;
-    padding: 3px 0;
+    right: -30px; bottom: 10px;
+    width: 126px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    box-sizing: border-box;
     text-align: center;
     transform: rotate(-45deg);
     background: linear-gradient(135deg, #e8a33d, #c47a12);
     color: #fff;
-    font-size: 10px; font-weight: 700; line-height: 1.4;
+    font-size: 11px; font-weight: 700; line-height: 1;
     letter-spacing: .02em;
     box-shadow: 0 2px 8px rgba(0,0,0,.45);
     white-space: nowrap;
   }
   .book-review-corner__inner i {
     display: inline-block;
-    font-size: 9px;
-    margin-right: 3px;
+    font-size: 10px;
+    margin-right: 4px;
     vertical-align: middle;
-    transform: rotate(-90deg);
+    transform: rotate(-30deg);
   }
   .reading-item:hover .book-review-corner__inner {
     animation: reviewCornerPulse 1.8s ease-in-out infinite;

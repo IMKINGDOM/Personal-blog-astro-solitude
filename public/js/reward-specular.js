@@ -81,44 +81,49 @@
       ctx.stroke();
 
       var headW = 0.014 + S.shineFade / 360 / 2;
-      for (var i = 0; i < 100; i++) {
-        var t0 = state.spot - headW + headW * 2 * (i / 100);
-        var t1 = state.spot - headW + headW * 2 * ((i + 1) / 100);
-        var rel = Math.min(1, Math.abs(((t0 - state.spot + 0.5) % 1 + 1) % 1 - 0.5) / headW);
-        var alpha = Math.pow(1 - rel, 1.6) * intensity;
-        if (alpha < 0.004) continue;
+      // 连续路径 + 分段重叠 butt 端点，消除线段接缝
+      ctx.lineCap = 'butt';
+      ctx.lineJoin = 'round';
+      var segs = 180, overlap = 0.5;
+      for (var i = 0; i < segs; i++) {
+        var u0 = i / segs, u1 = (i + 1) / segs + overlap / segs;
+        var t0 = state.spot - headW + headW * 2 * u0;
+        var t1 = state.spot - headW + headW * 2 * u1;
+        var rel = Math.min(1, Math.abs(u0 - 0.5) * 2);
+        var alpha = Math.pow(1 - rel, 1.4) * intensity;
+        if (alpha < 0.003) continue;
         var a = rimPoint(t0, w, h, r), bp = rimPoint(t1, w, h, r);
         ctx.beginPath();
         ctx.moveTo(ox + a[0], oy + a[1]);
         ctx.lineTo(ox + bp[0], oy + bp[1]);
         ctx.strokeStyle = 'rgba(255,255,255,' + alpha.toFixed(3) + ')';
-        ctx.lineWidth = S.thickness * (0.7 + (1 - rel) * 1.1);
-        ctx.lineCap = 'round';
+        ctx.lineWidth = S.thickness * (0.75 + (1 - rel) * 0.9);
         ctx.stroke();
       }
 
       var backT = (state.spot + 0.5) % 1;
-      for (var j = 0; j < 44; j++) {
-        var u0 = backT - 0.022 + 0.044 * (j / 44), u1 = backT - 0.022 + 0.044 * ((j + 1) / 44);
-        var relB = Math.min(1, Math.abs(((u0 - backT + 0.5) % 1 + 1) % 1 - 0.5) / 0.022);
-        var alphaB = Math.pow(1 - relB, 2) * intensity * 0.4;
-        if (alphaB < 0.004) continue;
+      for (var j = 0; j < 90; j++) {
+        var v0 = j / 90, v1 = (j + 1) / 90 + 0.5 / 90;
+        var u0 = backT - headW + headW * 2 * v0, u1 = backT - headW + headW * 2 * v1;
+        var relB = Math.min(1, Math.abs(v0 - 0.5) * 2);
+        var alphaB = Math.pow(1 - relB, 1.4) * intensity * 0.7;
+        if (alphaB < 0.003) continue;
         var pa = rimPoint(u0, w, h, r), pb = rimPoint(u1, w, h, r);
         ctx.beginPath();
         ctx.moveTo(ox + pa[0], oy + pa[1]);
         ctx.lineTo(ox + pb[0], oy + pb[1]);
         ctx.strokeStyle = 'rgba(255,255,255,' + alphaB.toFixed(3) + ')';
-        ctx.lineWidth = S.thickness;
+        ctx.lineWidth = S.thickness * (0.75 + (1 - relB) * 0.9);
         ctx.stroke();
       }
 
       var hp = rimPoint(state.spot, w, h, r);
       var gx = ox + hp[0], gy = oy + hp[1];
-      var grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, 18);
-      grad.addColorStop(0, 'rgba(255,255,255,' + (0.25 * intensity).toFixed(3) + ')');
+      var grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, 12);
+      grad.addColorStop(0, 'rgba(255,255,255,' + (0.08 * intensity).toFixed(3) + ')');
       grad.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(gx, gy, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(gx, gy, 12, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 

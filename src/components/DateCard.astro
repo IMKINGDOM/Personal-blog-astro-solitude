@@ -58,11 +58,13 @@
   }
 
   function cnDay(n) {
-    var c = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+    n = Number(n);
+    if (!Number.isFinite(n) || n < 1 || n > 30) return '';
+    var c = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
     if (n <= 10) return '初' + c[n];
-    if (n < 20) return '十' + c[n - 10];
+    if (n < 20) return '十' + (n === 10 ? '' : c[n - 10]);
     if (n === 20) return '二十';
-    if (n < 30) return '二十' + c[n - 20];
+    if (n < 30) return '二十' + (n === 20 ? '' : c[n - 20]);
     return '三十';
   }
   function lunarDate(d) {

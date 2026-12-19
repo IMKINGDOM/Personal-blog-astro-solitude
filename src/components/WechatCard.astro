@@ -1,0 +1,238 @@
+---
+import { url } from '../lib/site';
+---
+
+<button
+  type="button"
+  class="card-widget card-wechat capsule-sheen tw:relative tw:flex tw:items-center tw:[#aside-content_&]:overflow-hidden"
+  id="card-widget-wechat"
+  aria-label="公众号订阅"
+  title="公众号订阅"
+  data-wechat-open
+>
+  <span class="card-glow-light" aria-hidden="true"></span>
+  <!-- 右下角微信气泡水印 -->
+  <svg class="wc-watermark" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M692.338 351.289a319.431 319.431 0 0 1 34.986 2.275c-31.288-145.92-186.88-254.293-365.226-254.293C162.987 99.271 0 234.951 0 407.04c0 99.556 54.329 181.191 144.782 244.622l-36.124 108.942 126.578-63.43a623.787 623.787 0 0 0 126.862 18.204h33.849a271.644 271.644 0 0 1-11.094-75.947c0-158.151 135.965-286.72 307.77-286.72z m-194.56-98.133a42.667 42.667 0 0 1 45.226 45.226 42.667 42.667 0 0 1-45.226 45.227 50.916 50.916 0 0 1-54.33-45.227 50.631 50.631 0 0 1 54.33-45.226z m-253.44 90.453a50.916 50.916 0 0 1-54.614-45.227 50.916 50.916 0 0 1 54.614-45.226 42.667 42.667 0 0 1 45.226 45.226 42.667 42.667 0 0 1-45.226 45.227z" />
+    <path d="M1024 633.742c0-144.782-145.92-263.964-308.622-263.964-172.374 0-308.054 118.044-308.054 262.826s135.68 262.827 308.054 262.827a455.111 455.111 0 0 0 109.51-17.067l99.272 54.614-28.444-90.454C968.818 787.627 1024 715.378 1024 633.742z m-408.462-45.51a36.124 36.124 0 1 1 0-72.25 41.244 41.244 0 0 1 45.226 36.125 41.244 41.244 0 0 1-45.226 36.124z m199.11 0a36.124 36.124 0 0 1 0-72.25 41.529 41.529 0 0 1 45.228 36.125 41.244 41.244 0 0 1-45.227 36.124z" />
+  </svg>
+
+  <span class="wc-icon" aria-hidden="true">
+    <img src={url('/img/icons/wechat-official.svg')} alt="" loading="lazy" />
+  </span>
+  <span class="wc-label">公众号订阅</span>
+</button>
+
+<div class="wc-modal" id="wechat-modal" data-specular aria-hidden="true">
+  <div class="wc-modal-backdrop" data-wechat-close></div>
+  <div class="wc-modal-dialog" role="dialog" aria-modal="true" aria-label="公众号订阅二维码">
+    <canvas class="wc-specular-canvas" aria-hidden="true"></canvas>
+    <button type="button" class="wc-modal-close" data-wechat-close aria-label="关闭">×</button>
+    <div class="wc-modal-title">公众号订阅</div>
+    <div class="wc-qr">
+      <img src={url('/img/wechat-official-qr.jpg')} alt="微信公众号订阅二维码" />
+    </div>
+    <div class="wc-modal-tip">微信扫码关注 · STEP 跬步</div>
+  </div>
+</div>
+
+<style>
+  .card-wechat {
+    height: 99px;
+    width: 100%;
+    padding: 0 22px;
+    gap: 16px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--efu-fontcolor);
+    position: relative;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg,
+      color-mix(in srgb, var(--efu-card-bg) 94%, #b18a58 6%),
+      var(--efu-card-bg));
+    border: var(--style-border);
+    box-shadow: var(--efu-shadow-black);
+    --card-glow-x: 50%;
+    --card-glow-y: 50%;
+    --card-glow-opacity: 0;
+    transition: transform .3s ease, box-shadow .3s ease;
+  }
+  .card-wechat:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--efu-shadow-main);
+  }
+  /* 与日期卡片一致的光晕 */
+  .card-wechat > .card-glow-light {
+    position: absolute; inset: 0; z-index: 0;
+    border-radius: inherit; pointer-events: none;
+    opacity: var(--card-glow-opacity);
+    background: radial-gradient(circle 200px at var(--card-glow-x) var(--card-glow-y),
+      rgba(255,255,255,.95) 0%, rgba(255,255,255,.55) 28%,
+      rgba(255,255,255,.16) 55%, rgba(255,255,255,0) 82%);
+    transition: opacity .12s linear;
+  }
+  .card-wechat::after {
+    position: absolute; inset: 0; z-index: 2; content: '';
+    border-radius: inherit; pointer-events: none; padding: 2px;
+    opacity: var(--card-glow-opacity);
+    background: radial-gradient(circle 150px at var(--card-glow-x) var(--card-glow-y),
+      rgba(255,255,255,1) 0%, rgba(255,255,255,.6) 40%, rgba(255,255,255,0) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+  /* 左侧图标：跟随主题色（日间蓝 / 暗夜黄），半透明 */
+  .wc-icon {
+    position: relative; z-index: 1;
+    display: block; flex: none;
+    width: 58px; height: 58px;
+    opacity: .85;
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .card-wechat:hover .wc-icon {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  .wc-icon img {
+    display: block;
+    width: 100%; height: 100%;
+    object-fit: contain;
+    filter: brightness(0) saturate(100%) invert(30%) sepia(72%) saturate(2185%) hue-rotate(229deg) brightness(94%) contrast(93%);
+  }
+  :global(html[data-theme="dark"]) .wc-icon img {
+    filter: brightness(0) saturate(100%) invert(75%) sepia(63%) saturate(1358%) hue-rotate(346deg) brightness(103%) contrast(104%);
+  }
+  .wc-label {
+    position: relative; z-index: 1;
+    flex: 1;
+    font-size: 20px; font-weight: 700;
+    line-height: 1;
+    letter-spacing: .02em;
+    color: var(--efu-fontcolor);
+    white-space: nowrap;
+  }
+  /* 右下角微信水印：放大、左倾 45°、主题色、低透明度 */
+  .wc-watermark {
+    position: absolute; z-index: 1;
+    right: -14px; bottom: -26px;
+    width: 96px; height: 96px;
+    fill: var(--efu-theme);
+    opacity: .12;
+    transform: rotate(-45deg);
+    pointer-events: none;
+    transition: opacity .3s ease;
+  }
+  .card-wechat:hover .wc-watermark {
+    opacity: .2;
+  }
+  /* 二维码浮框 */
+  .wc-modal {
+    position: fixed; inset: 0; z-index: 20000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden;
+    transition: opacity .25s ease, visibility .25s ease;
+  }
+  .wc-modal.is-open {
+    opacity: 1; visibility: visible;
+  }
+  .wc-modal-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.55);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .wc-modal-dialog {
+    position: relative;
+    width: 300px;
+    padding: 28px 26px 26px;
+    border-radius: 18px;
+    background: #1b1c22;
+    border: 1px solid rgba(255,255,255,.1);
+    color: #ffffff;
+    box-shadow: 0 24px 70px rgba(0,0,0,.55);
+    text-align: center;
+    overflow: visible;
+    transform: translateY(12px) scale(.96);
+    transition: transform .25s ease;
+  }
+  .wc-modal.is-open .wc-modal-dialog {
+    transform: translateY(0) scale(1);
+  }
+  /* 镜面流光 canvas：与打赏弹窗同款 */
+  .wc-specular-canvas {
+    position: absolute !important;
+    top: -24px !important; left: -24px !important;
+    width: calc(100% + 48px) !important;
+    height: calc(100% + 48px) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+    display: block !important;
+  }
+  .wc-modal-dialog > *:not(.wc-specular-canvas):not(.wc-modal-close) { position: relative; z-index: 2; }
+  .wc-modal-close {
+    position: absolute; top: 14px; left: 50%; right: auto; z-index: 3;
+    transform: translateX(-50%);
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 50%;
+    background: color-mix(in srgb, var(--efu-theme) 28%, transparent);
+    font-size: 20px; line-height: 1;
+    color: var(--efu-theme) !important;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+  }
+  .wc-modal-close:hover {
+    background: var(--efu-theme) !important;
+    color: #ffffff !important;
+    transform: translateX(-50%) scale(1.06);
+  }
+  .wc-modal-title {
+    margin-top: 34px;
+    font-size: 16px; font-weight: 700;
+    color: var(--efu-theme) !important;
+    margin-bottom: 16px;
+  }
+  .wc-qr {
+    width: 190px; height: 190px;
+    margin: 0 auto;
+    padding: 4px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .wc-qr img {
+    display: block;
+    width: 100%; height: 100%;
+    object-fit: contain;
+  }
+  .wc-modal-tip {
+    margin-top: 14px;
+    font-size: 12px;
+    color: #b9bac0 !important;
+  }
+</style>
+
+<script is:inline>
+(function () {
+  function init() {
+    var card = document.getElementById('card-widget-wechat');
+    var modal = document.getElementById('wechat-modal');
+    if (!card || !modal || card.dataset.wcInit) return;
+    card.dataset.wcInit = '1';
+    function open() { modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); }
+    function close() { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); }
+    card.addEventListener('click', open);
+    modal.querySelectorAll('[data-wechat-close]').forEach(function (el) {
+      el.addEventListener('click', close);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    });
+  }
+  init();
+  document.addEventListener('astro:page-load', init);
+})();
+</script>
+
+<script is:inline defer src="/js/reward-specular.js"></script>

@@ -3,6 +3,7 @@ import { cfg, config, t, url, dateLabel, isoDate } from '../lib/site';
 import TocItems, { type Heading } from './TocItems.astro';
 import AsideGroup from './AsideGroup.astro';
 import DateCard from './DateCard.astro';
+import WechatCard from './WechatCard.astro';
 import PublishHeatmap from './PublishHeatmap.astro';
 import {
   homePosts,
@@ -132,6 +133,8 @@ for (const heading of headings) {
                 </div>
               </div>
             </div>
+          ) : name.trim() === 'wechat' ? (
+            <WechatCard />
           ) : name.trim() === 'date' ? (
             <DateCard />
           ) : name.trim() === 'newestPost' ? (
@@ -303,16 +306,16 @@ for (const heading of headings) {
     s.raf = requestAnimationFrame(function (t) { tick(card, s, t); });
   }
   document.addEventListener('pointermove', function (e) {
-    var card = e.target && e.target.closest && e.target.closest('#aside-content .card-info, #aside-content .card-allinfo, #aside-content .card-date');
+    var card = e.target && e.target.closest && e.target.closest('#aside-content .card-info, #aside-content .card-allinfo, #aside-content .card-date, #aside-content .card-wechat');
     if (!card) return;
     var s = stateOf(card);
     s.px = e.clientX; s.py = e.clientY; s.inside = true;
     wake(card, s);
   }, true);
   document.addEventListener('pointerout', function (e) {
-    var card = e.target && e.target.closest && e.target.closest('#aside-content .card-info, #aside-content .card-allinfo, #aside-content .card-date');
+    var card = e.target && e.target.closest && e.target.closest('#aside-content .card-info, #aside-content .card-allinfo, #aside-content .card-date, #aside-content .card-wechat');
     if (!card) return;
-    var to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#aside-content .card-info, #aside-content .card-allinfo, #aside-content .card-date');
+    var to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#aside-content .card-info, #aside-content .card-allinfo, #aside-content .card-date, #aside-content .card-wechat');
     if (to === card) return;
     var s = stateOf(card);
     s.inside = false;

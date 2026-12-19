@@ -304,6 +304,14 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
   const wrap = editor.querySelector<HTMLElement>('.atk-textarea-wrap');
   const textarea = editor.querySelector<HTMLTextAreaElement>('.atk-textarea');
   if (wrap && textarea) {
+    // 右上角水印图标：大尺寸、部分溢出裁切、浅灰低透明，不挡右下角字数统计
+    if (!wrap.querySelector('.atk-watermark')) {
+      const wm = document.createElement('span');
+      wm.className = 'atk-watermark';
+      wm.setAttribute('aria-hidden', 'true');
+      wm.innerHTML = '<svg t="1797683034207" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="12964"><path d="M768 554.666667a42.666667 42.666667 0 0 1-42.666667-42.666667 213.333333 213.333333 0 1 0-28.586666 106.666667A126.08 126.08 0 0 0 768 640a128 128 0 0 0 128-128 384 384 0 1 0-112.426667 271.573333l-60.586666-60.586666A298.666667 298.666667 0 1 1 810.666667 512a42.666667 42.666667 0 0 1-42.666667 42.666667z m-256 85.333333a128 128 0 1 1 128-128 128 128 0 0 1-128 128z" p-id="12965" fill="currentColor"></path></svg>';
+      wrap.appendChild(wm);
+    }
     const counter = document.createElement('span');
     counter.className = 'atk-char-count';
     counter.textContent = '0/500';

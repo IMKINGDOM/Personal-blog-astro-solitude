@@ -2222,6 +2222,21 @@ html[data-theme="light"] #post-comment .atk-editor-plug-emoticons .atk-grp-switc
   height: auto !important;
   object-fit: contain !important;
 }
+/* 十年之约-B人表情：图上带文字，需放大才看得清 */
+#post-comment .atk-editor-plug-emoticons .atk-item--bren {
+  flex: 0 0 96px !important;
+  width: 96px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-item--bren img {
+  max-width: 88px !important;
+  max-height: 88px !important;
+}
+/* 评论区已渲染的 B人表情适度放大 */
+#post-comment img[src*="/stickers/bren/"] {
+  max-height: 120px !important;
+  height: 120px !important;
+  width: auto !important;
+}
 
 /* ===== 21) 分类栏去线胶囊化 + 胶囊标签色块贴边 ===== */
 #post-comment .atk-grp-switcher,

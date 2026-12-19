@@ -46,7 +46,8 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
       (e) => {
         const item = (e.target as HTMLElement).closest<HTMLElement>('.atk-item');
         if (!item || !textareaEl) return;
-        const text = item.textContent?.trim() ?? '';
+        const brenCode = item.dataset.brenCode;
+        const text = brenCode ? `:${brenCode}:` : (item.textContent?.trim() ?? '');
         if (!text) return;
         e.stopPropagation();
         const before = textareaEl.value;
@@ -83,6 +84,61 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
     sw.style.setProperty('border', '0', 'important');
     sw.style.setProperty('border-bottom', '0', 'important');
     sw.style.setProperty('box-shadow', 'none', 'important');
+  };
+
+  // 新增「十年之约-B人」分类：20 个官方表情，图片走官方 CDN
+  const BREN_STICKERS = [
+    ['bren_smug', '嘚瑟'], ['bren_smirk', '猥琐笑'], ['bren_melon', '吃瓜'],
+    ['bren_lieflat', '摆烂'], ['bren_speechless', '无语'], ['bren_peek', '暗中观察'],
+    ['bren_hello', '你好'], ['bren_ok', 'OK'], ['bren_received', '收到'],
+    ['bren_like', '点赞'], ['bren_heart', '比心'], ['bren_cc', 'CC攻击你'],
+    ['bren_friendlink', '友链一下'], ['bren_rss', 'RSS蹲你'], ['bren_updated', '更新了速来'],
+    ['bren_wip', '装修中，勿催更'], ['bren_newtheme', '主题换了，文章没写'],
+    ['bren_403', '403'], ['bren_wormhole', '虫洞串门'], ['bren_renew', '人可以鸽，域名得续'],
+  ] as const;
+  const BREN_CDN = 'https://www.foreverblog.cn/stickers/bren/v1/';
+  const ensureBrenGroup = () => {
+    const emojiBox = editor.querySelector<HTMLElement>('.atk-editor-plug-emoticons');
+    const wrap = emojiBox?.querySelector<HTMLElement>('.atk-grp-wrap');
+    if (!emojiBox || !wrap || emojiBox.querySelector('[data-bren="1"]')) return;
+    let sw = emojiBox.querySelector<HTMLElement>('.atk-grp-switcher');
+    // 后端未返回表情配置时 Artalk 不生成切换器，这里自建一个（含颜表情 + B人）
+    if (!sw) {
+      sw = document.createElement('div');
+      sw.className = 'atk-grp-switcher';
+      const firstGrp = wrap.querySelector<HTMLElement>('.atk-grp');
+      const baseTab = document.createElement('span');
+      baseTab.dataset.index = '0';
+      baseTab.textContent = firstGrp?.dataset.grpName || '颜表情';
+      baseTab.classList.add('active');
+      sw.appendChild(baseTab);
+      emojiBox.insertBefore(sw, wrap);
+    }
+    const grp = document.createElement('div');
+    grp.className = 'atk-grp';
+    grp.dataset.index = '98';
+    grp.dataset.grpName = '十年之约-B人';
+    grp.dataset.type = 'emoticon';
+    grp.dataset.bren = '1';
+    grp.style.display = 'none';
+    BREN_STICKERS.forEach(([code, alt]) => {
+      const item = document.createElement('span');
+      item.className = 'atk-item atk-item--bren';
+      item.title = alt;
+      item.dataset.brenCode = code;
+      const img = document.createElement('img');
+      img.src = `${BREN_CDN}${code}.webp`;
+      img.alt = alt;
+      img.loading = 'lazy';
+      item.appendChild(img);
+      grp.appendChild(item);
+    });
+    wrap.appendChild(grp);
+    const tab = document.createElement('span');
+    tab.dataset.index = '98';
+    tab.dataset.bren = '1';
+    tab.textContent = '十年之约-B人';
+    sw.appendChild(tab);
   };
 
   // 新增「常规」分类：一组标准 emoji，置于颜表情之前
@@ -142,6 +198,7 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
   const syncGroups = () => {
     fixSwitcher();
     ensureRegularGroup();
+    ensureBrenGroup();
     // 后端表情加载后移除本地兜底分组，避免重复
     const fallback = editor.querySelector<HTMLElement>('.atk-grp[data-local-fallback="1"]');
     const realGroups = editor.querySelectorAll<HTMLElement>('.atk-grp:not([data-local-fallback="1"])');
@@ -165,6 +222,14 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
     attributeFilter: ['style'],
     subtree: true,
   });
+  // 表情面板异步渲染较晚，轮询兜底确保 B人分组一定能注入
+  let brenTry = 0;
+  const brenTimer = window.setInterval(() => {
+    syncGroups();
+    if (editor.querySelector('.atk-grp[data-bren="1"]') || ++brenTry > 60) {
+      window.clearInterval(brenTimer);
+    }
+  }, 250);
 
   // 面板放大后按视口空间自动向上/向下弹出，保证整块不被裁掉
   let lastPanelMax = -1;

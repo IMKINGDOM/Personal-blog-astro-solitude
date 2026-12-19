@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="36" viewBox="0 0 128 36" role="img" aria-labelledby="title desc">
+<title id="title">BIMOJI · 随机穿梭</title><desc id="desc">BIMOJI 字样先闪过一道流光，随后收拢成流星向右上方划过，再重新显现。</desc>
+<defs>
+ <linearGradient id="back" x2="1" y2="1"><stop stop-color="#182131"/><stop offset=".55" stop-color="#0a101c"/><stop offset="1" stop-color="#070b13"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4f6fc"/><stop offset=".48" stop-color="#dbe2ed"/><stop offset="1" stop-color="#98abc5"/></linearGradient>
+ <linearGradient id="shine"><stop stop-color="#f8bf4f" stop-opacity="0"/><stop offset=".35" stop-color="#ffe6a1" stop-opacity=".5"/><stop offset=".52" stop-color="#fffefa"/><stop offset=".68" stop-color="#ffe6a1" stop-opacity=".6"/><stop offset="1" stop-color="#f8bf4f" stop-opacity="0"/></linearGradient>
+ <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="-50" y1="10" x2="0" y2="0"><stop stop-color="#f8bf4f" stop-opacity="0"/><stop offset=".5" stop-color="#f8bf4f" stop-opacity=".25"/><stop offset=".9" stop-color="#ffe9ab" stop-opacity=".85"/><stop offset="1" stop-color="#fffdf2"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#fff0be" stop-opacity=".75"/><stop offset=".24" stop-color="#f8bf4f" stop-opacity=".3"/><stop offset="1" stop-color="#f8bf4f" stop-opacity="0"/></radialGradient>
+ <clipPath id="bounds"><rect x=".5" y=".5" width="127" height="35" rx="6"/></clipPath>
+ <clipPath id="word"><path transform="translate(20.4 10)" d="M0 0H6.4C12.6 0 13.2 6.2 9 7.6C14.2 9.1 12.8 16 6.4 16H0ZM3.2 3V6.5H6.1C9.2 6.5 9.2 3 6.1 3ZM3.2 9.3V13H6.5C10 13 10 9.3 6.5 9.3Z" fill-rule="evenodd" clip-rule="evenodd"/><path transform="translate(37.4 10)" d="M0 0H3.2V16H0Z" fill-rule="evenodd" clip-rule="evenodd"/><path transform="translate(46.4 10)" d="M0 16V0H3.4L8 8.7L12.6 0H16V16H12.7V6.2L8 14.4L3.3 6.2V16Z" fill-rule="evenodd" clip-rule="evenodd"/><path transform="translate(68.4 10)" d="M7 0C11.9 0 14 3.1 14 8S11.9 16 7 16S0 12.9 0 8S2.1 0 7 0ZM7 3.1C4.2 3.1 3.3 5 3.3 8S4.2 12.9 7 12.9S10.7 11 10.7 8S9.8 3.1 7 3.1Z" fill-rule="evenodd" clip-rule="evenodd"/><path transform="translate(88.4 10)" d="M7.2 0H10.5V10.6C10.5 14.1 8.6 16 5.2 16C1.9 16 0 14.1 0 11V9.9H3.2V10.9C3.2 12.4 3.9 13 5.2 13C6.5 13 7.2 12.3 7.2 10.7Z" fill-rule="evenodd" clip-rule="evenodd"/><path transform="translate(104.4 10)" d="M0 0H3.2V16H0Z" fill-rule="evenodd" clip-rule="evenodd"/></clipPath>
+</defs>
+<style>
+.letter{animation:letter 5.4s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes letter{0%,32%{opacity:1;transform:translate(0,0) scale(1)}44%,71%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.025)}72%{opacity:0;transform:translate(0,3px) scale(1)}88%,100%{opacity:1;transform:translate(0,0) scale(1)}}
+.sweep{animation:sweep 5.4s linear infinite}
+@keyframes sweep{0%,4%{opacity:0;transform:translateX(-38px)}6%{opacity:1;transform:translateX(-30px)}31%{opacity:1;transform:translateX(132px)}32%,100%{opacity:0;transform:translateX(132px)}}
+.comet{animation:comet 5.4s linear infinite;transform-origin:35px 22px}
+@keyframes comet{0%,39%{opacity:0;transform:translate(0,0) scale(.1)}44%{opacity:1;transform:translate(0,0) scale(.5)}48%{opacity:1;transform:translate(0,0) scale(1)}67%{opacity:1;transform:translate(120px,-24px) scale(1)}69%,100%{opacity:0;transform:translate(132px,-26.4px) scale(.6)}}
+.burst{transform-origin:35px 22px;animation:burst 5.4s ease-out infinite}
+@keyframes burst{0%,40%{opacity:0;transform:scale(.2)}44%{opacity:.9;transform:scale(.55)}52%{opacity:0;transform:scale(2.2)}100%{opacity:0;transform:scale(2.2)}}
+.dust{animation:dust 5.4s ease-out infinite}
+@keyframes dust{0%,47%{opacity:0;transform:translate(0,0)}52%{opacity:.8}68%,100%{opacity:0;transform:translate(14px,-3px)}}
+@media(prefers-reduced-motion:reduce){.letter,.sweep,.comet,.burst,.dust{animation:none!important}.sweep,.comet,.burst,.dust{display:none}}
+</style>
+<g clip-path="url(#bounds)">
+<rect width="128" height="36" fill="url(#back)"/>
+
+<circle cx="113" cy="8" r=".65" fill="#c6dbf7" fill-opacity=".45"/><circle cx="14" cy="27" r=".55" fill="#f8bf4f" fill-opacity=".45"/>
+<g transform="translate(20.4 10)"><g class="letter" style="--dx:8.85px;--dy:4px;transform-origin:5.75px 8px"><path d="M0 0H6.4C12.6 0 13.2 6.2 9 7.6C14.2 9.1 12.8 16 6.4 16H0ZM3.2 3V6.5H6.1C9.2 6.5 9.2 3 6.1 3ZM3.2 9.3V13H6.5C10 13 10 9.3 6.5 9.3Z" fill="url(#metal)" fill-rule="evenodd"/></g></g><g transform="translate(37.4 10)"><g class="letter" style="--dx:-4px;--dy:4px;transform-origin:1.6px 8px"><path d="M0 0H3.2V16H0Z" fill="url(#metal)" fill-rule="evenodd"/></g></g><g transform="translate(46.4 10)"><g class="letter" style="--dx:-19.4px;--dy:4px;transform-origin:8px 8px"><path d="M0 16V0H3.4L8 8.7L12.6 0H16V16H12.7V6.2L8 14.4L3.3 6.2V16Z" fill="url(#metal)" fill-rule="evenodd"/></g></g><g transform="translate(68.4 10)"><g class="letter" style="--dx:-40.4px;--dy:4px;transform-origin:7px 8px"><path d="M7 0C11.9 0 14 3.1 14 8S11.9 16 7 16S0 12.9 0 8S2.1 0 7 0ZM7 3.1C4.2 3.1 3.3 5 3.3 8S4.2 12.9 7 12.9S10.7 11 10.7 8S9.8 3.1 7 3.1Z" fill="url(#metal)" fill-rule="evenodd"/></g></g><g transform="translate(88.4 10)"><g class="letter" style="--dx:-58.65px;--dy:4px;transform-origin:5.25px 8px"><path d="M7.2 0H10.5V10.6C10.5 14.1 8.6 16 5.2 16C1.9 16 0 14.1 0 11V9.9H3.2V10.9C3.2 12.4 3.9 13 5.2 13C6.5 13 7.2 12.3 7.2 10.7Z" fill="url(#metal)" fill-rule="evenodd"/></g></g><g transform="translate(104.4 10)"><g class="letter" style="--dx:-71px;--dy:4px;transform-origin:1.6px 8px"><path d="M0 0H3.2V16H0Z" fill="url(#metal)" fill-rule="evenodd"/></g></g>
+<g clip-path="url(#word)"><path class="sweep" d="M-10 5H10L26 31H6Z" fill="url(#shine)"/></g>
+<circle class="burst" cx="35" cy="22" r="9" fill="url(#halo)"/>
+<g class="dust" fill="#eec16f"><circle cx="51" cy="25" r=".6"/><circle cx="76" cy="18.6" r=".45"/><circle cx="94" cy="18" r=".55"/></g>
+<g class="comet"><g transform="translate(35 22)">
+<path d="M-50 10L-3-1L0 0L-3 2Z" fill="url(#tail)"/>
+<path d="M-46 9.2L0 0" stroke="url(#tail)" stroke-width="1.15" stroke-linecap="round"/>
+<circle r="8" fill="url(#halo)"/>
+<path d="M0-4.2L1.1-1.1L4.2 0L1.1 1.1L0 4.2L-1.1 1.1L-4.2 0L-1.1-1.1Z" fill="#fff5d9"/>
+<circle r="1.15" fill="#fff"/>
+</g></g>
+</g>
+<rect x=".5" y=".5" width="127" height="35" rx="6" fill="none" stroke="#7487a6" stroke-opacity=".3"/>
+</svg>

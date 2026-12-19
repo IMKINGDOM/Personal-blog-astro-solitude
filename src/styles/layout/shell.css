@@ -75,6 +75,29 @@ span.tags-punctuation i {
   opacity: 0.4;
 }
 
+/* 标签专属图标：与文字水平中线对齐，尺寸同原井号，沿用灰色质感 */
+span.tags-punctuation .tag-glyph {
+  display: inline-flex;
+  align-items: center;
+  width: 1em;
+  height: 1em;
+  margin-right: 5px;
+  opacity: 0.4;
+  color: inherit;
+  transform: translateY(-0.01em);
+}
+#post-info span.tags-punctuation .tag-glyph {
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  transform: translateY(-0.01em);
+}
+span.tags-punctuation .tag-glyph svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 #post-info span.tags-punctuation i {
   font-size: 14px;
   line-height: 32px;

@@ -212,6 +212,16 @@ body[data-type='brevity'] #page {
     transparent 58%);
 }
 
+/* 动态正文内嵌表情：与文字同号（1em），垂直居中对齐 */
+#bber .datacont .bber-inline-emoji {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+  margin-left: 1px;
+  object-fit: contain;
+}
+
 /* 动态正文内嵌超链接（如博客网址）：黄色小字，字号小于正文 */
 #bber .datacont .bber-inline-link {
   color: var(--efu-orange, #e5b847);

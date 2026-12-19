@@ -18,7 +18,7 @@ aside: false
 </header>
 
 <div class="gv-guide-card">
-  <p class="gv-guide-lead">山水有相逢，文字可留声。停留片刻，留下你的声音——</p>
+  <p class="gv-guide-lead">山水有相逢，文字可留声。停留片刻，留下你的声音</p>
   <ul class="gv-guide-list">
     <li><span class="gv-guide-mark">✦</span><strong>读后所感</strong><span class="gv-guide-desc">对某篇文章的看法与共鸣</span></li>
     <li><span class="gv-guide-mark">✦</span><strong>改进建议</strong><span class="gv-guide-desc">让这座小站变得更好的点子</span></li>

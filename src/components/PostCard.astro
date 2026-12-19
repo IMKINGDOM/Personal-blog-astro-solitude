@@ -1,6 +1,7 @@
 ---
 import { cfg, t, url, termPath, dateLabel, isoDate } from '../lib/site';
 import { contentPath, type Post } from '../lib/content';
+import TagGlyph from './TagGlyph.astro';
 interface Props {
   post: Post;
   index?: number;
@@ -85,7 +86,7 @@ const right =
               data-solitude-stop="true"
             >
               <span class="tags-punctuation tw:[span&]:flex tw:[span&]:items-center tw:[#post_.post-tools-right_.tag\_share_.post-meta\_\_tag-list_.post-meta\_\_tags_span&]:flex tw:[#post_.post-tools-right_.tag\_share_.post-meta\_\_tag-list_.post-meta\_\_tags_span&]:items-center">
-                <i class="solitude fas fa-hashtag" />
+                <TagGlyph name={tag} />
                 {tag}
               </span>
             </a>

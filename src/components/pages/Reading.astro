@@ -279,6 +279,9 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
     pointer-events: auto;
   }
   .book-review-corner__inner {
+    --review-ribbon-a: #e8a33d;
+    --review-ribbon-b: #c47a12;
+    --review-glow: rgba(232,163,61,.85);
     position: absolute;
     right: -30px; bottom: 10px;
     width: 126px; height: 28px;
@@ -286,12 +289,18 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
     box-sizing: border-box;
     text-align: center;
     transform: rotate(-45deg);
-    background: linear-gradient(135deg, #e8a33d, #c47a12);
+    background: linear-gradient(135deg, var(--review-ribbon-a), var(--review-ribbon-b));
     color: #fff;
     font-size: 11px; font-weight: 700; line-height: 1;
     letter-spacing: .02em;
     box-shadow: 0 2px 8px rgba(0,0,0,.45);
     white-space: nowrap;
+  }
+  /* 日间模式：斜封改为普鲁士蓝，比主题蓝 #425aef 更深 */
+  :global(html[data-theme="light"]) .book-review-corner__inner {
+    --review-ribbon-a: #1b4f72;
+    --review-ribbon-b: #003153;
+    --review-glow: rgba(0,49,83,.9);
   }
   .book-review-corner__inner i {
     display: inline-block;
@@ -304,8 +313,8 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
     animation: reviewCornerPulse 1.8s ease-in-out infinite;
   }
   @keyframes reviewCornerPulse {
-    0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,.45), 0 0 6px rgba(232,163,61,.4); }
-    50% { box-shadow: 0 2px 8px rgba(0,0,0,.45), 0 0 14px rgba(232,163,61,.85); }
+    0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,.45), 0 0 6px var(--review-glow); }
+    50% { box-shadow: 0 2px 8px rgba(0,0,0,.45), 0 0 14px var(--review-glow); }
   }
   @media (prefers-reduced-motion: reduce) {
     .reading-item:hover .book-review-corner__inner { animation: none; }

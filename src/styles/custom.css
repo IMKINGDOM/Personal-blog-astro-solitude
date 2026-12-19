@@ -2966,10 +2966,18 @@ html:not(.no-glass) .gv-guide-card {
   gap: 6px;
 }
 .gv-guide-list li {
+  position: relative;
   display: flex; align-items: baseline;
   gap: 10px;
+  padding-left: 22px;
   font-size: 14px; line-height: 1.6;
   color: var(--efu-fontcolor);
+}
+/* 主题列表圆点与星号图标处于同一水平线 */
+.gv-guide-list li::before {
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  left: 0;
 }
 .gv-guide-mark {
   color: var(--efu-theme);

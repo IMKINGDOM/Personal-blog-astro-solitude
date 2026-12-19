@@ -191,7 +191,7 @@
 }
 
 .post #post-info #post-firstinfo .meta-firstline .tag_share .post-meta__tag-list .post-meta__tags {
-  margin-right: 8px;
+  margin-right: 12px;
   padding: 0 8px 0 4px;
   border-radius: 99px;
   color: var(--efu-white);

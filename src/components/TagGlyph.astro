@@ -1,0 +1,58 @@
+---
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+const key = name.trim();
+const known = ['STEP 跬步', '读后感', '随笔', '原创'];
+---
+
+<span class="tag-glyph" aria-hidden="true">
+  {
+    key === 'STEP 跬步' && (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18.364 19.364a9 9 0 1 0 -12.728 0" />
+        <path d="M15.536 16.536a5 5 0 1 0 -7.072 0" />
+        <path d="M11 13a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+      </svg>
+    )
+  }
+  {
+    key === '读后感' && (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
+        <path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
+        <path d="M3 6l0 13" />
+        <path d="M12 6l0 13" />
+        <path d="M21 6l0 13" />
+      </svg>
+    )
+  }
+  {
+    key === '随笔' && (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+        <path d="M13.5 6.5l4 4" />
+        <path d="M19 22.5a4.75 4.75 0 0 1 3.5 -3.5a4.75 4.75 0 0 1 -3.5 -3.5a4.75 4.75 0 0 1 -3.5 3.5a4.75 4.75 0 0 1 3.5 3.5" />
+      </svg>
+    )
+  }
+  {
+    key === '原创' && (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5.636 5.636a9 9 0 1 1 12.728 12.728a9 9 0 0 1 -12.728 -12.728" />
+        <path d="M15.236 11l5.264 4h-6.5l-2 6l-2 -6h-6.5l5.276 -4l-2.056 -6.28l5.28 3.78l5.28 -3.78l-2.044 6.28" />
+      </svg>
+    )
+  }
+  {
+    !known.includes(key) && (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="6" y1="5" x2="4" y2="19" />
+        <line x1="18" y1="5" x2="16" y2="19" />
+        <line x1="4" y1="9" x2="20" y2="9" />
+        <line x1="4" y1="15" x2="20" y2="15" />
+      </svg>
+    )
+  }
+</span>

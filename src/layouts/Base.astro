@@ -98,13 +98,15 @@ const inlineVars = Object.entries(vars)
           if (!p || p === last) return;
           last = p;
           try {
-            var body = JSON.stringify({ page: p });
-            if (navigator.sendBeacon) {
-              var blob = new Blob([body], { type: 'application/json' });
-              navigator.sendBeacon(STATS_API, blob);
-            } else {
-              fetch(STATS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
-            }
+            // 用 fetch + credentials:omit，避免 sendBeacon 默认带凭证导致 CORS 通配符失败
+            fetch(STATS_API, {
+              method: 'POST',
+              mode: 'cors',
+              credentials: 'omit',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ page: p }),
+              keepalive: true
+            }).catch(function () {});
           } catch (e) {}
         }
         document.addEventListener('astro:page-load', report);

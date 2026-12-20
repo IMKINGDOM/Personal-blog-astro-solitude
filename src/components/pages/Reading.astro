@@ -384,6 +384,19 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
       if (show) { item.style.animation = 'none'; void item.offsetWidth; item.style.animation = ''; }
     });
   }
+  // SPA 导航：读后感跳转走 Astro ClientRouter，避免整页重载中断音乐
+  function readingSpaGo(url) {
+    if (window.Solitude && typeof window.Solitude.navigate === 'function') {
+      window.Solitude.navigate(url);
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = url;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    window.setTimeout(function () { a.remove(); }, 0);
+  }
   if (!window.__readingFilterBound) {
     window.__readingFilterBound = true;
     document.addEventListener('click', function (e) {
@@ -393,7 +406,7 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
         e.preventDefault();
         e.stopPropagation();
         var href = badge.getAttribute('data-review-href');
-        if (href) window.location.href = href;
+        if (href) readingSpaGo(href);
         return;
       }
       var chip = e.target.closest && e.target.closest('.jelly-radio__chip');
@@ -420,7 +433,7 @@ const genreCount = Object.fromEntries(genres.map(g => [g, g === '全部' ? books
       if (badge) {
         e.preventDefault();
         var href = badge.getAttribute('data-review-href');
-        if (href) window.location.href = href;
+        if (href) readingSpaGo(href);
       }
     });
     document.addEventListener('astro:page-load', render);

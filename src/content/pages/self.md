@@ -35,7 +35,9 @@ comment: false
 
 毕竟
 
-> "道理全在书上，做人却在书外"——剑来
+<blockquote class="self-quote self-quote--jianlai">
+<p>"道理全在书上，做人却在书外"——剑来</p>
+</blockquote>
 
 这大抵就是自我感觉最真实的我
 
@@ -71,12 +73,12 @@ comment: false
 
 所以，欢迎关注，但也，来去自由！
 
-> 愿：我们都可以且能够
->
-> 真正放飞自己内心孩童手里的那支纸鸢
->
-> 翱翔于蓝天白云抑或雷电云雨之间
->
-> 俯瞰这万千山河
->
-> 繁荣不息乃至灰飞烟灭
+<blockquote class="self-quote self-quote--wish">
+<div class="self-quote-lines">
+<p>愿：我们都可以且能够</p>
+<p>真正放飞自己内心孩童手里的那支纸鸢</p>
+<p>翱翔于蓝天白云抑或雷电云雨之间</p>
+<p>俯瞰这万千山河</p>
+<p>繁荣不息乃至灰飞烟灭</p>
+</div>
+</blockquote>

@@ -3830,3 +3830,47 @@ html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switch
 
 /* 面板显示/隐藏让位 Artalk 原生 inline display:none（否则 display:flex !important 覆盖导致无法 toggle 隐藏） */
 #post-comment .atk-bottom-left > .atk-plug-panel-wrap[style*="display: none"] { display: none !important; }
+
+/* ===== 20) 吾之吾页：剑来 / 愿 两句引用：主题黄文字 + 空心圆（参照声明页） ===== */
+/* 基准色：主题色 --efu-theme（暗色黄 / 浅色蓝），与声明页空心圆一致 */
+.post-content .self-quote {
+  font-size: 15px !important;
+  color: var(--efu-theme) !important;
+  font-weight: 700 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.post-content .self-quote p {
+  font-size: 15px !important;
+  color: var(--efu-theme) !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+}
+/* 空心圆本体（参照声明页 li::before：transparent + border） */
+.post-content .self-quote::before {
+  content: '' !important;
+  flex: 0 0 auto !important;
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 50% !important;
+  border: 2px solid var(--efu-theme) !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+/* 剑来句：圆与文字同一行 */
+.post-content .self-quote--jianlai {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+/* 愿句：圆独占一列（顶部对齐），右列文字各行左端对齐 */
+.post-content .self-quote--wish {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+}
+.post-content .self-quote--wish::before { margin-top: 6px !important; }
+.post-content .self-quote-lines { flex: 1 1 auto !important; min-width: 0 !important; }
+.post-content .self-quote-lines p { text-align: left !important; line-height: 1.7 !important; }

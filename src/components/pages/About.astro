@@ -494,11 +494,28 @@ for (const section of data.sections)
   });
 })();
 
-/* 照片卡片双击跳转「吾之吾」（所有设备生效，不受 hover 条件限制） */
+/* 照片卡片双击跳转「吾之吾」（所有设备生效，不受 hover 条件限制）
+   用 Astro SPA 导航而非整页跳转，保证音乐（transition:persist）不中断 */
 (function () {
   var photo = document.querySelector('#about-page .myphoto');
-  if (photo) photo.addEventListener('dblclick', function () {
-    window.location.href = '/self/';
+  if (!photo) return;
+  function spaGo(url) {
+    // 优先用全局 Solitude.navigate（内部为 astro:transitions/client 的 navigate）
+    if (window.Solitude && typeof window.Solitude.navigate === 'function') {
+      window.Solitude.navigate(url);
+      return;
+    }
+    // 兜底：触发同源 <a> 点击，由 ClientRouter 接管为 SPA 导航
+    var a = document.createElement('a');
+    a.href = url;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    window.setTimeout(function () { a.remove(); }, 0);
+  }
+  photo.addEventListener('dblclick', function (e) {
+    e.preventDefault();
+    spaGo('/self/');
   });
 })();
 </script>

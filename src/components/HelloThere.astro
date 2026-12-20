@@ -14,10 +14,11 @@
 </div>
 
 <script is:inline src="/js/vendor/gsap.min.js"></script>
-<script is:inline>
+<script is:inline data-astro-rerun>
 function initHelloAbout() {
   var helloAboutEl = document.querySelector('.hello-about');
   if (!helloAboutEl || helloAboutEl.dataset.helloInit) return;
+  if (typeof gsap !== 'object') return;
   helloAboutEl.dataset.helloInit = '1';
   var cursor = helloAboutEl.querySelector('.cursor');
   var shapes = helloAboutEl.querySelectorAll('.shape');
@@ -41,6 +42,12 @@ function initHelloAbout() {
   });
   // 移出：蓝点回中心
   helloAboutEl.addEventListener('mouseleave', center);
+}
+// data-astro-rerun 让脚本在 SPA 换页后重跑；page-load 兜底覆盖元素晚于脚本出现的场景。
+// 用 window 标记防止 rerun 时重复注册监听器（initHelloAbout 自身也有 dataset 幂等保护）。
+if (!window.__helloPageLoadBound) {
+  window.__helloPageLoadBound = true;
+  document.addEventListener('astro:page-load', initHelloAbout);
 }
 if (typeof gsap === 'object') {
   initHelloAbout();

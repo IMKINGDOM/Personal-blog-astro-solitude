@@ -88,6 +88,32 @@ export const initializeOtherProviders = async (enabled: CommentProvider[]) => {
           pageKey: location.pathname,
           pageTitle: document.title,
         });
+        // 兜底：本地登录态失效时，Artalk 会带 x-artalk-guest 头请求，
+        // 触发 CORS 预检失败并显示 "Artalk Error"。检测到该错误且本地确有 token 时，
+        // 仅清除本地登录态并重载一次（不动服务器评论数据）。
+        const RECOVER_KEY = 'artalk-token-recovered-at';
+        let recoverChecks = 0;
+        const recoverTimer = window.setInterval(() => {
+          if (++recoverChecks > 80) {
+            window.clearInterval(recoverTimer);
+            return;
+          }
+          const layer = mount.querySelector<HTMLElement>('.atk-error-layer');
+          if (!layer || !/Failed to fetch|Failed to load comments|TypeError/i.test(layer.textContent || '')) return;
+          let hasToken = false;
+          try {
+            const raw = localStorage.getItem('ArtalkUser');
+            hasToken = !!(raw && JSON.parse(raw)?.token);
+          } catch {}
+          if (!hasToken) return;
+          const last = Number(sessionStorage.getItem(RECOVER_KEY) || 0);
+          if (Date.now() - last < 10000) return;
+          sessionStorage.setItem(RECOVER_KEY, String(Date.now()));
+          localStorage.removeItem('ArtalkUser');
+          window.clearInterval(recoverTimer);
+          location.reload();
+        }, 250);
+        Solitude.onPageCleanup(() => window.clearInterval(recoverTimer));
         // Artalk 异步渲染编辑器，等 DOM 就绪后套用仿 Twikoo 皮肤
         const applySkin = () => enhanceArtalkSkin(mount);
         applySkin();

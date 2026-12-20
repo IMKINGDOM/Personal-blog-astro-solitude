@@ -1148,13 +1148,13 @@ html[data-theme="dark"]:not(.no-glass) .back-menu-item:hover .back-menu-item-tex
 #post-comment .atk-textarea-wrap { position: relative; overflow: hidden; }
 /* 右上角放大镜水印：大尺寸、部分溢出裁切、比正文更浅的灰 */
 #post-comment .atk-watermark {
-  position: absolute; top: -17px; right: -17px; z-index: 0;
+  position: absolute; top: -16px; right: -17px; z-index: 0;
   width: 140px; height: 140px;
   display: block; pointer-events: none;
   color: var(--efu-secondtext);
   opacity: .12;
   line-height: 0;
-  transform: rotate(30deg);
+  transform: none;
 }
 #post-comment .atk-watermark svg { width: 100%; height: 100%; display: block; }
 /* 发送按钮：未填时灰色（Artalk 默认已有，统一圆角） */
@@ -1188,13 +1188,13 @@ html[data-theme="dark"]:not(.no-glass) .back-menu-item:hover .back-menu-item-tex
 #post-comment .atk-textarea-wrap { position: relative; overflow: hidden; }
 /* 右上角放大镜水印：大尺寸、部分溢出裁切、比正文更浅的灰 */
 #post-comment .atk-watermark {
-  position: absolute; top: -17px; right: -17px; z-index: 0;
+  position: absolute; top: -16px; right: -17px; z-index: 0;
   width: 140px; height: 140px;
   display: block; pointer-events: none;
   color: var(--efu-secondtext);
   opacity: .12;
   line-height: 0;
-  transform: rotate(30deg);
+  transform: none;
 }
 #post-comment .atk-watermark svg { width: 100%; height: 100%; display: block; }
 /* 发送按钮：未填时灰色（Artalk 默认已有，统一圆角） */
@@ -3458,4 +3458,212 @@ html:not(.no-glass) .cm-filter__chip:not(.is-active) {
   object-fit: contain !important;
   object-position: center !important;
   background: #f5f2e8 !important;
+}
+
+/* ===== 15) 评论区浮层重做：微信式表情面板 + Markdown 提示（2026-12-20） ===== */
+/* 浮层容器：固定最大宽度、圆角、可滚动，避免撑满整行 */
+#post-comment .atk-plug-panel-wrap {
+  width: min(100%, 460px) !important;
+  max-height: 340px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--efu-card-border) !important;
+  border-radius: 12px !important;
+  background: var(--efu-card-bg) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .22) !important;
+}
+/* 表情面板：顶部分类胶囊 + 下方表情网格（仿微信） */
+#post-comment .atk-editor-plug-emoticons {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: 338px !important;
+  background: var(--efu-card-bg) !important;
+}
+/* 分类标签栏：吸顶、一行可横向滚动、胶囊选中态 */
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  overflow-x: auto !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--efu-card-border) !important;
+  border-radius: 0 !important;
+  background: var(--efu-card-bg) !important;
+  scrollbar-width: none !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher::-webkit-scrollbar { display: none !important; }
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher span {
+  flex: 0 0 auto !important;
+  padding: 4px 12px !important;
+  border-radius: 14px !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  cursor: pointer !important;
+  color: var(--efu-secondtext) !important;
+  background: transparent !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher span:hover,
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher span.active {
+  color: #fff !important;
+  background: var(--efu-main) !important;
+}
+/* 表情分类内容区：可纵向滚动 */
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 10px !important;
+}
+/* 每个表情网格：均匀分布、间距一致 */
+#post-comment .atk-editor-plug-emoticons .atk-grp {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)) !important;
+  gap: 4px !important;
+}
+/* 单个表情：统一方格、居中 */
+#post-comment .atk-editor-plug-emoticons .atk-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  font-size: 22px !important;
+  cursor: pointer !important;
+  transition: background .15s !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-item:hover { background: var(--efu-main-op) !important; }
+/* 十年之约-B人表情：图片限定尺寸、不挤在一起 */
+#post-comment .atk-editor-plug-emoticons .atk-item--bren {
+  width: 48px !important;
+  height: 48px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-item--bren img {
+  width: 38px !important;
+  height: 38px !important;
+  max-width: 38px !important;
+  max-height: 38px !important;
+  object-fit: contain !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp[data-bren="1"] {
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)) !important;
+  gap: 6px !important;
+}
+/* Markdown 预览面板：水印式语法示例 */
+#post-comment .atk-editor-plug-preview { padding: 14px !important; }
+#post-comment .atk-md-hint {
+  color: var(--efu-secondtext) !important;
+  font-size: 12px !important;
+  line-height: 1.9 !important;
+  opacity: .85 !important;
+  transition: opacity .25s !important;
+  user-select: none !important;
+}
+#post-comment .atk-md-hint-gone { opacity: 0 !important; pointer-events: none !important; }
+#post-comment .atk-md-hint-title {
+  font-weight: 700 !important;
+  color: var(--efu-fontcolor) !important;
+  margin-bottom: 6px !important;
+  font-size: 13px !important;
+}
+#post-comment .atk-md-hint-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 10px !important;
+  margin-bottom: 4px !important;
+}
+#post-comment .atk-md-hint-row code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  background: var(--efu-main-op) !important;
+  color: var(--efu-main) !important;
+  padding: 1px 5px !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+}
+#post-comment .atk-md-hint-row span { color: var(--efu-secondtext) !important; }
+#post-comment .atk-md-hint-foot {
+  margin-top: 10px !important;
+  padding-top: 8px !important;
+  border-top: 1px dashed var(--efu-card-border) !important;
+  font-size: 11px !important;
+}
+/* 暗色模式分类胶囊选中态 */
+html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switcher span.active {
+  color: #1b1c20 !important;
+  background: var(--efu-main) !important;
+}
+/* 分组显隐：class 控制，优先级高于网格 display:grid */
+#post-comment .atk-editor-plug-emoticons .atk-grp.is-hidden { display: none !important; }
+/* 覆盖 Artalk 原生 .atk-grp-wrap>.atk-grp{display:flex;max-height:214px}：
+   用更高特异性把表情改为网格，滚动交给 grp-wrap 统一处理 */
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp {
+  display: grid !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 10px !important;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)) !important;
+  gap: 4px !important;
+  align-content: start !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp[data-bren="1"] {
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)) !important;
+  gap: 6px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp > .atk-item {
+  display: flex !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  font-size: 22px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp > .atk-item.atk-item--bren {
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp > .atk-item > img {
+  width: 40px !important;
+  height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  object-fit: contain !important;
+}
+/* 分类栏回到面板顶部（覆盖 Artalk 原生 position:absolute;bottom:0） */
+#post-comment .atk-editor-plug-emoticons .atk-grp-switcher {
+  position: static !important;
+  height: auto !important;
+  width: 100% !important;
+  order: -1 !important;
+}
+/* 分组隐藏（最高优先级，放在网格覆盖之后） */
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp.is-hidden { display: none !important; }
+/* Markdown 提示：仅预览面板激活时显示，写内容后淡出 */
+#post-comment .atk-plug-panel-wrap .atk-md-hint { display: none !important; }
+#post-comment .atk-plug-panel-wrap:has(.atk-editor-plug-preview:not([style*="display: none"])) .atk-md-hint:not(.atk-md-hint-gone) {
+  display: block !important;
+}
+/* 输入后彻底隐藏，避免 "gone" 仍占位 */
+#post-comment .atk-md-hint.atk-md-hint-gone { display: none !important; }
+/* MD 提示覆盖在预览面板内容区之上（绝对定位，不占布局流） */
+#post-comment .atk-plug-panel-wrap { position: relative !important; }
+#post-comment .atk-plug-panel-wrap .atk-md-hint {
+  position: absolute !important;
+  left: 0 !important; right: 0 !important; top: 0 !important;
+  padding: 14px !important;
+  box-sizing: border-box !important;
+}
+
+/* 修正：Artalk 切换预览时给 emoticons 设 inline display:none，必须让位 */
+#post-comment .atk-editor-plug-emoticons[style*="display: none"] { display: none !important; }
+/* MD 提示状态：面板给足高度，避免底部说明被裁切 */
+#post-comment .atk-plug-panel-wrap:has(.atk-editor-plug-preview:not([style*="display: none"])):has(.atk-md-hint:not(.atk-md-hint-gone)) {
+  min-height: 220px !important;
 }

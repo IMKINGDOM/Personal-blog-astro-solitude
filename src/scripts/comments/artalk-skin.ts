@@ -4,12 +4,14 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
   if (!editor || editor.dataset.skinEnhanced === 'true') return;
   editor.dataset.skinEnhanced = 'true';
 
-  // 面板锚定到 editor（position:relative 且无 overflow 裁剪）。
-  // 之前放进 textareaWrap 会被其 overflow:hidden 裁掉，导致点击按钮"没反应"。
+  // 面板锚定到左下角图标栏（.atk-bottom-left），紧贴图标上方浮出。
+  // 不放 textareaWrap（overflow:hidden 会裁掉）；不放 editor（top:100% 会掉到编辑区下方很远）。
   const textareaWrap = editor.querySelector<HTMLElement>('.atk-textarea-wrap');
+  const iconBar = editor.querySelector<HTMLElement>('.atk-bottom-left');
   const panel = editor.querySelector<HTMLElement>('.atk-plug-panel-wrap');
-  if (panel && panel.parentElement !== editor) {
-    editor.appendChild(panel);
+  const panelHost = iconBar ?? editor;
+  if (panel && panel.parentElement !== panelHost) {
+    panelHost.appendChild(panel);
   }
 
   // 本地兜底表情：后端表情包未返回时仍保证表情按钮可用
@@ -62,6 +64,124 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
     );
   }
 
+  // 表情从 CDN 加载约需 3 秒，固定高度浮框在加载期是纯黑空框。
+  // 显示占位文字，分组渲染后移除，避免用户以为"卡住了"。
+  let phTimer = 0;
+  const syncEmojiPlaceholder = () => {
+    const wrapEl = editor.querySelector<HTMLElement>('.atk-editor-plug-emoticons');
+    if (!wrapEl) return;
+    const hasGroups = wrapEl.querySelector('.atk-grp');
+    const ph = wrapEl.querySelector('.atk-emoji-loading-ph');
+    if (hasGroups) {
+      if (ph) ph.remove();
+      if (phTimer) { window.clearInterval(phTimer); phTimer = 0; }
+      return;
+    }
+    if (!ph) {
+      const el = document.createElement('div');
+      el.className = 'atk-emoji-loading-ph';
+      el.textContent = '表情加载中…';
+      wrapEl.appendChild(el);
+    }
+    if (!phTimer) {
+      phTimer = window.setInterval(syncEmojiPlaceholder, 300);
+    }
+  };
+  window.setTimeout(syncEmojiPlaceholder, 200);
+  editor.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('.atk-plug-btn');
+    if (btn && btn.querySelector('i')?.getAttribute('aria-label') === '表情') {
+      window.setTimeout(syncEmojiPlaceholder, 120);
+    }
+  }, true);
+
+  // MD（预览）按钮交互重做：
+  //   hover 图标 → 显示提示浮框；点击 → MD 常亮 + 提示浮框消失 + 聚焦输入框。
+  // Artalk 原生把预览当普通 toggle，这里在 capture 阶段拦截，避免第二次点击又弹出。
+  if (textareaEl && !editor.dataset.mdFocusBound) {
+    editor.dataset.mdFocusBound = '1';
+    const getMdBtn = () =>
+      Array.from(editor.querySelectorAll<HTMLElement>('.atk-plug-btn')).find((b) => {
+        const lbl = b.querySelector('i')?.getAttribute('aria-label') || '';
+        return lbl === '预览' || lbl === 'Markdown';
+      });
+    const getPanel = () => editor.querySelector<HTMLElement>('.atk-plug-panel-wrap');
+    const showMdHint = () => {
+      const panel = getPanel();
+      if (!panel) return;
+      // 强制切到预览子面板：表情隐藏、预览显示
+      const emo = panel.querySelector<HTMLElement>('.atk-editor-plug-emoticons');
+      const prev = panel.querySelector<HTMLElement>('.atk-editor-plug-preview');
+      emo?.style.setProperty('display', 'none', 'important');
+      prev?.style.setProperty('display', 'block', 'important');
+      // 提示常显：hover 期间不自动淡出，鼠标移出 MD 图标时整个面板会隐藏
+      const hint = panel.querySelector<HTMLElement>('.atk-md-hint');
+      if (hint) {
+        window.clearTimeout(Number(editor.dataset.mdHintTimer || 0));
+        hint.classList.remove('atk-md-hint-gone');
+      }
+      panel.style.removeProperty('display');
+    };
+    const hideMdHint = () => {
+      const panel = getPanel();
+      if (panel) panel.style.setProperty('display', 'none', 'important');
+    };
+    // hover 显示提示；离开图标且未点时常亮则隐藏
+    editor.addEventListener(
+      'mouseover',
+      (e) => {
+        const btn = getMdBtn();
+        if (!btn) return;
+        if (btn.contains(e.target as Node) && btn.dataset.mdActive !== '1') showMdHint();
+      },
+      true,
+    );
+    editor.addEventListener(
+      'mouseout',
+      (e) => {
+        const btn = getMdBtn();
+        if (!btn) return;
+        const to = (e as MouseEvent).relatedTarget as Node | null;
+        if (btn.contains(e.target as Node) && !btn.contains(to) && btn.dataset.mdActive !== '1') {
+          hideMdHint();
+        }
+      },
+      true,
+    );
+    // 点击：拦截原生，MD 常亮、提示消失、聚焦输入框
+    editor.addEventListener(
+      'click',
+      (e) => {
+        const btn = getMdBtn();
+        if (!btn || !btn.contains(e.target as Node)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        // toggle：已常亮则退出 Markdown 格式，否则进入常亮
+        if (btn.dataset.mdActive === '1') {
+          btn.dataset.mdActive = '0';
+          btn.classList.remove('active');
+          hideMdHint();
+        } else {
+          btn.dataset.mdActive = '1';
+          btn.classList.add('active');
+          editor.querySelector('.atk-md-hint')?.classList.add('atk-md-hint-gone');
+          hideMdHint();
+        }
+        window.setTimeout(() => textareaEl.focus(), 30);
+      },
+      true,
+    );
+    // 点其它插件按钮：清除 MD 常亮
+    editor.addEventListener('click', (e) => {
+      const btn = getMdBtn();
+      if (!btn || btn.contains(e.target as Node)) return;
+      if ((e.target as HTMLElement).closest('.atk-plug-btn')) {
+        btn.dataset.mdActive = '0';
+        btn.classList.remove('active');
+      }
+    });
+  }
+
   // 长颜文字单独标记，避免放大后溢出（后端表情异步注入也能覆盖）
   const markEmojiItems = () => {
     editor.querySelectorAll<HTMLElement>('.atk-plug-panel-wrap .atk-item').forEach((el) => {
@@ -81,10 +201,32 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
     const sw = editor.querySelector<HTMLElement>('.atk-grp-switcher');
     if (!sw || sw.dataset.skinFixed === '1') return;
     sw.dataset.skinFixed = '1';
-    sw.style.setProperty('gap', '1em', 'important');
+    sw.style.setProperty('gap', '6px', 'important');
     sw.style.setProperty('border', '0', 'important');
     sw.style.setProperty('border-bottom', '0', 'important');
     sw.style.setProperty('box-shadow', 'none', 'important');
+    // 左右滑动箭头：分类超出宽度时显示，点击滚动分类栏
+    const box = sw.parentElement;
+    if (box && !box.querySelector('.atk-swipe-arrows')) {
+      const arrows = document.createElement('div');
+      arrows.className = 'atk-swipe-arrows';
+      const arrowSvg = (dir: 'left' | 'right') =>
+        `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${dir === 'left' ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6'}"/></svg>`;
+      const left = document.createElement('button');
+      left.type = 'button';
+      left.className = 'atk-swipe-arrow atk-swipe-left';
+      left.setAttribute('aria-label', '向左滑动分类');
+      left.innerHTML = arrowSvg('left');
+      const right = document.createElement('button');
+      right.type = 'button';
+      right.className = 'atk-swipe-arrow atk-swipe-right';
+      right.setAttribute('aria-label', '向右滑动分类');
+      right.innerHTML = arrowSvg('right');
+      left.addEventListener('click', (e) => { e.stopPropagation(); sw.scrollBy({ left: -140, behavior: 'smooth' }); });
+      right.addEventListener('click', (e) => { e.stopPropagation(); sw.scrollBy({ left: 140, behavior: 'smooth' }); });
+      arrows.append(left, right);
+      box.appendChild(arrows);
+    }
   };
 
   // 新增「十年之约-B人」分类：20 个官方表情，图片走官方 CDN
@@ -196,8 +338,30 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
     );
   }
 
+  // 统一分类栏：Artalk 后端表情延迟渲染时可能生成第二套 switcher，
+  // 与自建的那套叠成两行。把所有 tab 按 data-index 合并到第一套，移除其余。
+  const unifySwitchers = () => {
+    const emojiBox = editor.querySelector<HTMLElement>('.atk-editor-plug-emoticons');
+    if (!emojiBox) return;
+    const switches = Array.from(emojiBox.querySelectorAll<HTMLElement>('.atk-grp-switcher'));
+    if (switches.length < 2) return;
+    const primary = switches[0];
+    const seen = new Set(Array.from(primary.children).map((c) => (c as HTMLElement).dataset.index));
+    switches.slice(1).forEach((sw) => {
+      Array.from(sw.children).forEach((child) => {
+        const el = child as HTMLElement;
+        const idx = el.dataset.index;
+        if (idx && seen.has(idx)) return;
+        if (idx) seen.add(idx);
+        primary.appendChild(el);
+      });
+      sw.remove();
+    });
+  };
+
   // 分类切换：仅当前分组参与 flex 布局，其它分组保持隐藏
   const syncGroups = () => {
+    unifySwitchers();
     fixSwitcher();
     ensureRegularGroup();
     ensureBrenGroup();
@@ -219,11 +383,28 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
       if (g.style.display === 'none') g.classList.add('is-hidden');
       g.classList.toggle('is-active-grp', !g.classList.contains('is-hidden'));
     });
+    // 分类栏溢出时显示左右滑动箭头
+    const sw = editor.querySelector<HTMLElement>('.atk-grp-switcher');
+    const arrows = editor.querySelector<HTMLElement>('.atk-swipe-arrows');
+    if (sw && arrows) {
+      if (sw.dataset.scrollBound !== '1') {
+        sw.dataset.scrollBound = '1';
+        sw.addEventListener('scroll', () => {
+          const of = sw.scrollWidth - sw.clientWidth > 4;
+          arrows.querySelector('.atk-swipe-left')?.classList.toggle('atk-swipe-show', of && sw.scrollLeft > 2);
+          arrows.querySelector('.atk-swipe-right')?.classList.toggle('atk-swipe-show', of && sw.scrollLeft + sw.clientWidth < sw.scrollWidth - 2);
+        }, { passive: true });
+      }
+      const overflow = sw.scrollWidth - sw.clientWidth > 4;
+      arrows.querySelector('.atk-swipe-left')?.classList.toggle('atk-swipe-show', overflow && sw.scrollLeft > 2);
+      arrows.querySelector('.atk-swipe-right')?.classList.toggle('atk-swipe-show', overflow && sw.scrollLeft + sw.clientWidth < sw.scrollWidth - 2);
+    }
   };
   syncGroups();
   new MutationObserver(syncGroups).observe(editor, {
     attributes: true,
     attributeFilter: ['style'],
+    childList: true,
     subtree: true,
   });
   // 表情面板异步渲染较晚，轮询兜底确保 B人分组一定能注入
@@ -235,23 +416,15 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
     }
   }, 250);
 
-  // 面板放大后按视口空间自动向上/向下弹出，保证整块不被裁掉
-  let lastPanelMax = -1;
+  // 面板贴着图标栏浮出，上方空间够就向上、不够就向下，避免固定高度时被视口裁掉。
+  // 高度由 CSS 固定，这里只切换方向 class，不改高度，保证切换分类不跳变。
   const placePanel = () => {
-    const wrapEl = editor.querySelector<HTMLElement>('.atk-textarea-wrap');
+    const bar = editor.querySelector<HTMLElement>('.atk-bottom-left');
     const panelEl = editor.querySelector<HTMLElement>('.atk-plug-panel-wrap');
-    if (!wrapEl || !panelEl || !panelEl.offsetHeight) return;
-    const rect = wrapEl.getBoundingClientRect();
-    const below = Math.max(120, window.innerHeight - rect.bottom - 18);
-    const above = Math.max(120, rect.top - 18);
-    const need = panelEl.scrollHeight;
-    const goUp = below < need && above > below;
-    const max = Math.min(460, Math.max(180, goUp ? above : below));
-    panelEl.classList.toggle('atk-panel-up', goUp);
-    if (max !== lastPanelMax) {
-      panelEl.style.maxHeight = `${max}px`;
-      lastPanelMax = max;
-    }
+    if (!bar || !panelEl) return;
+    const top = bar.getBoundingClientRect().top;
+    const need = 205 + 12; // 固定高度 + 间距
+    panelEl.classList.toggle('atk-panel-up', top >= need);
   };
   document.addEventListener('click', () => {
     window.setTimeout(placePanel, 60);
@@ -284,12 +457,21 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
   if (!editor.dataset.panelOutsideBound) {
     editor.dataset.panelOutsideBound = 'true';
     const hidePanel = () => {
-      // 让 Artalk 原生 toggle 关闭当前按钮，避免直接改 display 后按钮状态错乱无法重开
+      // 清除 MD 常亮态（点外部即退出 MD 模式）
+      const mdBtn = Array.from(editor.querySelectorAll<HTMLElement>('.atk-plug-btn')).find((b) => {
+        const lbl = b.querySelector('i')?.getAttribute('aria-label') || '';
+        return lbl === '预览' || lbl === 'Markdown';
+      });
+      if (mdBtn?.dataset.mdActive === '1') {
+        mdBtn.dataset.mdActive = '0';
+        mdBtn.classList.remove('active');
+      }
+      // 让 Artalk 原生 toggle 关闭当前按钮；MD 已被拦截，直接隐藏面板
       const activeBtn = editor.querySelector<HTMLElement>('.atk-plug-btn.active');
-      if (activeBtn) activeBtn.click();
+      if (activeBtn && activeBtn !== mdBtn) activeBtn.click();
       else {
         const p = editor.querySelector<HTMLElement>('.atk-plug-panel-wrap');
-        if (p) p.style.display = 'none';
+        if (p) p.style.setProperty('display', 'none', 'important');
       }
     };
     document.addEventListener(
@@ -336,8 +518,8 @@ export function enhanceArtalkSkin(root: ParentNode = document): void {
       const h = editor.querySelector<HTMLElement>('.atk-md-hint');
       if (h) h.classList.add('atk-md-hint-gone');
     };
-    textareaEl2.addEventListener('focus', dismissHint, { once: true });
-    textareaEl2.addEventListener('input', dismissHint, { once: true });
+    // 仅真正输入内容时淡出；点 MD 自动聚焦不应让示例立刻消失
+    textareaEl2.addEventListener('input', dismissHint);
   }
 
   // 字数统计：在文本框右下角显示「N/500」

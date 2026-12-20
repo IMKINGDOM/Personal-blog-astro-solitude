@@ -3667,3 +3667,166 @@ html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switch
 #post-comment .atk-plug-panel-wrap:has(.atk-editor-plug-preview:not([style*="display: none"])):has(.atk-md-hint:not(.atk-md-hint-gone)) {
   min-height: 220px !important;
 }
+
+/* ===== 16) 浮框紧贴图标上方（覆盖此前所有 top/bottom 定位） ===== */
+#post-comment .atk-bottom-left { position: relative !important; }
+#post-comment .atk-bottom-left > .atk-plug-panel-wrap {
+  position: absolute !important;
+  left: 0 !important;
+  top: auto !important;
+  bottom: calc(100% + 8px) !important;
+  margin: 0 !important;
+}
+/* 颜表情（长颜文字）缩小字号，完整显示在格子内不溢出 */
+#post-comment .atk-editor-plug-emoticons .atk-item.atk-item--text,
+#post-comment .atk-editor-plug-emoticons .atk-grp[data-index="0"] .atk-item {
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  padding: 0 2px !important;
+  box-sizing: border-box !important;
+}
+/* 颜文字组格子略宽，容纳长串 */
+#post-comment .atk-editor-plug-emoticons .atk-grp[data-index="0"] {
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)) !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp[data-index="0"] > .atk-item {
+  width: 54px !important;
+  min-width: 54px !important;
+  height: 42px !important;
+}
+
+/* ===== 17) 浮框尺寸重做：PC 固定宽 480px / 移动自适应，网格密排不挤成单列 ===== */
+#post-comment .atk-bottom-left > .atk-plug-panel-wrap {
+  width: 480px !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 768px) {
+  #post-comment .atk-bottom-left > .atk-plug-panel-wrap {
+    width: min(92vw, 480px) !important;
+  }
+}
+/* 表情网格：自动填充，格子 44px，一行约 9-10 个 */
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp {
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)) !important;
+  gap: 6px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp > .atk-item {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  font-size: 20px !important;
+}
+/* 颜文字组：格子 62px，字号 11px 完整显示 */
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp[data-index="0"] {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)) !important;
+  gap: 6px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp[data-index="0"] > .atk-item,
+#post-comment .atk-editor-plug-emoticons .atk-item.atk-item--text {
+  width: 62px !important;
+  min-width: 62px !important;
+  height: 44px !important;
+  font-size: 11px !important;
+  letter-spacing: -0.3px !important;
+  padding: 0 3px !important;
+}
+/* B人表情：格子 52px，图片 42px */
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp[data-bren="1"] {
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)) !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp[data-bren="1"] > .atk-item.atk-item--bren {
+  width: 52px !important;
+  min-width: 52px !important;
+  height: 52px !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap > .atk-grp > .atk-item > img {
+  width: 42px !important;
+  height: 42px !important;
+}
+
+/* ===== 18) 分类栏左右滑动箭头（仅内容溢出时显示） ===== */
+#post-comment .atk-editor-plug-emoticons { position: relative !important; }
+#post-comment .atk-swipe-arrows {
+  position: absolute !important;
+  inset: 0 0 auto 0 !important;
+  height: 40px !important;
+  pointer-events: none !important;
+  z-index: 6 !important;
+}
+#post-comment .atk-swipe-arrow {
+  position: absolute !important;
+  top: 5px !important;
+  width: 26px !important;
+  height: 26px !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--efu-card-bg) !important;
+  color: var(--efu-fontcolor) !important;
+  box-shadow: 0 1px 6px rgba(0,0,0,.28) !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+#post-comment .atk-swipe-arrow.atk-swipe-left { left: 2px !important; }
+#post-comment .atk-swipe-arrow.atk-swipe-right { right: 2px !important; }
+#post-comment .atk-swipe-arrow:hover { color: var(--efu-main) !important; }
+#post-comment .atk-swipe-arrow.atk-swipe-show { display: flex !important; }
+
+/* ===== 19) 浮框尺寸锁死：统一为常规组尺寸，切换分类高度不变，内容区滚动 ===== */
+#post-comment .atk-bottom-left > .atk-plug-panel-wrap {
+  height: 205px !important;
+  max-height: 205px !important;
+  min-height: 205px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+/* 表情面板填满浮框，内容区滚动 */
+#post-comment .atk-editor-plug-emoticons {
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+#post-comment .atk-editor-plug-emoticons .atk-grp-wrap {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+}
+/* MD 框沿用自身高度，不被 205 锁死 */
+#post-comment .atk-bottom-left > .atk-plug-panel-wrap:has(.atk-editor-plug-preview:not([style*="display: none"])) {
+  height: 220px !important;
+  max-height: 220px !important;
+  min-height: 220px !important;
+}
+
+/* 上方空间不足时向下弹出（去掉 atk-panel-up 的反向定位） */
+#post-comment .atk-bottom-left > .atk-plug-panel-wrap:not(.atk-panel-up) {
+  top: calc(100% + 8px) !important;
+  bottom: auto !important;
+}
+
+/* 表情加载期占位：避免固定高度浮框在 CDN 加载的 3 秒里显示纯黑空框 */
+#post-comment .atk-emoji-loading-ph {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--efu-secondtext) !important;
+  font-size: 13px !important;
+  letter-spacing: 1px !important;
+  pointer-events: none !important;
+  z-index: 8 !important;
+}
+
+/* 面板显示/隐藏让位 Artalk 原生 inline display:none（否则 display:flex !important 覆盖导致无法 toggle 隐藏） */
+#post-comment .atk-bottom-left > .atk-plug-panel-wrap[style*="display: none"] { display: none !important; }

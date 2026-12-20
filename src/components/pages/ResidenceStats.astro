@@ -1,5 +1,21 @@
 ---
 import { url } from '../../lib/site';
+import postStats from '../../data/post-stats.json';
+// 真实统计数据：从后端 stats API 的构建期快照计算，不使用随机数
+const statEntries = Object.entries(postStats);
+const totalViews = statEntries.reduce((sum, [, v]) => sum + (v.views ?? 0), 0);
+const totalComments = statEntries.reduce((sum, [, v]) => sum + (v.comments ?? 0), 0);
+const articleCount = statEntries.length;
+const avgViews = articleCount ? Math.round(totalViews / articleCount) : 0;
+const topViews = statEntries.reduce((max, [, v]) => Math.max(max, v.views ?? 0), 0);
+const realItems = [
+  { label: '今日人数', value: '—' },
+  { label: '今日访问', value: '—' },
+  { label: '昨日人数', value: '—' },
+  { label: '昨日访问', value: '—' },
+  { label: '累计浏览', value: String(totalViews) },
+  { label: '累计评论', value: String(totalComments) },
+];
 interface Props {
   residence?: {
     city?: string;
@@ -15,7 +31,8 @@ interface Props {
 const { residence = {}, stats = {} } = Astro.props;
 const caption = residence.caption ?? '现居地：中国·江苏·常州';
 const mapImage = residence.image ?? '/img/demo/about/changzhou-map.png';
-const items = stats.items ?? [];
+// 使用真实统计，忽略 about.json 中的占位 items
+const items = realItems;
 const bg = stats.background ?? '';
 ---
 
@@ -99,50 +116,28 @@ const bg = stats.background ?? '';
 </style>
 
 <script is:inline>
-/**
- * 访问统计数据源（预留）
- * ------------------------------------------------------------------
- * 当前：显示两位数随机数（10~99）作为占位。
- * 上线后：接入真实统计接口即可，无需改页面结构。
- *
- * 接入方式（三选一）：
- *  1) 自建 API：把下面的 fetchVisitStats 改成 fetch('/api/stats') 返回 JSON，
- *     格式 { "今日人数": 123, "今日访问": 456, ... }
- *  2) 统计平台：如 Umami / 百度统计 / Cloudflare Analytics，按其文档取数后填入。
- *  3) 构建期生成：在 astro 构建脚本里读取统计数据写入 about.json 的 stats.items。
- *
- * 页面已给每个数字加 data-stat="指标名"，拿到数据后按名字回填即可。
- */
+/* 今日/昨日访问数据：从自建统计服务实时拉取，失败显示「—」，绝不造假 */
 (function () {
-  function randomTwoDigits() {
-    return String(Math.floor(Math.random() * 90) + 10); // 10~99
-  }
-
-  // 预留：真实数据拉取。默认返回 null 表示"暂无真实数据"，页面保持随机占位。
-  async function fetchVisitStats() {
-    // 上线后在此接入真实接口，例如：
-    // const res = await fetch('/api/stats');
-    // if (res.ok) return await res.json();
-    return null;
-  }
-
-  function applyValues(data) {
-    document.querySelectorAll('.visiting-value[data-stat]').forEach(function (el) {
-      var key = el.getAttribute('data-stat');
-      if (data && typeof data[key] !== 'undefined') {
-        el.textContent = data[key];
-      } else {
-        el.textContent = randomTwoDigits();
-      }
-    });
-  }
-
+  var API = 'https://api.step-forward.cn/stats/api/daily';
+  var MAP = {
+    '今日人数': function (d) { return d.today && d.today.people; },
+    '今日访问': function (d) { return d.today && d.today.visits; },
+    '昨日人数': function (d) { return d.yesterday && d.yesterday.people; },
+    '昨日访问': function (d) { return d.yesterday && d.yesterday.visits; }
+  };
   function boot() {
-    fetchVisitStats()
-      .then(function (data) { applyValues(data); })
-      .catch(function () { applyValues(null); });
+    fetch(API, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        document.querySelectorAll('.visiting-value[data-stat]').forEach(function (el) {
+          var key = el.getAttribute('data-stat');
+          var get = MAP[key];
+          if (get) { var v = get(d); if (typeof v === 'number') el.textContent = String(v); }
+        });
+      })
+      .catch(function () {});
   }
-
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

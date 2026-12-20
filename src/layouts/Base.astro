@@ -89,6 +89,28 @@ const inlineVars = Object.entries(vars)
       </script>
     )}
     <script is:inline>
+      /* 站点访问上报：每次页面加载/SPA 换页上报一次到自建统计服务 */
+      (function () {
+        var STATS_API = 'https://api.step-forward.cn/stats/api/pv';
+        var last = '';
+        function report() {
+          var p = location.pathname;
+          if (!p || p === last) return;
+          last = p;
+          try {
+            var body = JSON.stringify({ page: p });
+            if (navigator.sendBeacon) {
+              var blob = new Blob([body], { type: 'application/json' });
+              navigator.sendBeacon(STATS_API, blob);
+            } else {
+              fetch(STATS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+            }
+          } catch (e) {}
+        }
+        document.addEventListener('astro:page-load', report);
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', report);
+        else report();
+      })();
       /* 首屏同步玻璃状态，避免闪烁（照搬参考站 head 内联脚本） */
       try {
         if (localStorage.getItem('liquid-glass') !== 'on') {

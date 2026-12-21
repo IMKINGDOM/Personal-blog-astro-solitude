@@ -3874,3 +3874,50 @@ html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switch
 .post-content .self-quote--wish::before { margin-top: 6px !important; }
 .post-content .self-quote-lines { flex: 1 1 auto !important; min-width: 0 !important; }
 .post-content .self-quote-lines p { text-align: left !important; line-height: 1.7 !important; }
+
+/* ===== 30) Artalk 登录/注册弹窗：跟随站点深浅主题 + 提示词清晰（2026-12-21） =====
+   弹窗由 Artalk 社交登录插件动态渲染，DOM 在 .atk-auth-plugin-dialog 内。
+   官方默认提示词颜色过淡，浅橙底上几乎不可见；这里显式给每个 input 写 placeholder。
+   颜色用站点主题变量，深浅模式自动切换；不写死颜色，避免主题切换后失配。 */
+.atk-auth-plugin-dialog {
+  background: var(--efu-card-bg) !important;
+  color: var(--efu-fontcolor) !important;
+  border: 1px solid var(--efu-card-border) !important;
+  box-shadow: var(--efu-shadow-border) !important;
+  border-radius: 12px !important;
+}
+.atk-auth-plugin-dialog .atk-auth-dialog-title {
+  color: var(--efu-fontcolor) !important;
+}
+.atk-auth-plugin-dialog .atk-auth-dialog-title .atk-text {
+  color: var(--efu-fontcolor) !important;
+}
+.atk-auth-plugin-dialog .atk-form input {
+  background: var(--efu-background) !important;
+  color: var(--efu-fontcolor) !important;
+  border: 1px solid var(--efu-card-border) !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  line-height: 1.5 !important;
+  height: 40px !important;
+}
+.atk-auth-plugin-dialog .atk-form input::placeholder {
+  color: var(--efu-secondtext) !important;
+  -webkit-text-fill-color: var(--efu-secondtext) !important;
+  opacity: 1 !important;
+}
+.atk-auth-plugin-dialog .atk-form button {
+  background: var(--efu-theme) !important;
+  color: var(--efu-white) !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  height: 40px !important;
+}
+.atk-auth-plugin-dialog .atk-form-bottom,
+.atk-auth-plugin-dialog .atk-form-bottom * {
+  color: var(--efu-secondtext) !important;
+}
+.atk-auth-plugin-dialog .atk-link,
+.atk-auth-plugin-dialog .atk-send-verify-btn {
+  color: var(--efu-theme) !important;
+}

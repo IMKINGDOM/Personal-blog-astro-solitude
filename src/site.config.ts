@@ -123,6 +123,7 @@ export default defineSolitudeConfig({
         { name: '订阅', url: '/rss/' },
         { name: '留言', url: '/message/' },
         { name: '反馈', url: '/feedback/' },
+        { name: '举报', url: '/report/' },
         { name: '声明', url: '/statement/' },
       ],
       beian: [{ name: '苏ICP备2026094195号-1', url: 'https://beian.miit.gov.cn/', icon: '/img/icons/icp-beian-color.png' }],
@@ -149,7 +150,7 @@ export default defineSolitudeConfig({
       server: 'https://api.step-forward.cn/artalk',
       site: 'STEP 跬步',
       option: {
-        placeholder: '山高路远，下一次再见已不知何时，留下些文字吧，不要让此地荒芜 (つ﹏⊂)',
+        placeholder: '请友善发言，勿发布违法违规或广告内容。举报入口在页脚。\n山高路远，下一次再见已不知何时，留下些文字吧，不要让此地荒芜 (つ﹏⊂)',
         noComment: '授人玫瑰，手有余香',
       },
     },

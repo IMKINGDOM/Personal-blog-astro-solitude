@@ -84,9 +84,39 @@ export const initializeOtherProviders = async (enabled: CommentProvider[]) => {
       if (provider === 'waline') instance = window.Waline!.init(options);
       if (provider === 'artalk') {
         instance = window.Artalk!.init({
+          darkMode:
+            document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
           ...options,
           pageKey: location.pathname,
           pageTitle: document.title,
+        });
+        // 侧栏通知中心是挂在 body 下的跨域 iframe，按本站日夜同步 darkMode
+        const syncSidebarTheme = () => {
+          const iframe = document.querySelector<HTMLIFrameElement>(
+            '.atk-layer-wrap .atk-sidebar-iframe-wrap iframe',
+          );
+          if (!iframe?.src.includes('/sidebar/')) return;
+          const url = new URL(iframe.src);
+          const dark = document.documentElement.dataset.theme === 'dark' ? '1' : '0';
+          if (url.searchParams.get('darkMode') !== dark) {
+            url.searchParams.set('darkMode', dark);
+            iframe.src = url.toString();
+          }
+        };
+        const themeObserver = new MutationObserver(syncSidebarTheme);
+        themeObserver.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+        const openSidebarSync = (e: MouseEvent) => {
+          if (!(e.target as HTMLElement | null)?.closest?.('[data-action="open-sidebar"]')) return;
+          window.setTimeout(syncSidebarTheme, 80);
+          window.setTimeout(syncSidebarTheme, 400);
+        };
+        document.addEventListener('click', openSidebarSync, true);
+        Solitude.onPageCleanup(() => {
+          themeObserver.disconnect();
+          document.removeEventListener('click', openSidebarSync, true);
         });
         // 兜底：本地登录态失效时，Artalk 会带 x-artalk-guest 头请求，
         // 触发 CORS 预检失败并显示 "Artalk Error"。检测到该错误且本地确有 token 时，
@@ -121,6 +151,27 @@ export const initializeOtherProviders = async (enabled: CommentProvider[]) => {
           applySkin();
           if (mount.querySelector('.atk-main-editor')) window.clearInterval(skinTimer);
         }, 100);
+        // 待审提示：铃铛警示图标 + 雅致文案 + 移到评论正文下方（Artalk 默认 prepend 在正文上方）
+        const PENDING_TEXT = '笺言待渡，独呈君目，劳卿静候！';
+        const PENDING_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h-11a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6a2 2 0 1 1 4 0a7 7 0 0 1 4 6v1.5" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /><path d="M19 16v3" /><path d="M19 22v.01" /></svg>`;
+        const enhancePending = () => {
+          mount
+            .querySelectorAll<HTMLElement>('.atk-comment > .atk-main > .atk-body > .atk-pending')
+            .forEach((pending) => {
+              if (pending.dataset.enhanced !== '1') {
+                pending.innerHTML = `${PENDING_ICON}<span>${PENDING_TEXT}</span>`;
+                pending.dataset.enhanced = '1';
+              }
+              const content = pending.parentElement?.querySelector(':scope > .atk-content');
+              if (content && content.nextElementSibling !== pending) {
+                content.after(pending);
+              }
+            });
+        };
+        enhancePending();
+        const pendingObserver = new MutationObserver(enhancePending);
+        pendingObserver.observe(mount, { childList: true, subtree: true });
+        Solitude.onPageCleanup(() => pendingObserver.disconnect());
       }
       if (signal.aborted) instance?.destroy?.();
       else Solitude.onPageCleanup(() => instance?.destroy?.());

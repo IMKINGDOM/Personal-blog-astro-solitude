@@ -1600,7 +1600,34 @@ html[data-theme="dark"] #post-comment .atk-textarea {
   z-index: 5 !important;
 }
 #post-comment .atk-notify-wrap {
-  display: none !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  right: 12px !important;
+  bottom: 48px !important;
+  width: auto !important;
+  max-width: min(320px, calc(100% - 24px)) !important;
+  opacity: 1 !important;
+  z-index: 8 !important;
+  pointer-events: none;
+}
+#post-comment .atk-notify {
+  background: color-mix(in srgb, var(--efu-card-bg) 92%, transparent) !important;
+  color: var(--efu-fontcolor) !important;
+  border: 1px solid var(--efu-card-border) !important;
+  border-left: 3px solid var(--efu-theme) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--efu-background) 60%, transparent) !important;
+  padding: 8px 14px !important;
+  font-size: 12px !important;
+  opacity: 1 !important;
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+#post-comment .atk-notify .atk-notify-content {
+  color: inherit !important;
 }
 /* 面板锚定文本框，展开时向文本框上方浮出，不挤压胶囊行 */
 #post-comment .atk-plug-panel-wrap {
@@ -3919,5 +3946,192 @@ html[data-theme="dark"] #post-comment .atk-editor-plug-emoticons .atk-grp-switch
 }
 .atk-auth-plugin-dialog .atk-link,
 .atk-auth-plugin-dialog .atk-send-verify-btn {
+  color: var(--efu-theme) !important;
+}
+
+/* ===== 36) Artalk 通知中心（侧栏）美化：贴合本站日夜与玻璃态 =====
+   侧栏是 Artalk 内建消息中心（回复 / 提及 / 待审），保留功能，
+   只重做外壳：圆角浮层、主题色描边、玻璃/实色双态、柔和遮罩与关闭键。 */
+.atk-layer-wrap {
+  --at-color-font: var(--efu-fontcolor);
+  --at-color-main: var(--efu-theme);
+  --at-color-bg: var(--efu-card-bg);
+  --at-color-border: var(--efu-card-border);
+  --at-color-sub: var(--efu-secondtext);
+  --at-color-meta: var(--efu-secondtext);
+  --at-color-grey: var(--efu-secondtext);
+  --at-color-deep: var(--efu-card-bg);
+  --at-color-bg-grey: color-mix(in srgb, var(--efu-secondtext) 10%, transparent);
+  --at-color-bg-transl: color-mix(in srgb, var(--efu-card-bg) 92%, transparent);
+}
+.atk-layer-wrap .atk-layer-mask {
+  background: color-mix(in srgb, var(--efu-background) 52%, transparent) !important;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.atk-layer-wrap .atk-sidebar-layer {
+  top: 16px !important;
+  right: 16px !important;
+  bottom: 16px !important;
+  height: auto !important;
+  width: min(420px, calc(100vw - 32px)) !important;
+  transform: translate(calc(100% + 32px));
+  border-radius: 16px !important;
+  background: var(--efu-card-bg) !important;
+  border: 1px solid var(--efu-card-border) !important;
+  box-shadow: 0 18px 60px color-mix(in srgb, var(--efu-background) 80%, transparent) !important;
+  overflow: hidden;
+  transition: transform .42s cubic-bezier(.23, 1, .32, 1) !important;
+}
+html:not(.no-glass) .atk-layer-wrap .atk-sidebar-layer {
+  background: var(--glass-bg) !important;
+  border: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.atk-layer-wrap .atk-sidebar-layer .atk-sidebar-inner,
+.atk-layer-wrap .atk-sidebar-layer .atk-sidebar-iframe-wrap,
+.atk-layer-wrap .atk-sidebar-layer .atk-sidebar-iframe-wrap iframe {
+  height: 100% !important;
+  border-radius: 15px !important;
+}
+.atk-layer-wrap .atk-sidebar-layer .atk-sidebar-header {
+  top: 10px !important;
+  right: 10px !important;
+}
+/* 通知中心关闭圆键：底色随主题色（日间蓝 / 夜间黄），白色加粗叉号 */
+.atk-layer-wrap .atk-sidebar-layer .atk-sidebar-close {
+  width: 34px !important;
+  height: 34px !important;
+  margin-left: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 17px !important;
+  color: #ffffff !important;
+  background: var(--efu-theme) !important;
+  border: 1px solid color-mix(in srgb, var(--efu-theme) 70%, #ffffff) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--efu-theme) 28%, transparent) !important;
+  transition: filter .2s, transform .2s, box-shadow .2s !important;
+}
+.atk-layer-wrap .atk-sidebar-layer .atk-sidebar-close:hover {
+  filter: brightness(1.08);
+  transform: scale(1.06);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--efu-theme) 45%, transparent) !important;
+}
+.atk-layer-wrap .atk-sidebar-layer .atk-sidebar-close .atk-icon-close-slim::after {
+  background-color: #ffffff !important;
+  width: 16px !important;
+  height: 16px !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25' viewBox='0 0 25 25' fill='none'%3E%3Cpath d='M18.5 6.5L12.5 12.5L6.5 18.5M6.5 6.5L12.5 12.5L18.5 18.5' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25' viewBox='0 0 25 25' fill='none'%3E%3Cpath d='M18.5 6.5L12.5 12.5L6.5 18.5M6.5 6.5L12.5 12.5L18.5 18.5' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  -webkit-mask-size: contain !important;
+  mask-size: contain !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+}
+/* 列表头「通知中心」入口：主题色胶囊 + 铃铛线稿 */
+#post-comment .atk-list-header .atk-right-action [data-action="open-sidebar"] {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid color-mix(in srgb, var(--efu-theme) 25%, var(--efu-card-border)) !important;
+  background: color-mix(in srgb, var(--efu-theme) 8%, transparent) !important;
+  color: var(--efu-theme) !important;
+  font-size: 12px !important;
+  letter-spacing: .02em !important;
+  cursor: pointer !important;
+  transition: background .2s, border-color .2s, transform .2s !important;
+}
+#post-comment .atk-list-header .atk-right-action [data-action="open-sidebar"]:hover {
+  background: color-mix(in srgb, var(--efu-theme) 16%, transparent) !important;
+  border-color: color-mix(in srgb, var(--efu-theme) 48%, transparent) !important;
+  transform: translateY(-1px);
+}
+#post-comment .atk-list-header .atk-right-action [data-action="open-sidebar"] .atk-text {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+#post-comment .atk-list-header .atk-right-action [data-action="open-sidebar"] .atk-text::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#post-comment .atk-list-header .atk-right-action [data-action="open-sidebar"] .atk-text:empty::after {
+  content: "通知中心";
+}
+#post-comment .atk-list-header .atk-right-action [data-action="open-sidebar"] .atk-unread-badge {
+  top: -4px !important;
+  right: -4px !important;
+  border: 2px solid var(--efu-card-bg) !important;
+}
+@media screen and (max-width: 640px) {
+  .atk-layer-wrap .atk-sidebar-layer {
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    transform: translate(100%);
+  }
+  .atk-layer-wrap .atk-sidebar-layer .atk-sidebar-inner,
+  .atk-layer-wrap .atk-sidebar-layer .atk-sidebar-iframe-wrap,
+  .atk-layer-wrap .atk-sidebar-layer .atk-sidebar-iframe-wrap iframe {
+    border-radius: 0 !important;
+  }
+}
+
+/* ===== 37) 弹窗关闭按钮：SVG 叉号严格同心（公众号订阅 / 感谢您的赞赏）=====
+   文本「×」受字体基线与 line-height 影响会偏离圆心，改用中心对称 SVG 路径。 */
+.wc-modal-close,
+.reward-modal__close {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+}
+.wc-modal-close svg,
+.reward-modal__close svg {
+  display: block !important;
+  flex: none !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+/* ===== 38) 评论待审提示：正文下方 + 主题色精细卡片 =====
+   Artalk 默认红竖线灰底且置于正文上方，改为主题色细边、轻盈底色的雅致提示。 */
+.atk-comment > .atk-main > .atk-body > .atk-pending {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin: 10px 0 12px !important;
+  padding: 9px 14px !important;
+  border: 1px solid color-mix(in srgb, var(--efu-theme) 18%, transparent) !important;
+  border-left: 3px solid var(--efu-theme) !important;
+  border-radius: 0 8px 8px 0 !important;
+  background: color-mix(in srgb, var(--efu-theme) 7%, var(--efu-card-bg)) !important;
+  color: color-mix(in srgb, var(--efu-theme) 60%, var(--efu-secondtext)) !important;
+  font-size: .78rem !important;
+  letter-spacing: .05em !important;
+  line-height: 1.6 !important;
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--efu-theme) 7%, transparent) !important;
+}
+.atk-comment > .atk-main > .atk-body > .atk-pending svg {
+  display: block !important;
+  width: 1em !important;
+  height: 1em !important;
+  flex: none !important;
   color: var(--efu-theme) !important;
 }

@@ -150,7 +150,7 @@ export default defineSolitudeConfig({
       server: 'https://api.step-forward.cn/artalk',
       site: 'STEP 跬步',
       option: {
-        placeholder: '请友善发言，勿发布违法违规或广告内容。举报入口在页脚。\n山高路远，下一次再见已不知何时，留下些文字吧，不要让此地荒芜 (つ﹏⊂)',
+        placeholder: '山高路远，下一次再见已不知何时，留下些文字吧，不要让此地荒芜 (つ﹏⊂)',
         noComment: '授人玫瑰，手有余香',
       },
     },

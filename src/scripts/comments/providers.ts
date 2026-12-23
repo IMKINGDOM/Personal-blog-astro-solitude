@@ -154,7 +154,9 @@ export const initializeOtherProviders = async (enabled: CommentProvider[]) => {
         // 待审提示：铃铛警示图标 + 雅致文案 + 移到评论正文下方（Artalk 默认 prepend 在正文上方）
         const PENDING_TEXT = '笺言待渡，独呈君目，劳卿静候！';
         const PENDING_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h-11a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6a2 2 0 1 1 4 0a7 7 0 0 1 4 6v1.5" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /><path d="M19 16v3" /><path d="M19 22v.01" /></svg>`;
-        const enhancePending = () => {
+        // 空评论态：在「授人玫瑰，手有余香」下方附一行更小的温和提示
+        const ETIQUETTE_TEXT = '愿每一次落笔，皆存温和与真诚。倘有不妥之处，可移步页脚举报栏相告。';
+        const enhanceCommentExtras = () => {
           mount
             .querySelectorAll<HTMLElement>('.atk-comment > .atk-main > .atk-body > .atk-pending')
             .forEach((pending) => {
@@ -167,9 +169,17 @@ export const initializeOtherProviders = async (enabled: CommentProvider[]) => {
                 content.after(pending);
               }
             });
+          const wrap = mount.querySelector<HTMLElement>('.atk-list-comments-wrap');
+          const noComment = wrap?.querySelector<HTMLElement>(':scope > .atk-list-no-comment');
+          if (wrap && noComment && !wrap.querySelector(':scope > .comment-etiquette-tip')) {
+            const tip = document.createElement('p');
+            tip.className = 'comment-etiquette-tip';
+            tip.textContent = ETIQUETTE_TEXT;
+            noComment.after(tip);
+          }
         };
-        enhancePending();
-        const pendingObserver = new MutationObserver(enhancePending);
+        enhanceCommentExtras();
+        const pendingObserver = new MutationObserver(enhanceCommentExtras);
         pendingObserver.observe(mount, { childList: true, subtree: true });
         Solitude.onPageCleanup(() => pendingObserver.disconnect());
       }

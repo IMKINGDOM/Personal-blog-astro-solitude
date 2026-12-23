@@ -4135,3 +4135,24 @@ html:not(.no-glass) .atk-layer-wrap .atk-sidebar-layer {
   flex: none !important;
   color: var(--efu-theme) !important;
 }
+
+/* ===== 39) 评论区空态水印与温和礼仪提示 =====
+   「授人玫瑰，手有余香」恢复浅灰水印感；下方附更小字号的委婉提示。 */
+#post-comment .atk-list-no-comment {
+  height: auto !important;
+  min-height: 96px !important;
+  padding: 34px 16px 0 !important;
+  box-sizing: border-box !important;
+  color: color-mix(in srgb, var(--efu-secondtext) 52%, transparent) !important;
+  font-size: 17px !important;
+  letter-spacing: .14em !important;
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--efu-theme) 10%, transparent) !important;
+}
+#post-comment .comment-etiquette-tip {
+  margin: 8px 16px 44px !important;
+  text-align: center !important;
+  font-size: 13px !important;
+  line-height: 1.7 !important;
+  letter-spacing: .04em !important;
+  color: color-mix(in srgb, var(--efu-secondtext) 62%, transparent) !important;
+}

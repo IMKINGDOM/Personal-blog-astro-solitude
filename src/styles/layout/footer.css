@@ -265,7 +265,7 @@
 @media screen and (max-width: 768px) {
   #footer-bar .footer-bar-right { align-items: center; }
   #footer-bar .footer-bar-right-links { justify-content: center; }
-  #footer-bar .footer-bar-cc { justify-content: center; gap: 6px; flex-wrap: wrap; }
+  #footer-bar .footer-bar-cc { justify-content: center; align-self: center; margin-right: 0; gap: 6px; flex-wrap: wrap; }
   #footer-bar .footer-bar-cc-icon { width: 22px; height: 22px; }
   #footer-bar .footer-bar-cc-text { font-size: 0.75rem; }
 }

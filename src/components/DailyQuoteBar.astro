@@ -470,14 +470,41 @@
       height: 76px;
     }
     .dq-inner {
-      height: 44px;
+      height: auto;
+      min-height: 56px;
       border-radius: 10px;
-      padding-left: 14px;
+      padding: 10px 10px 10px 14px;
       gap: 10px;
+      align-items: center;
+    }
+    .dq-label {
+      position: static;
+      transform: none;
+      flex: none;
+      align-self: flex-start;
+      padding-top: 3px;
     }
     .dq-label span { display: none; }
-    /* 移动端与首页推荐条目一致：14px */
-    .dq-text { font-size: 14px; }
-    .dq-next { width: 28px; height: 28px; }
+    /* 移动端允许文字换行，最多 3 行，避免单行挤压与省略 */
+    .dq-text {
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: left;
+      white-space: normal;
+      text-overflow: clip;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+    }
+    .dq-next {
+      position: static;
+      transform: none;
+      flex: none;
+      align-self: center;
+      width: 28px;
+      height: 28px;
+    }
+    .dq-next:hover { transform: scale(1.1); }
   }
 </style>

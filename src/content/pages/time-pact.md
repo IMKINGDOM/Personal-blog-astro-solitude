@@ -28,7 +28,7 @@ comment: false
 </div>
 
 <div class="bm-badge-card">
-  <a class="bm-badge-link" href="https://bimoji.cn/" target="_blank" rel="noopener noreferrer" title="笔墨迹 · 在约博客">
+  <a class="bm-badge-link" href="https://bimoji.cn/blogs/01ma9q9w1y1ykgykbpdvgpw3tb" target="_blank" rel="noopener noreferrer" title="笔墨迹 · 在约博客">
     <span class="bm-logo-wrap">
       <img class="bm-logo-icon" src="/img/bimoji/bimoji-icon.png" alt="" />
       <img class="bm-logo-word" src="/img/bimoji/bimoji-wordmark.png" alt="" />

@@ -43,11 +43,19 @@ const right =
             <span class="sticky orange">{t('homeSticky')}</span>
           </span>
         )}
-        {p.categories.map((c) => (
+        {!p.reprint && p.categories.map((c) => (
           <span class="original tw:[.recent-post-item_>_.recent-post-info_.recent-post-info-top_.recent-post-info-top-tips_&]:flex tw:[.recent-post-item_>_.recent-post-info_.recent-post-info-top_.recent-post-info-top-tips_&]:relative">
             {c}
           </span>
         ))}
+        {p.reprint && (
+          <span
+            class="original reprint-badge tw:[.recent-post-item_>_.recent-post-info_.recent-post-info-top_.recent-post-info-top-tips_&]:flex tw:[.recent-post-item_>_.recent-post-info_.recent-post-info-top_.recent-post-info-top-tips_&]:relative"
+            title="经原作者授权转载"
+          >
+            {t('reprint')}
+          </span>
+        )}
         {newest === post.id && (
           <span class="original latest-post tw:[.recent-post-item_>_.recent-post-info_.recent-post-info-top_.recent-post-info-top-tips_&]:flex tw:[.recent-post-item_>_.recent-post-info_.recent-post-info-top_.recent-post-info-top-tips_&]:relative">
             {t('homeNew')}

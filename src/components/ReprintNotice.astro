@@ -1,0 +1,64 @@
+---
+import { dateLabel } from '../lib/site';
+import type { Post } from '../lib/content';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const p = post.data as Record<string, unknown>;
+const sourceAuthor = typeof p.source_author === 'string' ? p.source_author.trim() : '';
+const sourceUrl = typeof p.source_url === 'string' ? p.source_url.trim() : '';
+const sourceName = typeof p.source_name === 'string' ? p.source_name.trim() : '';
+const authorize =
+  typeof p.authorize_note === 'string' && p.authorize_note.trim()
+    ? p.authorize_note.trim()
+    : '经原作者授权转载，非本站原创。';
+---
+
+<section class="post-reprint-notice" id="reprint-notice" aria-label="授权转载声明">
+  <div class="post-reprint-notice__title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 8h13l-3 -3" />
+      <path d="M17 8l-3 3" />
+      <path d="M20 16H7l3 -3" />
+      <path d="M7 16l3 3" />
+    </svg>
+    <span>授权转载声明</span>
+  </div>
+  <ul class="post-reprint-notice__list">
+    {sourceAuthor && (
+      <li>
+        <span class="post-reprint-notice__key">原作者</span>
+        <span class="post-reprint-notice__val">{sourceAuthor}</span>
+      </li>
+    )}
+    {sourceUrl && (
+      <li>
+        <span class="post-reprint-notice__key">原文出处</span>
+        <span class="post-reprint-notice__val">
+          <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+            {sourceName || sourceUrl}
+          </a>
+        </span>
+      </li>
+    )}
+    <li>
+      <span class="post-reprint-notice__key">授权情况</span>
+      <span class="post-reprint-notice__val">{authorize}</span>
+    </li>
+    <li>
+      <span class="post-reprint-notice__key">版权归属</span>
+      <span class="post-reprint-notice__val">著作权归原作者所有；本站仅作收录与排版，未对正文作实质性修改，文中观点不代表本站立场。</span>
+    </li>
+    <li>
+      <span class="post-reprint-notice__key">转载须知</span>
+      <span class="post-reprint-notice__val">未经原作者许可，请勿二次转载、摘编或用于商业用途。</span>
+    </li>
+    <li>
+      <span class="post-reprint-notice__key">收录日期</span>
+      <span class="post-reprint-notice__val">{dateLabel(post.data.date).replace(/\//g, '-')}</span>
+    </li>
+  </ul>
+</section>

@@ -4156,3 +4156,113 @@ html:not(.no-glass) .atk-layer-wrap .atk-sidebar-layer {
   letter-spacing: .04em !important;
   color: color-mix(in srgb, var(--efu-secondtext) 62%, transparent) !important;
 }
+
+/* ===== 40) 授权转载声明卡与列表转载角标 =====
+   转载文章正文前显示授权与版权信息；首页卡片显示「转载」徽标，与原创区分。 */
+.post-content .post-reprint-notice {
+  position: relative;
+  margin: 0 0 1.6rem !important;
+  padding: 1.05rem 1.3rem 1.15rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--efu-theme) 20%, transparent) !important;
+  background: color-mix(in srgb, var(--efu-card-bg) 72%, transparent) !important;
+  box-shadow: 0 2px 14px color-mix(in srgb, var(--efu-theme) 8%, transparent);
+}
+.post-content .post-reprint-notice::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--efu-theme);
+}
+.post-content .post-reprint-notice__title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .65rem;
+  font-size: .98rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  color: var(--efu-theme);
+}
+.post-content .post-reprint-notice__title svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+}
+.post-content .post-reprint-notice ul.post-reprint-notice__list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: .36rem;
+}
+.post-content .post-reprint-notice__list li {
+  display: flex;
+  align-items: baseline;
+  gap: .55rem;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: .85rem;
+  line-height: 1.72;
+  color: var(--efu-secondtext);
+}
+.post-content .post-reprint-notice__list li::before {
+  display: none !important;
+}
+.post-content .post-reprint-notice__key {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  flex: none;
+  min-width: 4.2em;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--efu-theme) 78%, var(--efu-secondtext));
+}
+/* 全站统一空心圆标记：沿用版权协议页 .article-container ul > li:not(.tab):before
+   的尺寸比例（.42em + .21em 边框，content-box，总外径 .84em）与 --efu-theme 主题色；
+   em 单位随所在文字大小自动缩放，后续需要空心圆一律复用此口径。 */
+.post-content .post-reprint-notice__key::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: .42em;
+  height: .42em;
+  border: .21em solid var(--efu-theme);
+  border-radius: .42em;
+  background: transparent;
+  box-sizing: content-box;
+  transform: translateY(-1px);
+}
+.post-content .post-reprint-notice__val {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.post-content .post-reprint-notice__val a {
+  color: var(--efu-theme);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.recent-post-item > .recent-post-info .recent-post-info-top .recent-post-info-top-tips .reprint-badge {
+  color: color-mix(in srgb, var(--efu-secondtext) 82%, transparent) !important;
+  font-weight: 400 !important;
+}
+
+@media (max-width: 640px) {
+  .post-content .post-reprint-notice {
+    padding: .95rem 1.05rem 1rem 1.25rem;
+  }
+  .post-content .post-reprint-notice__list li {
+    flex-direction: column;
+    gap: .08rem;
+    font-size: .82rem;
+  }
+  .post-content .post-reprint-notice__key {
+    min-width: 0;
+  }
+}

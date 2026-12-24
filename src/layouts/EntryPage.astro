@@ -21,6 +21,8 @@ import PostCard from '../components/PostCard.astro';
 import Pagination from '../components/Pagination.astro';
 import PostMeta from '../components/PostMeta.astro';
 import Copyright from '../components/Copyright.astro';
+import ReprintNotice from '../components/ReprintNotice.astro';
+import TagGlyph from '../components/TagGlyph.astro';
 import Comments from '../components/Comments.astro';
 import About from '../components/pages/About.astro';
 import Links from '../components/pages/Links.astro';
@@ -160,6 +162,7 @@ const commentsEnabled =
         <div id="post">
           {post.data.not_cover && <PostMeta post={post} />}
           <article class="post-content article-container">
+            {post.data.reprint && <ReprintNotice post={post} />}
             {Content && <Content components={components} />}
           </article>
           <Copyright post={post} />
@@ -173,7 +176,7 @@ const commentsEnabled =
                     href={url(termPath('tags', tag))}
                   >
                     <span class="tags-punctuation tw:[span&]:flex tw:[span&]:items-center tw:[#post_.post-tools-right_.tag\_share_.post-meta\_\_tag-list_.post-meta\_\_tags_span&]:flex tw:[#post_.post-tools-right_.tag\_share_.post-meta\_\_tag-list_.post-meta\_\_tags_span&]:items-center">
-                      <i class="solitude fas fa-hashtag" />
+                      <TagGlyph name={tag} />
                       {tag}
                       <span class="tagsPageCount tw:[span&]:text-center">
                         {posts.filter((p) => p.data.tags.includes(tag)).length}

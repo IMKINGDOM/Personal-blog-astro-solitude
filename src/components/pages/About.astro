@@ -256,12 +256,14 @@ for (const section of data.sections)
                     class="author-content-img nolazyload tw:[#about-page_.myphoto_>_&]:absolute tw:[#about-page_.myphoto_>_&]:object-cover"
                     src={url(s.photo.image)}
                     alt={s.photo.alt ?? ''}
+                    draggable="false"
                   />
                   {s.photo.badge && (
                     <img
                       class="myphoto-badge nolazyload tw:[#about-page_.myphoto_>_&]:absolute tw:[#about-page_.myphoto_>_&]:object-cover"
                       src={url(s.photo.badge)}
                       alt=""
+                      draggable="false"
                     />
                   )}
                 </figure>
@@ -463,7 +465,7 @@ for (const section of data.sections)
   </div>
 </section>
 
-<script is:inline>
+<script is:inline data-astro-rerun>
 /* about 卡片光晕：跟随鼠标的边缘流光（独立于动态 import，确保生效） */
 (function () {
   var page = document.getElementById('about-page');
@@ -495,16 +497,23 @@ for (const section of data.sections)
 })();
 
 /* 照片卡片双击跳转「吾之吾」（所有设备生效，不受 hover 条件限制）
-   用 Astro SPA 导航而非整页跳转，保证音乐（transition:persist）不中断 */
+   ClientRouter(SPA) 换页会替换 body，直接绑定在 .myphoto 上的监听会随旧节点失效；
+   改为 document 事件委托，一次绑定永久有效。仍走 SPA 导航，保证音乐不中断 */
 (function () {
-  var photo = document.querySelector('#about-page .myphoto');
-  if (!photo) return;
+  if (window.__aboutPhotoDblclickBound) return;
+  window.__aboutPhotoDblclickBound = true;
+  var navigating = false;
   function spaGo(url) {
+    if (navigating) return;
+    navigating = true;
+    window.setTimeout(function () { navigating = false; }, 800);
     // 优先用全局 Solitude.navigate（内部为 astro:transitions/client 的 navigate）
-    if (window.Solitude && typeof window.Solitude.navigate === 'function') {
-      window.Solitude.navigate(url);
-      return;
-    }
+    try {
+      if (window.Solitude && typeof window.Solitude.navigate === 'function') {
+        window.Solitude.navigate(url);
+        return;
+      }
+    } catch (err) {}
     // 兜底：触发同源 <a> 点击，由 ClientRouter 接管为 SPA 导航
     var a = document.createElement('a');
     a.href = url;
@@ -513,9 +522,27 @@ for (const section of data.sections)
     a.click();
     window.setTimeout(function () { a.remove(); }, 0);
   }
-  photo.addEventListener('dblclick', function (e) {
+  function isPhoto(e) {
+    var t = e.target;
+    return !!(t && t.nodeType === 1 && t.closest && t.closest('#about-page .myphoto'));
+  }
+  document.addEventListener('dblclick', function (e) {
+    if (!isPhoto(e)) return;
     e.preventDefault();
     spaGo('/self/');
   });
+  /* 触屏兜底：部分移动浏览器双击不派发 dblclick，用两次轻点识别 */
+  var lastTap = 0, lastX = 0, lastY = 0;
+  document.addEventListener('pointerup', function (e) {
+    if (e.pointerType !== 'touch' || !isPhoto(e)) return;
+    var now = Date.now();
+    if (now - lastTap < 340 && Math.abs(e.clientX - lastX) < 32 && Math.abs(e.clientY - lastY) < 32) {
+      lastTap = 0;
+      e.preventDefault();
+      spaGo('/self/');
+      return;
+    }
+    lastTap = now; lastX = e.clientX; lastY = e.clientY;
+  }, { passive: false });
 })();
 </script>

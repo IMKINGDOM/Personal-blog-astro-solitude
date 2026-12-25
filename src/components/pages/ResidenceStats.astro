@@ -1,8 +1,14 @@
 ---
 import { url } from '../../lib/site';
+import { getPosts, contentPath } from '../../lib/content';
 import postStats from '../../data/post-stats.json';
-// 真实统计数据：从后端 stats API 的构建期快照计算，不使用随机数
+// 首屏真实快照：前端打开页面后会再向 stats API 实时刷新累计浏览/评论
 const statEntries = Object.entries(postStats);
+const posts = await getPosts();
+const statPaths = [...new Set([
+  ...posts.map((p) => contentPath(p)),
+  ...statEntries.map(([path]) => path),
+])];
 const totalViews = statEntries.reduce((sum, [, v]) => sum + (v.views ?? 0), 0);
 const totalComments = statEntries.reduce((sum, [, v]) => sum + (v.comments ?? 0), 0);
 const articleCount = statEntries.length;
@@ -115,29 +121,57 @@ const bg = stats.background ?? '';
   }
 </style>
 
-<script is:inline>
-/* 今日/昨日访问数据：从自建统计服务实时拉取，失败显示「—」，绝不造假 */
+<script is:inline define:vars={{ STAT_PATHS: statPaths, STAT_SNAPSHOT: postStats }}>
+/* 访问统计：今日/昨日与累计浏览/累计评论均从自建统计服务实时拉取；
+   单项请求失败时回退到构建期真实快照，绝不造假，本地与线上口径一致。 */
 (function () {
-  var API = 'https://api.step-forward.cn/stats/api/daily';
+  var DAILY_API = 'https://api.step-forward.cn/stats/api/daily';
+  var STATS_API = 'https://api.step-forward.cn/stats/api/stats?page=';
+  var PATHS = STAT_PATHS;
+  var SNAPSHOT = STAT_SNAPSHOT;
   var MAP = {
     '今日人数': function (d) { return d.today && d.today.people; },
     '今日访问': function (d) { return d.today && d.today.visits; },
     '昨日人数': function (d) { return d.yesterday && d.yesterday.people; },
     '昨日访问': function (d) { return d.yesterday && d.yesterday.visits; }
   };
-  function boot() {
-    fetch(API, { cache: 'no-store' })
+  function setStat(label, value) {
+    document.querySelectorAll('.visiting-value[data-stat]').forEach(function (el) {
+      if (el.getAttribute('data-stat') === label) el.textContent = String(value);
+    });
+  }
+  function bootDaily() {
+    fetch(DAILY_API, { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d) return;
-        document.querySelectorAll('.visiting-value[data-stat]').forEach(function (el) {
-          var key = el.getAttribute('data-stat');
-          var get = MAP[key];
-          if (get) { var v = get(d); if (typeof v === 'number') el.textContent = String(v); }
+        Object.keys(MAP).forEach(function (key) {
+          var v = MAP[key](d);
+          if (typeof v === 'number') setStat(key, v);
         });
       })
       .catch(function () {});
   }
+  function bootTotals() {
+    Promise.all(PATHS.map(function (path) {
+      return fetch(STATS_API + encodeURIComponent(path), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (d) {
+          var base = SNAPSHOT[path] || {};
+          return {
+            views: d && typeof d.views === 'number' ? d.views : (base.views || 0),
+            comments: d && typeof d.comments === 'number' ? d.comments : (base.comments || 0)
+          };
+        });
+    })).then(function (rows) {
+      var views = 0, comments = 0;
+      rows.forEach(function (row) { views += row.views; comments += row.comments; });
+      setStat('累计浏览', views);
+      setStat('累计评论', comments);
+    });
+  }
+  function boot() { bootDaily(); bootTotals(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

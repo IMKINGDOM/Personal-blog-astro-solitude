@@ -142,17 +142,14 @@ const background = String(p.avatar_background ?? c.author_background ?? '');
   {(p.copyright ?? c.enable) && (
     <div class="post-copyright__notice tw:[#post_.post-copyright_&]:flex tw:[#post_.post-copyright_&]:justify-center tw:[#post_.post-copyright_&]:text-center">
       <div class="post-copyright-info">
-        {p.reprint ? (
-          t('copyrightReprint')
-        ) : (
-          <>
-            {t('copyrightOriginalPrefix')}
-            <a href={c.licenurl}>{c.license}</a>
-            {t('copyrightOriginalMiddle')}
-            <a href={url('/')}>{config.title}</a>
-            {t('copyrightOriginalSuffix')}
-          </>
-        )}
+        {p.reprint && <div>{t('copyrightReprint')}</div>}
+        <div>
+          {t('copyrightOriginalPrefix')}
+          <a href={c.licenurl}>{c.license}</a>
+          {t('copyrightOriginalMiddle')}
+          <a href={url('/')}>{config.title}</a>
+          {t('copyrightOriginalSuffix')}
+        </div>
       </div>
     </div>
   )}

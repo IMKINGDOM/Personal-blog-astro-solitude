@@ -140,7 +140,7 @@ export default defineSolitudeConfig({
           { name: '隐私协议', url: '/privacy/' },
           { name: '版权协议', url: '/copyright/' },
         ],
-        星驰: [{ name: '博客社群', url: '#' }],
+        星驰: [{ name: '博客社群', url: '/time-pact/' }],
       },
     },
     capsule: { enable: false, id: '7298728834454061071', type: 'playlist', server: 'qishui' },
